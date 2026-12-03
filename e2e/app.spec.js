@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('home lists both certifications and opens a dashboard', async ({ page }) => {
   await page.goto('./')
   await expect(
-    page.getByRole('heading', { level: 1, name: 'AWS Practitioner Exam Prep' }),
+    page.getByRole('heading', { level: 1, name: 'AWS Certification Exam Prep' }),
   ).toBeVisible()
   await page.getByRole('link', { name: /CLF-C02/ }).click()
   await expect(page).toHaveURL(/#\/clf-c02$/)

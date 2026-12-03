@@ -4,7 +4,7 @@ import { CERTS } from '../content/certs.js'
 export default function HomePage() {
   return (
     <>
-      <h1 className="text-[28px] leading-tight font-bold">AWS Practitioner Exam Prep</h1>
+      <h1 className="text-[28px] leading-tight font-bold">AWS Certification Exam Prep</h1>
       <p className="mt-2 max-w-2xl text-ink-muted">
         Pick a certification. Start with a diagnostic exam to find your weak areas, work through
         each domain, then finish with a full practice exam.
