@@ -14,6 +14,7 @@ describe('real content', () => {
   it.each([
     ['clf-c02', 4, 19, [0.24, 0.3, 0.34, 0.12]],
     ['aif-c01', 5, 14, [0.2, 0.24, 0.28, 0.14, 0.14]],
+    ['dva-c03', 4, 12, [0.3, 0.26, 0.22, 0.22]],
   ])('%s has %i domains, %i tasks and the official weights', (certId, domains, tasks, weights) => {
     const cert = content.certs.find((c) => c.certId === certId)
     expect(cert?.blueprint.domains).toHaveLength(domains)

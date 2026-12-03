@@ -14,6 +14,10 @@ describe('allocateByWeight', () => {
     expect(allocateByWeight(65, weightsOf('aif-c01'))).toEqual([13, 16, 18, 9, 9])
   })
 
+  it('gives the DVA-C03 exam 20/17/14/14 questions per domain', () => {
+    expect(allocateByWeight(65, weightsOf('dva-c03'))).toEqual([20, 17, 14, 14])
+  })
+
   it('always adds up to the total', () => {
     for (const total of [1, 7, 10, 33, 65, 100]) {
       const counts = allocateByWeight(total, weightsOf('clf-c02'))

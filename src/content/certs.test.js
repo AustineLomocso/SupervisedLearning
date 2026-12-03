@@ -2,8 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { CERTS, getCert, getDomain, getSubdomain, listSubdomains } from './certs.js'
 
 describe('certs', () => {
-  it('lists both certifications in display order', () => {
-    expect(CERTS.map((cert) => cert.code)).toEqual(['CLF-C02', 'AIF-C01'])
+  it('lists every certification in display order', () => {
+    expect(CERTS.map((cert) => cert.code)).toEqual(['CLF-C02', 'AIF-C01', 'DVA-C03'])
+  })
+
+  it('reads DVA-C03 exam facts from its blueprint', () => {
+    expect(getCert('dva-c03')?.exam).toEqual({
+      questions: 65,
+      scored: 50,
+      minutes: 130,
+      passScaled: 720,
+    })
   })
 
   it('finds a cert by id', () => {
