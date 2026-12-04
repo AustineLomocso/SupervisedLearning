@@ -2,955 +2,676 @@
   {
     "url": "https://aws.amazon.com/documentation-overview/kiro/",
     "title": "Kiro Documentation",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.LowLevelAPI.html",
     "title": "DynamoDB low-level API - Amazon DynamoDB",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html",
     "title": "Amazon S3 Event Notifications - Amazon Simple Storage Service",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
     "title": "Uploading and copying objects using multipart upload in Amazon S3 - Amazon Simple Storage Service",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-method-request-validation.html",
     "title": "Request validation for REST APIs in API Gateway - Amazon API Gateway",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/rest-api-data-transformations.html",
     "title": "Data transformations for REST APIs in API Gateway - Amazon API Gateway",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
     "title": "Inference using Converse API - Amazon Bedrock",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecords.html",
     "title": "PutRecords - Amazon Kinesis Data Streams Service",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html",
     "title": "Retry behavior - AWS SDKs and Tools",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html",
     "title": "Amazon SNS dead-letter queues - Amazon Simple Notification Service",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html",
     "title": "Handling errors in Step Functions workflows - AWS Step Functions",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html",
     "title": "REL04-BP02 Implement loosely coupled dependencies - Reliability Pillar",
-    "tasks": [
-      "1.1"
-    ]
+    "tasks": ["1.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
     "title": "Managing Lambda Event Function dependencies with layers - AWS Lambda",
-    "tasks": [
-      "1.2",
-      "3.3"
-    ]
+    "tasks": ["1.2", "3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
     "title": "Configuring reserved concurrency for an Event Function - AWS Lambda",
-    "tasks": [
-      "1.2"
-    ]
+    "tasks": ["1.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
     "title": "Working with Lambda environment variables - AWS Lambda",
-    "tasks": [
-      "1.2",
-      "3.1"
-    ]
+    "tasks": ["1.2", "3.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
     "title": "Configure Lambda Event Function memory - AWS Lambda",
-    "tasks": [
-      "1.2"
-    ]
+    "tasks": ["1.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html",
     "title": "Enable internet access for VPC-connected Lambda Event Functions - AWS Lambda",
-    "tasks": [
-      "1.2"
-    ]
+    "tasks": ["1.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
     "title": "Giving Lambda Event Functions access to resources in an Amazon VPC - AWS Lambda",
-    "tasks": [
-      "1.2"
-    ]
+    "tasks": ["1.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
     "title": "Capturing records of Lambda asynchronous invocations - AWS Lambda",
-    "tasks": [
-      "1.2"
-    ]
+    "tasks": ["1.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
     "title": "Control which events Lambda sends to your Event Function - AWS Lambda",
-    "tasks": [
-      "1.2"
-    ]
+    "tasks": ["1.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-extensions.html",
     "title": "Augment Lambda Event Functions using Lambda extensions - AWS Lambda",
-    "tasks": [
-      "1.2"
-    ]
+    "tasks": ["1.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html",
     "title": "Invoking a Lambda Event Function using an Amazon API Gateway endpoint - AWS Lambda",
-    "tasks": [
-      "1.2"
-    ]
+    "tasks": ["1.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
     "title": "Handling errors for an SQS event source in Lambda - AWS Lambda",
-    "tasks": [
-      "1.2"
-    ]
+    "tasks": ["1.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html",
     "title": "Using AWS Lambda with Amazon DynamoDB - AWS Lambda",
-    "tasks": [
-      "1.2"
-    ]
+    "tasks": ["1.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-uniform-load.html",
     "title": "Designing partition keys to distribute your workload in DynamoDB - Amazon DynamoDB",
-    "tasks": [
-      "1.3"
-    ]
+    "tasks": ["1.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-query-scan.html",
     "title": "Best practices for querying and scanning data in DynamoDB - Amazon DynamoDB",
-    "tasks": [
-      "1.3"
-    ]
+    "tasks": ["1.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html",
     "title": "In-memory acceleration with DynamoDB Accelerator (DAX) - Amazon DynamoDB",
-    "tasks": [
-      "1.3",
-      "4.3"
-    ]
+    "tasks": ["1.3", "4.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html",
     "title": "DynamoDB read consistency - Amazon DynamoDB",
-    "tasks": [
-      "1.3"
-    ]
+    "tasks": ["1.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html",
     "title": "DynamoDB read and write operations - Amazon DynamoDB",
-    "tasks": [
-      "1.3"
-    ]
+    "tasks": ["1.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html",
     "title": "Improving data access with secondary indexes in DynamoDB - Amazon DynamoDB",
-    "tasks": [
-      "1.3"
-    ]
+    "tasks": ["1.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.Lambda.html",
     "title": "DynamoDB Streams and AWS Lambda triggers - Amazon DynamoDB",
-    "tasks": [
-      "1.3"
-    ]
+    "tasks": ["1.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
     "title": "Using time to live (TTL) in DynamoDB - Amazon DynamoDB",
-    "tasks": [
-      "1.3"
-    ]
+    "tasks": ["1.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html",
     "title": "Working with items and attributes in DynamoDB - Amazon DynamoDB",
-    "tasks": [
-      "1.3"
-    ]
+    "tasks": ["1.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html",
     "title": "Caching strategies for Memcached - Amazon ElastiCache",
-    "tasks": [
-      "1.3"
-    ]
+    "tasks": ["1.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html",
     "title": "Managing the lifecycle of objects - Amazon Simple Storage Service",
-    "tasks": [
-      "1.3"
-    ]
+    "tasks": ["1.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
     "title": "Choosing an AWS database service - AWS Decision Guides",
-    "tasks": [
-      "1.3"
-    ]
+    "tasks": ["1.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-lambda.html",
     "title": "Restrict access to an AWS Lambda function URL origin - Amazon CloudFront",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html",
     "title": "Use signed URLs - Amazon CloudFront",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/specifying-conditions.html",
     "title": "Using IAM policy conditions for fine-grained access control - Amazon DynamoDB",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
     "title": "Download and upload objects with presigned URLs - Amazon Simple Storage Service",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
     "title": "IAM roles - Amazon Cognito",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/tutorial-create-user-pool-social-idp.html",
     "title": "Add social sign-in to your user pool - Amazon Cognito",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html",
     "title": "What is Amazon Cognito? - Amazon Cognito",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html",
     "title": "Identity-based policies and resource-based policies - AWS Identity and Access Management",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
     "title": "Security best practices in IAM - AWS Identity and Access Management",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html",
     "title": "Use an IAM role to grant permissions to applications running on Amazon EC2 instances - AWS Identity and Access Management",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html",
     "title": "AWS Signature Version 4 for API requests - AWS Identity and Access Management",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
     "title": "AssumeRole - AWS Security Token Service",
-    "tasks": [
-      "2.1"
-    ]
+    "tasks": ["2.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
     "title": "What is AWS Certificate Manager? - AWS Certificate Manager",
-    "tasks": [
-      "2.2"
-    ]
+    "tasks": ["2.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-services.html",
     "title": "Managed automation with integrated services - AWS Certificate Manager",
-    "tasks": [
-      "2.2"
-    ]
+    "tasks": ["2.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html",
     "title": "Help protect sensitive log data with masking - Amazon CloudWatch Logs",
-    "tasks": [
-      "2.2",
-      "2.3"
-    ]
+    "tasks": ["2.2", "2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html",
     "title": "Change data capture for DynamoDB Streams - Amazon DynamoDB",
-    "tasks": [
-      "2.2"
-    ]
+    "tasks": ["2.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
     "title": "Security best practices for Amazon S3 - Amazon Simple Storage Service",
-    "tasks": [
-      "2.2"
-    ]
+    "tasks": ["2.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html",
     "title": "Protecting data with server-side encryption - Amazon Simple Storage Service",
-    "tasks": [
-      "2.2"
-    ]
+    "tasks": ["2.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html",
     "title": "Create a key pair for your Amazon EC2 instance - Amazon Elastic Compute Cloud",
-    "tasks": [
-      "2.2"
-    ]
+    "tasks": ["2.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html",
     "title": "Generate data keys - AWS Key Management Service",
-    "tasks": [
-      "2.2"
-    ]
+    "tasks": ["2.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symmetric-asymmetric.html",
     "title": "Asymmetric keys in AWS KMS - AWS Key Management Service",
-    "tasks": [
-      "2.2"
-    ]
+    "tasks": ["2.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html",
     "title": "What is AWS Private CA? - AWS Private Certificate Authority",
-    "tasks": [
-      "2.2"
-    ]
+    "tasks": ["2.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html",
     "title": "Secret encryption and decryption in AWS Secrets Manager - AWS Secrets Manager",
-    "tasks": [
-      "2.2"
-    ]
+    "tasks": ["2.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
     "title": "AWS Systems Manager Parameter Store - AWS Systems Manager",
-    "tasks": [
-      "2.2",
-      "3.1"
-    ]
+    "tasks": ["2.2", "3.1"]
   },
   {
     "url": "https://aws.amazon.com/bedrock/faqs/",
     "title": "Build Generative AI Applications with Foundation Models - Amazon Bedrock FAQs - AWS",
-    "tasks": [
-      "2.3"
-    ]
+    "tasks": ["2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html",
     "title": "Control access to HTTP APIs with JWT authorizers in API Gateway - Amazon API Gateway",
-    "tasks": [
-      "2.3"
-    ]
+    "tasks": ["2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html",
     "title": "Policy in Amazon Bedrock AgentCore: Control Agent Interactions - Amazon Bedrock AgentCore",
-    "tasks": [
-      "2.3"
-    ]
+    "tasks": ["2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html",
     "title": "Use isolated sessions for agents - Amazon Bedrock AgentCore",
-    "tasks": [
-      "2.3"
-    ]
+    "tasks": ["2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html",
     "title": "Get user confirmation before invoking action group function - Amazon Bedrock",
-    "tasks": [
-      "2.3"
-    ]
+    "tasks": ["2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-prompt-attack.html",
     "title": "Detect prompt attacks with Amazon Bedrock Guardrails - Amazon Bedrock",
-    "tasks": [
-      "2.3"
-    ]
+    "tasks": ["2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html",
     "title": "Remove PII from conversations by using sensitive information filters - Amazon Bedrock",
-    "tasks": [
-      "2.3"
-    ]
+    "tasks": ["2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
     "title": "Detect and filter harmful content by using Amazon Bedrock Guardrails - Amazon Bedrock",
-    "tasks": [
-      "2.3"
-    ]
+    "tasks": ["2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
     "title": "Request access to models - Amazon Bedrock",
-    "tasks": [
-      "2.3"
-    ]
+    "tasks": ["2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/security_iam_id-based-policy-examples.html",
     "title": "Identity-based policy examples for Amazon Bedrock - Amazon Bedrock",
-    "tasks": [
-      "2.3"
-    ]
+    "tasks": ["2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html",
     "title": "Use interface VPC endpoints (AWS PrivateLink) to create a private connection between your VPC and Amazon Bedrock - Amazon Bedrock",
-    "tasks": [
-      "2.3"
-    ]
+    "tasks": ["2.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html",
     "title": "Preventing image tags from being overwritten in Amazon ECR - Amazon ECR",
-    "tasks": [
-      "3.1",
-      "3.2"
-    ]
+    "tasks": ["3.1", "3.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
     "title": "Automate the cleanup of images by using lifecycle policies in Amazon ECR - Amazon ECR",
-    "tasks": [
-      "3.1"
-    ]
+    "tasks": ["3.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-deploy-api.html",
     "title": "Deploy REST APIs in API Gateway - Amazon API Gateway",
-    "tasks": [
-      "3.1"
-    ]
+    "tasks": ["3.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/stage-variables.html",
     "title": "Use stage variables for a REST API in API Gateway - Amazon API Gateway",
-    "tasks": [
-      "3.1",
-      "3.2"
-    ]
+    "tasks": ["3.1", "3.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-configuration-and-profile-feature-flags.html",
     "title": "Creating a feature flag configuration profile in AWS AppConfig - AWS AppConfig",
-    "tasks": [
-      "3.1"
-    ]
+    "tasks": ["3.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html",
     "title": "What is AWS CodeArtifact? - CodeArtifact",
-    "tasks": [
-      "3.1"
-    ]
+    "tasks": ["3.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref.html",
     "title": "Build environment reference for AWS CodeBuild - AWS CodeBuild",
-    "tasks": [
-      "3.1"
-    ]
+    "tasks": ["3.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/caching-local.html",
     "title": "Local caching - AWS CodeBuild",
-    "tasks": [
-      "3.1"
-    ]
+    "tasks": ["3.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/dtconsole/latest/userguide/welcome-connections.html",
     "title": "What are connections? - Developer Tools console",
-    "tasks": [
-      "3.1"
-    ]
+    "tasks": ["3.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
     "title": "Advanced environment customization with configuration files (.ebextensions) - AWS Elastic Beanstalk",
-    "tasks": [
-      "3.1"
-    ]
+    "tasks": ["3.1"]
   },
   {
     "url": "https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/",
     "title": "Amazon Q Developer end-of-support announcement | AWS DevOps & Developer Productivity Blog",
-    "tasks": [
-      "3.2"
-    ]
+    "tasks": ["3.2"]
   },
   {
     "url": "https://aws.amazon.com/blogs/devops/building-a-gated-review-pipeline-for-ai-coding-agents-on-aws/",
     "title": "Building a gated review pipeline for AI coding agents on AWS | AWS DevOps & Developer Productivity Blog",
-    "tasks": [
-      "3.2"
-    ]
+    "tasks": ["3.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/amplify/hosting/userguide/multi-environments.html",
     "title": "Feature branch deployments and team workflows - AWS Amplify Hosting",
-    "tasks": [
-      "3.2"
-    ]
+    "tasks": ["3.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/canary-release.html",
     "title": "Set up an API Gateway canary release deployment - Amazon API Gateway",
-    "tasks": [
-      "3.2"
-    ]
+    "tasks": ["3.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-mock-integration.html",
     "title": "Mock integrations for REST APIs in API Gateway - Amazon API Gateway",
-    "tasks": [
-      "3.2"
-    ]
+    "tasks": ["3.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-test-method.html",
     "title": "Use the API Gateway console to test a REST API method - Amazon API Gateway",
-    "tasks": [
-      "3.2"
-    ]
+    "tasks": ["3.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/cdk/v2/guide/testing.html",
     "title": "Testing AWS CDK applications - AWS Cloud Development Kit (AWS CDK) v2",
-    "tasks": [
-      "3.2"
-    ]
+    "tasks": ["3.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html",
     "title": "Implement Lambda canary deployments using a weighted alias - AWS Lambda",
-    "tasks": [
-      "3.2"
-    ]
+    "tasks": ["3.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/testing-functions.html",
     "title": "Testing Lambda Event Functions in the console - AWS Lambda",
-    "tasks": [
-      "3.2"
-    ]
+    "tasks": ["3.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/using-sam-cli-local-invoke.html",
     "title": "Introduction to testing with sam local invoke - AWS Serverless Application Model",
-    "tasks": [
-      "3.2"
-    ]
+    "tasks": ["3.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html",
     "title": "Deploy Amazon ECS services by replacing tasks - Amazon Elastic Container Service",
-    "tasks": [
-      "3.3"
-    ]
+    "tasks": ["3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-rollback-triggers.html",
     "title": "Roll back your CloudFormation stack on alarm breach with rollback triggers - AWS CloudFormation",
-    "tasks": [
-      "3.3"
-    ]
+    "tasks": ["3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/cdk/v2/guide/migrate.html",
     "title": "Migrate existing resources and AWS CloudFormation templates to the AWS CDK - AWS Cloud Development Kit (AWS CDK) v2",
-    "tasks": [
-      "3.3"
-    ]
+    "tasks": ["3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
     "title": "Working with deployment configurations in CodeDeploy - AWS CodeDeploy",
-    "tasks": [
-      "3.3"
-    ]
+    "tasks": ["3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html",
     "title": "CodePipeline concepts - AWS CodePipeline",
-    "tasks": [
-      "3.3"
-    ]
+    "tasks": ["3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/devopsagent/latest/userguide/working-with-devops-agent-code-change-risk-analysis-index.html",
     "title": "Code Change Risk Analysis - AWS Ops Agent (formerly DevOps Agent)",
-    "tasks": [
-      "3.3"
-    ]
+    "tasks": ["3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
     "title": "Blue/Green deployments with Elastic Beanstalk - AWS Elastic Beanstalk",
-    "tasks": [
-      "3.3"
-    ]
+    "tasks": ["3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
     "title": "Deployment policies and settings - AWS Elastic Beanstalk",
-    "tasks": [
-      "3.3"
-    ]
+    "tasks": ["3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
     "title": "Create a Lambda Event Function using a container image - AWS Lambda",
-    "tasks": [
-      "3.3"
-    ]
+    "tasks": ["3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/automating-updates-to-serverless-apps.html",
     "title": "Deploying serverless applications gradually with AWS SAM - AWS Serverless Application Model",
-    "tasks": [
-      "3.3"
-    ]
+    "tasks": ["3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html",
     "title": "What is the AWS Serverless Application Model (AWS SAM)? - AWS Serverless Application Model",
-    "tasks": [
-      "3.3"
-    ]
+    "tasks": ["3.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-discoverable-fields.html",
     "title": "Supported logs and discovered fields - Amazon CloudWatch Logs",
-    "tasks": [
-      "4.1"
-    ]
+    "tasks": ["4.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html",
     "title": "CloudWatch Logs Insights language query syntax - Amazon CloudWatch Logs",
-    "tasks": [
-      "4.1"
-    ]
+    "tasks": ["4.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/LogsAnomalyDetection.html",
     "title": "Log anomaly detection - Amazon CloudWatch Logs",
-    "tasks": [
-      "4.1"
-    ]
+    "tasks": ["4.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Investigations.html",
     "title": "CloudWatch investigations - Amazon CloudWatch",
-    "tasks": [
-      "4.1"
-    ]
+    "tasks": ["4.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html",
     "title": "Error handling with DynamoDB - Amazon DynamoDB",
-    "tasks": [
-      "4.1"
-    ]
+    "tasks": ["4.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/troubleshooting.html",
     "title": "Troubleshooting CloudFormation - AWS CloudFormation",
-    "tasks": [
-      "4.1"
-    ]
+    "tasks": ["4.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-view-logs.html",
     "title": "View log data for CodeDeploy EC2/On-Premises deployments - AWS CodeDeploy",
-    "tasks": [
-      "4.1"
-    ]
+    "tasks": ["4.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/troubleshooting-ec2-instances.html",
     "title": "Troubleshoot instance issues - AWS CodeDeploy",
-    "tasks": [
-      "4.1"
-    ]
+    "tasks": ["4.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-subnets.html",
     "title": "Update the Availability Zones for your Application Load Balancer - Elastic Load Balancing",
-    "tasks": [
-      "4.1"
-    ]
+    "tasks": ["4.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs.html",
     "title": "Sending Lambda Event Function logs to CloudWatch Logs - AWS Lambda",
-    "tasks": [
-      "4.1"
-    ]
+    "tasks": ["4.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_DecodeAuthorizationMessage.html",
     "title": "DecodeAuthorizationMessage - AWS Security Token Service",
-    "tasks": [
-      "4.1"
-    ]
+    "tasks": ["4.1"]
   },
   {
     "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
     "title": "AWS X-Ray concepts - AWS X-Ray",
-    "tasks": [
-      "4.1",
-      "4.2"
-    ]
+    "tasks": ["4.1", "4.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html",
     "title": "Creating metrics from log events using filters - Amazon CloudWatch Logs",
-    "tasks": [
-      "4.2"
-    ]
+    "tasks": ["4.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
     "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch",
-    "tasks": [
-      "4.2"
-    ]
+    "tasks": ["4.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html",
     "title": "Embedding metrics within logs - Amazon CloudWatch",
-    "tasks": [
-      "4.2"
-    ]
+    "tasks": ["4.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html",
     "title": "Collect metrics, logs, and traces using the CloudWatch agent - Amazon CloudWatch",
-    "tasks": [
-      "4.2"
-    ]
+    "tasks": ["4.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html",
     "title": "Publish custom metrics (PutMetricData / EMF) - Amazon CloudWatch",
-    "tasks": [
-      "4.2"
-    ]
+    "tasks": ["4.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-xray.html",
     "title": "Trace user requests to REST APIs using X-Ray in API Gateway - Amazon API Gateway",
-    "tasks": [
-      "4.2"
-    ]
+    "tasks": ["4.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/detect-state-changes-cloudwatch-events.html",
     "title": "Monitoring CodePipeline events - AWS CodePipeline",
-    "tasks": [
-      "4.2"
-    ]
+    "tasks": ["4.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
     "title": "Running highly-available applications - Amazon EKS",
-    "tasks": [
-      "4.2"
-    ]
+    "tasks": ["4.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-logformat.html",
     "title": "Configuring JSON and plain text log formats - AWS Lambda",
-    "tasks": [
-      "4.2"
-    ]
+    "tasks": ["4.2"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html",
     "title": "Visualize Lambda Event Function invocations using AWS X-Ray - AWS Lambda",
-    "tasks": [
-      "4.2",
-      "4.3"
-    ]
+    "tasks": ["4.2", "4.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/configure-cloudwatch.html",
     "title": "Service Quotas and Amazon CloudWatch alarms - Service Quotas",
-    "tasks": [
-      "4.2"
-    ]
+    "tasks": ["4.2"]
   },
   {
     "url": "https://aws.amazon.com/caching/best-practices/",
     "title": "Caching Best Practices | Amazon Web Services",
-    "tasks": [
-      "4.3"
-    ]
+    "tasks": ["4.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-hit-ratio.html",
     "title": "Increase the proportion of requests that are served directly from the CloudFront caches (cache hit ratio) - Amazon CloudFront",
-    "tasks": [
-      "4.3"
-    ]
+    "tasks": ["4.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html",
     "title": "Amazon RDS Proxy - Amazon Relational Database Service",
-    "tasks": [
-      "4.3"
-    ]
+    "tasks": ["4.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-caching.html",
     "title": "Cache settings for REST APIs in API Gateway - Amazon API Gateway",
-    "tasks": [
-      "4.3"
-    ]
+    "tasks": ["4.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-queue-types.html",
     "title": "Amazon SQS queue types - Amazon Simple Queue Service",
-    "tasks": [
-      "4.3"
-    ]
+    "tasks": ["4.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html",
     "title": "Amazon SQS short and long polling - Amazon Simple Queue Service",
-    "tasks": [
-      "4.3"
-    ]
+    "tasks": ["4.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/codeguru/latest/profiler-ug/what-is-codeguru-profiler.html",
     "title": "What is Amazon CodeGuru Profiler? - Amazon CodeGuru Profiler",
-    "tasks": [
-      "4.3"
-    ]
+    "tasks": ["4.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
     "title": "Best practices for working with AWS Lambda Event Functions - AWS Lambda",
-    "tasks": [
-      "4.3"
-    ]
+    "tasks": ["4.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
     "title": "Configuring provisioned concurrency for an Event Function - AWS Lambda",
-    "tasks": [
-      "4.3"
-    ]
+    "tasks": ["4.3"]
   },
   {
     "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html",
     "title": "Fanout Amazon SNS notifications to Amazon SQS queues for asynchronous processing - Amazon Simple Notification Service",
-    "tasks": [
-      "4.3"
-    ]
+    "tasks": ["4.3"]
   }
 ]
