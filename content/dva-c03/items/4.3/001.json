@@ -1,0 +1,884 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "4.3",
+  "items": [
+    {
+      "id": "dva-c03-4.3-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A food delivery company runs its order-tracking API on AWS Lambda. Customers notice that the first requests after quiet periods take noticeably longer while new execution environments start. Which Lambda feature removes this delay?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reserved concurrency configured on the function",
+          "correct": false,
+          "rationale": "Reserved concurrency guarantees and caps capacity for the function, but it does not pre-initialize execution environments, so cold starts remain."
+        },
+        {
+          "id": "b",
+          "text": "Provisioned concurrency for the function",
+          "correct": true,
+          "rationale": "Correct. Provisioned concurrency keeps pre-initialized execution environments ready, so requests skip the initialization that causes cold-start latency."
+        },
+        {
+          "id": "c",
+          "text": "A longer function timeout value",
+          "correct": false,
+          "rationale": "The timeout only sets how long an invocation may run. It does not change how quickly a new environment becomes ready."
+        },
+        {
+          "id": "d",
+          "text": "A larger ephemeral storage size",
+          "correct": false,
+          "rationale": "More /tmp storage gives the function more local disk space, but it does not prepare environments before requests arrive."
+        }
+      ],
+      "explanation": "A cold start happens when Lambda must create and initialize a new execution environment before running the handler. Provisioned concurrency allocates a set number of environments ahead of time and runs their initialization code in advance, so they answer immediately. It suits interactive workloads such as web and mobile APIs, where users wait for each response, and it incurs additional charges. Reserved concurrency is a different control: it reserves and limits capacity for a function at no extra cost but does not warm anything. Asynchronous pipelines that are not latency sensitive usually do not need provisioned concurrency.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
+          "title": "Configuring provisioned concurrency for an Event Function - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A ticketing platform's Lambda functions connect to an Amazon RDS for MySQL database. During flash sales, thousands of concurrent invocations open new connections and the database runs out of connections. The team wants a fix that needs little or no code change. What should a developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increase the memory setting of each function",
+          "correct": false,
+          "rationale": "More memory gives the function more CPU, but each invocation would still open its own database connection."
+        },
+        {
+          "id": "b",
+          "text": "Add Amazon DynamoDB Accelerator in front of the database",
+          "correct": false,
+          "rationale": "DAX is a cache for Amazon DynamoDB tables and cannot be placed in front of an RDS for MySQL database."
+        },
+        {
+          "id": "c",
+          "text": "Set the functions to use the $LATEST version",
+          "correct": false,
+          "rationale": "Which version is invoked has no effect on how many database connections the functions open."
+        },
+        {
+          "id": "d",
+          "text": "Route the connections through Amazon RDS Proxy",
+          "correct": true,
+          "rationale": "Correct. RDS Proxy keeps a pool of database connections, shares them among clients, and queues or throttles excess requests, usually without code changes."
+        }
+      ],
+      "explanation": "Serverless functions scale out quickly, and if every execution environment opens its own database connection, a relational database can be oversubscribed. Amazon RDS Proxy sits between the application and the database, maintains a connection pool and reuses those connections, which avoids the memory and CPU cost of opening new ones. When demand exceeds the pool, the proxy queues or throttles requests instead of letting the database fail. Most applications can adopt it by changing only the connection endpoint. Reusing connections inside code, such as creating them outside the Lambda handler, complements the proxy.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html",
+          "title": "Amazon RDS Proxy - Amazon Relational Database Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+          "title": "Best practices for working with AWS Lambda Event Functions - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A payroll portal runs on AWS Lambda behind Amazon API Gateway. Traffic is near zero overnight and rises sharply at the same time every weekday morning. Users must not see cold starts during the morning rise, and the company wants to avoid paying for warm capacity overnight. Which solution meets these requirements MOST cost-effectively?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scheduled scaling of provisioned concurrency",
+          "correct": true,
+          "rationale": "Correct. Scheduled scaling raises provisioned concurrency before the known daily rise and lowers it afterward, so capacity is warm only when needed."
+        },
+        {
+          "id": "b",
+          "text": "Target tracking on provisioned concurrency utilization",
+          "correct": false,
+          "rationale": "Target tracking reacts to utilization after traffic arrives, so environments may not be ready at the start of a sharp, predictable rise."
+        },
+        {
+          "id": "c",
+          "text": "Fixed provisioned concurrency at peak, all hours",
+          "correct": false,
+          "rationale": "A fixed peak value removes cold starts but pays for idle pre-initialized environments overnight, which the company wants to avoid."
+        },
+        {
+          "id": "d",
+          "text": "Reserved concurrency set to the peak value",
+          "correct": false,
+          "rationale": "Reserved concurrency guarantees capacity but does not pre-initialize environments, so cold starts would still occur."
+        }
+      ],
+      "explanation": "Provisioned concurrency is billed while it is allocated, so the goal is to have it only when users need it. Application Auto Scaling can manage provisioned concurrency in two ways. Scheduled scaling follows a timetable and fits predictable patterns, such as a daily morning rise, because environments are ready before traffic arrives. Target tracking adjusts capacity to keep utilization near a target and fits unpredictable traffic, but it responds to load after it appears. Reserved concurrency is a separate control that limits and guarantees capacity without warming environments.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html",
+          "title": "Configuring provisioned concurrency for an Event Function - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0004",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer maintains a Python Lambda function that queries an external HTTP service and a database on every invocation. Profiling shows that most of each invocation is spent creating clients and opening connections. Which actions will reduce this overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create the clients inside the handler on every invocation",
+          "correct": false,
+          "rationale": "Creating clients inside the handler repeats the setup cost on every invocation, which is the overhead the developer wants to remove."
+        },
+        {
+          "id": "b",
+          "text": "Initialize clients and connections outside the handler",
+          "correct": true,
+          "rationale": "Correct. Code outside the handler runs once per execution environment, so later invocations in that environment reuse the clients and connections."
+        },
+        {
+          "id": "c",
+          "text": "Store each caller's session data in global variables",
+          "correct": false,
+          "rationale": "Keeping user data in the execution environment risks leaking it across invocations, and it does not speed up client creation."
+        },
+        {
+          "id": "d",
+          "text": "Set the function's reserved concurrency to zero",
+          "correct": false,
+          "rationale": "Reserved concurrency of zero throttles every invocation of the function; it does not make connections cheaper."
+        },
+        {
+          "id": "e",
+          "text": "Enable the runtime's keep-alive setting for connections",
+          "correct": true,
+          "rationale": "Correct. A keep-alive directive maintains persistent connections, so the function does not reconnect after Lambda purges idle connections."
+        }
+      ],
+      "explanation": "Lambda reuses an execution environment for later invocations when it can. Anything initialized outside the handler, such as SDK clients and database connections, survives between those invocations and does not need to be rebuilt. Because Lambda purges idle connections over time, the runtime's keep-alive setting helps keep persistent connections usable. Best practices also warn against storing user data, events or other sensitive state in the environment, because it could leak between invocations. These code-level changes cost nothing and complement provisioned concurrency, which runs the same initialization code before requests arrive.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+          "title": "Best practices for working with AWS Lambda Event Functions - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A mapping company uses an AWS Lambda function to compress large geospatial files. The function is CPU-bound and uses little of its configured memory, but it runs close to its timeout. The developer wants it to finish faster without changing code. What should the developer change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increase the function's timeout setting",
+          "correct": false,
+          "rationale": "A longer timeout lets the function run longer but does not make it compute any faster."
+        },
+        {
+          "id": "b",
+          "text": "Add provisioned concurrency to the function",
+          "correct": false,
+          "rationale": "Provisioned concurrency reduces startup latency; it does not add CPU to an invocation that is already running."
+        },
+        {
+          "id": "c",
+          "text": "Increase the function's memory setting",
+          "correct": true,
+          "rationale": "Correct. Lambda allocates CPU in proportion to memory, so more memory gives a CPU-bound function more compute power even if it does not need the RAM."
+        },
+        {
+          "id": "d",
+          "text": "Increase the function's ephemeral storage",
+          "correct": false,
+          "rationale": "More /tmp storage adds disk space, not CPU, so a compute-bound function would not run faster."
+        }
+      ],
+      "explanation": "In AWS Lambda you do not choose an instance type or a CPU count. Instead, the memory setting controls both: any increase in memory brings an equivalent increase in available CPU. A function that is limited by computation, such as compression or image processing, often finishes sooner after a memory increase, and the shorter duration can offset some of the higher per-millisecond price. Performance testing at several memory sizes shows where the speed gains level off. The timeout, ephemeral storage and concurrency settings do not change the compute available to a single invocation.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+          "title": "Best practices for working with AWS Lambda Event Functions - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A developer suspects that several Lambda functions have far more memory configured than they need. The developer wants to check actual memory use per invocation without adding code or new services. Where should the developer look?",
+      "options": [
+        {
+          "id": "a",
+          "text": "REPORT log lines in Amazon CloudWatch Logs",
+          "correct": true,
+          "rationale": "Correct. Each invocation writes a REPORT entry with Memory Size and Max Memory Used, which shows how much of the configured memory was actually used."
+        },
+        {
+          "id": "b",
+          "text": "The AWS CloudTrail event history for the functions",
+          "correct": false,
+          "rationale": "CloudTrail records API calls made to manage the functions, not memory use inside each invocation."
+        },
+        {
+          "id": "c",
+          "text": "The service map that AWS X-Ray builds for the functions",
+          "correct": false,
+          "rationale": "The X-Ray service map shows request flow and latency between components, not per-invocation memory use, and it requires tracing to be enabled."
+        },
+        {
+          "id": "d",
+          "text": "The functions' reserved concurrency configuration",
+          "correct": false,
+          "rationale": "Reserved concurrency limits how many invocations can run at once; it says nothing about memory use."
+        }
+      ],
+      "explanation": "Lambda logs a REPORT line at the end of every invocation in Amazon CloudWatch Logs. The line includes the duration, billed duration, configured Memory Size and Max Memory Used. Comparing the last two values shows whether a function is over-provisioned, which wastes money, or close to its limit, which risks failures. Because CPU scales with memory, a lower memory setting can also slow a function, so the right size balances memory use, duration and cost. Performance testing at different sizes confirms the choice.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+          "title": "Best practices for working with AWS Lambda Event Functions - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A team runs dozens of Lambda functions with different workloads. They want a repeatable way to find, for each function, the memory size that gives the best balance between duration and cost. Which approach does AWS recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set every function to the largest available memory size",
+          "correct": false,
+          "rationale": "The largest size may shorten some functions, but it often raises cost without a matching speed gain."
+        },
+        {
+          "id": "b",
+          "text": "Set every function to the smallest memory size that runs",
+          "correct": false,
+          "rationale": "The smallest size may slow CPU-bound functions so much that total cost and latency rise."
+        },
+        {
+          "id": "c",
+          "text": "Raise each function's timeout until errors stop",
+          "correct": false,
+          "rationale": "Changing the timeout hides slow runs but does not tell the team which memory size is most efficient."
+        },
+        {
+          "id": "d",
+          "text": "Test each function with AWS Lambda Power Tuning",
+          "correct": true,
+          "rationale": "Correct. AWS recommends the open source AWS Lambda Power Tuning project to run a function at several memory sizes and compare cost and speed."
+        }
+      ],
+      "explanation": "Memory is the main performance lever in Lambda because CPU rises with it. The best value is different for each function: a CPU-bound function may become so much faster with more memory that it costs about the same or less, while an I/O-bound function gains little. AWS best practices say performance testing is crucial for choosing memory and recommend the open source AWS Lambda Power Tuning project, which invokes a function at a range of memory settings and reports the duration and cost of each so the team can choose.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+          "title": "Best practices for working with AWS Lambda Event Functions - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "An online store publishes an event when an order is placed. Inventory, invoicing and analytics services must each receive every event, process it at their own pace, and not lose events if one of them is briefly offline. Which design meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One Amazon SQS queue shared by all three services",
+          "correct": false,
+          "rationale": "Consumers of one queue compete for messages, so each event would reach only one of the services."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon SNS topic with one SQS queue per service",
+          "correct": true,
+          "rationale": "Correct. SNS pushes a copy of each event to every subscribed queue, and each queue stores its copy until that service processes it."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon SNS topic with an HTTP endpoint per service",
+          "correct": false,
+          "rationale": "Push delivery to endpoints does not give each service a durable backlog to process at its own pace."
+        },
+        {
+          "id": "d",
+          "text": "Three services that poll the order database directly",
+          "correct": false,
+          "rationale": "Polling the database couples the services to the store's data and adds load instead of decoupling them."
+        }
+      ],
+      "explanation": "The SNS-to-SQS fan-out pattern combines push and pull. The producer publishes once to an Amazon SNS topic, and SNS delivers a copy to every subscribed Amazon SQS queue. Each queue holds messages durably until its consumer polls and deletes them, so a slow or temporarily unavailable service catches up later without affecting the others. Sharing a single queue would make the services compete for messages, because each message is processed by one consumer. Fan-out also lets new consumers be added by subscribing another queue, with no change to the producer.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html",
+          "title": "Fanout Amazon SNS notifications to Amazon SQS queues for asynchronous processing - Amazon Simple Notification Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A worker fleet reads from an Amazon SQS queue that is often empty for long stretches. Most ReceiveMessage calls return no messages, and request costs are higher than expected. What should a developer change to reduce empty responses?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increase the queue's message retention period",
+          "correct": false,
+          "rationale": "Retention controls how long messages are kept, not how ReceiveMessage behaves when the queue is empty."
+        },
+        {
+          "id": "b",
+          "text": "Set a delay on the queue for new messages",
+          "correct": false,
+          "rationale": "A delay postpones when new messages become visible; it would not reduce the number of empty receives."
+        },
+        {
+          "id": "c",
+          "text": "Lower the queue's visibility timeout value",
+          "correct": false,
+          "rationale": "The visibility timeout hides received messages from other consumers; it does not affect empty responses."
+        },
+        {
+          "id": "d",
+          "text": "Set ReceiveMessageWaitTimeSeconds above zero",
+          "correct": true,
+          "rationale": "Correct. A wait time above zero turns on long polling, so ReceiveMessage waits for a message instead of returning empty at once."
+        }
+      ],
+      "explanation": "By default Amazon SQS uses short polling: ReceiveMessage samples a subset of servers and responds immediately, even when nothing is found. Long polling is in effect whenever the wait time is greater than zero, set on the queue with ReceiveMessageWaitTimeSeconds or per request with WaitTimeSeconds. SQS then queries all servers and holds the request until a message arrives or the wait expires. This reduces empty responses and false empty responses, where messages exist but were not returned, which lowers the number of billed requests and returns messages as soon as they are available.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html",
+          "title": "Amazon SQS short and long polling - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A brokerage app sends customer trade instructions through Amazon SQS. Instructions for the same account must be processed in the order they were sent, and a retried send must never create a second trade. Throughput is moderate. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A FIFO queue grouped by account ID, with deduplication",
+          "correct": true,
+          "rationale": "Correct. FIFO queues keep order within each message group and use deduplication IDs or content-based deduplication for exactly-once processing."
+        },
+        {
+          "id": "b",
+          "text": "A standard queue with long polling turned on for every consumer",
+          "correct": false,
+          "rationale": "Long polling reduces empty responses, but standard queues still give best-effort ordering and at-least-once delivery."
+        },
+        {
+          "id": "c",
+          "text": "A standard queue with a delivery delay added to every message",
+          "correct": false,
+          "rationale": "A delay postpones delivery but does not guarantee order or prevent duplicate deliveries."
+        },
+        {
+          "id": "d",
+          "text": "An SNS standard topic with one subscribed standard queue",
+          "correct": false,
+          "rationale": "Adding an SNS topic in front of a standard queue does not add ordering or exactly-once processing."
+        }
+      ],
+      "explanation": "Amazon SQS standard queues offer very high throughput with at-least-once delivery and best-effort ordering, so they can deliver duplicates or out-of-order messages. FIFO queues guarantee first-in-first-out order within a message group and support exactly-once processing: a MessageDeduplicationId, or content-based deduplication, stops a retried send from creating a duplicate. Using a value such as the account ID as the message group ID keeps each account's instructions in order while other accounts are processed in parallel. FIFO throughput is lower than standard, which suits a moderate workload.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-queue-types.html",
+          "title": "Amazon SQS queue types - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0011",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A Lambda function processes messages from an Amazon SQS standard queue and writes payments to a database. Some payments are recorded twice. Logs show that some invocations run longer than the queue's visibility timeout. Which actions should a developer take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set the queue's ReceiveMessageWaitTimeSeconds to zero",
+          "correct": false,
+          "rationale": "This switches to short polling, which affects empty responses, not duplicate processing."
+        },
+        {
+          "id": "b",
+          "text": "Increase the function's reserved concurrency",
+          "correct": false,
+          "rationale": "More concurrency does not stop a message from becoming visible again while it is still being processed."
+        },
+        {
+          "id": "c",
+          "text": "Make the function's payment logic idempotent",
+          "correct": true,
+          "rationale": "Correct. Standard queues deliver at least once, so idempotent code ensures a repeated message does not create a second payment."
+        },
+        {
+          "id": "d",
+          "text": "Lower the function's memory to cut its cost",
+          "correct": false,
+          "rationale": "Less memory also means less CPU, which can make invocations longer and duplicates more likely."
+        },
+        {
+          "id": "e",
+          "text": "Make the visibility timeout exceed the run time",
+          "correct": true,
+          "rationale": "Correct. If processing outlasts the visibility timeout, the message reappears and is processed again, so the timeout must exceed the function's run time."
+        }
+      ],
+      "explanation": "Two separate causes of duplicates appear in this scenario. First, an SQS standard queue guarantees at-least-once delivery, so the same message can arrive more than once; consumer code should be idempotent so repeats have no extra effect. Second, when a consumer receives a message, it stays hidden only for the visibility timeout. Lambda best practices say the timeout must not be shorter than the function's expected invocation time, otherwise the message becomes visible again mid-processing and another invocation handles it. Fixing both removes the double payments.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-queue-types.html",
+          "title": "Amazon SQS queue types - Amazon Simple Queue Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+          "title": "Best practices for working with AWS Lambda Event Functions - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A mobile gaming company stores player profiles in Amazon DynamoDB. A leaderboard screen reads the same items thousands of times per second and needs microsecond read latency with minimal code changes. Eventually consistent reads are acceptable. Which service should the developer add?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon ElastiCache with custom cache code",
+          "correct": false,
+          "rationale": "ElastiCache could cache the data, but it needs application caching logic, while a DynamoDB-compatible cache needs minimal code changes."
+        },
+        {
+          "id": "b",
+          "text": "Amazon CloudFront in front of DynamoDB",
+          "correct": false,
+          "rationale": "CloudFront caches content for HTTP viewers at edge locations; it is not a cache for DynamoDB API calls."
+        },
+        {
+          "id": "c",
+          "text": "DynamoDB Accelerator (DAX)",
+          "correct": true,
+          "rationale": "Correct. DAX is an in-memory cache that is API-compatible with DynamoDB and serves eventually consistent reads in microseconds."
+        },
+        {
+          "id": "d",
+          "text": "DynamoDB strongly consistent reads",
+          "correct": false,
+          "rationale": "Strongly consistent reads return the latest data but do not reduce latency to microseconds."
+        }
+      ],
+      "explanation": "DynamoDB usually responds in single-digit milliseconds. DynamoDB Accelerator (DAX) is a managed, in-memory cache that is API-compatible with DynamoDB, so an application switches to the DAX client with minimal changes and gets microsecond response times for eventually consistent reads. It suits read-heavy workloads, repeated reads of hot keys and cost-sensitive applications that want to buy less read capacity. DAX is not a good fit for strongly consistent reads, write-heavy workloads or data that is rarely read twice, because the cache hit rate would be low.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html",
+          "title": "In-memory acceleration with DynamoDB Accelerator (DAX) - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A news site caches articles in Amazon ElastiCache in front of a relational database. Most articles are rarely read, and the team wants the cache to hold only items that readers actually request, filling it on demand. Which caching strategy should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Write-through caching on every update",
+          "correct": false,
+          "rationale": "Write-through puts every updated item in the cache, including articles nobody reads, which wastes memory."
+        },
+        {
+          "id": "b",
+          "text": "Lazy loading, also called cache-aside",
+          "correct": true,
+          "rationale": "Correct. Lazy loading checks the cache first and loads an item from the database only on a miss, so the cache holds only requested items."
+        },
+        {
+          "id": "c",
+          "text": "A no-eviction memory policy on the cluster",
+          "correct": false,
+          "rationale": "No-eviction blocks new writes when memory is full; it is not a strategy for deciding what to cache."
+        },
+        {
+          "id": "d",
+          "text": "Prewarming the cache with every article",
+          "correct": false,
+          "rationale": "Loading every article up front fills the cache with rarely read items, the opposite of what the team wants."
+        }
+      ],
+      "explanation": "Lazy loading, or cache-aside, is the most common caching pattern. The application asks the cache first; on a hit it returns the value, and on a miss it reads the database, stores the result in the cache and returns it. The cache therefore contains only data that has been requested, and new cache nodes fill naturally as traffic reaches them. Write-through caching instead updates the cache whenever the database changes, which avoids misses for data you know will be read but can fill memory with unused items. The two patterns are often combined, with a TTL on keys.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/caching/best-practices/",
+          "title": "Caching Best Practices | Amazon Web Services"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A developer provisions a stage cache for an Amazon API Gateway REST API and enables default method-level caching. Responses from GET /rates are now cached, but responses from the POST /quotes search method are still sent to the backend every time. What should the developer do to cache the POST method?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Provision a larger stage cache size",
+          "correct": false,
+          "rationale": "Capacity affects cache performance, but POST responses are not cached at all by default, regardless of size."
+        },
+        {
+          "id": "b",
+          "text": "Flush the entire stage cache first",
+          "correct": false,
+          "rationale": "Flushing removes cached entries; it does not turn on caching for a method that is not cached."
+        },
+        {
+          "id": "c",
+          "text": "Enable caching in that method's override",
+          "correct": true,
+          "rationale": "Correct. Stage caching covers only GET methods by default; other methods are cached by enabling caching in their method-level override."
+        },
+        {
+          "id": "d",
+          "text": "Set the stage's cache TTL value to zero",
+          "correct": false,
+          "rationale": "A TTL of zero disables caching, which is the opposite of the goal."
+        }
+      ],
+      "explanation": "API Gateway caching for REST APIs is provisioned per stage. When you turn on default method-level caching, only GET methods are cached, which protects the safety and availability of the API. To cache another method, such as a POST used for searches, you override the stage setting for that method and enable its method cache, where you can also adjust the TTL or encryption. Cached responses are served until the TTL expires, reducing calls to the backend. The CloudWatch metrics CacheHitCount and CacheMissCount show whether the cache is working.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-caching.html",
+          "title": "Cache settings for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A recommendations service uses lazy loading with Amazon ElastiCache for Valkey. Over several weeks, the cluster's evictions metric has climbed steadily, the cache hit rate has dropped, and database load has risen. The keys are not meant to be removed by the engine. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the eviction policy to no-eviction",
+          "correct": false,
+          "rationale": "No-eviction stops the engine from removing keys but blocks new writes when memory is full, so new data could not be cached."
+        },
+        {
+          "id": "b",
+          "text": "Remove the TTL from all cache keys",
+          "correct": false,
+          "rationale": "Without TTLs, stale keys stay longer and memory pressure grows, which leads to more evictions."
+        },
+        {
+          "id": "c",
+          "text": "Switch the application to write-through caching",
+          "correct": false,
+          "rationale": "Write-through adds every updated item to the cache, which increases memory use and evictions."
+        },
+        {
+          "id": "d",
+          "text": "Add memory with larger or more nodes",
+          "correct": true,
+          "rationale": "Correct. Steady evictions usually mean the data no longer fits, so the cluster needs more memory through larger or additional nodes."
+        }
+      ],
+      "explanation": "Evictions happen when a cache is full and the engine must remove keys to make room, using the configured policy such as volatile-lru. If the application is not deliberately using the cache as an LRU store, rising evictions signal that the working set has outgrown the cluster. The fix is to scale up to nodes with more memory or scale out by adding nodes. Each evicted key becomes a cache miss that goes to the database, which explains the lower hit rate and higher database load. Changing the policy to no-eviction would block writes instead.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/caching/best-practices/",
+          "title": "Caching Best Practices | Amazon Web Services"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0016",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "An e-learning company serves course videos and images through Amazon CloudFront. The origin still receives many requests for objects that rarely change. Which changes will increase the cache hit ratio?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set a longer Cache-Control max-age on objects",
+          "correct": true,
+          "rationale": "Correct. A longer max-age lets edge locations serve objects longer before checking with the origin."
+        },
+        {
+          "id": "b",
+          "text": "Forward all cookies to the origin and cache on them",
+          "correct": false,
+          "rationale": "Every cookie combination creates a separate cached copy, which lowers the hit ratio."
+        },
+        {
+          "id": "c",
+          "text": "Enable CloudFront Origin Shield for the origin",
+          "correct": true,
+          "rationale": "Correct. Origin Shield adds a caching layer in front of the origin, so other cache layers fetch objects from it instead of from the origin."
+        },
+        {
+          "id": "d",
+          "text": "Cache based on the User-Agent request header",
+          "correct": false,
+          "rationale": "User-Agent has a huge number of values, so caching on it splits objects into many copies."
+        },
+        {
+          "id": "e",
+          "text": "Shorten max-age so objects refresh more often",
+          "correct": false,
+          "rationale": "Shorter cache durations send more requests to the origin, the opposite of the goal."
+        },
+        {
+          "id": "f",
+          "text": "Use consistent case and order in query strings",
+          "correct": true,
+          "rationale": "Correct. Requests that differ only in parameter case or order are cached separately, so consistency avoids duplicate origin requests."
+        }
+      ],
+      "explanation": "The cache hit ratio is the share of viewer requests served from CloudFront caches instead of the origin. It rises when objects stay cached longer, through the longest practical Cache-Control max-age, and when Origin Shield gives all edge and regional caches one extra layer to fetch from. It falls when the cache key includes values that do not change the response: forwarding all cookies, caching on high-cardinality headers such as User-Agent, or sending query strings in varying case or order all create duplicate cached copies and extra origin requests.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-hit-ratio.html",
+          "title": "Increase the proportion of requests that are served directly from the CloudFront caches (cache hit ratio) - Amazon CloudFront"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A Lambda function calls an Amazon DynamoDB table, an Amazon S3 bucket and a partner REST API on each request. Response times have doubled, and the developer needs to see which of these downstream calls is slow. Which AWS feature should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS X-Ray active tracing for the function",
+          "correct": true,
+          "rationale": "Correct. X-Ray traces each sampled invocation and its downstream calls, and its service map shows where latency builds up."
+        },
+        {
+          "id": "b",
+          "text": "AWS CloudTrail data events for the function",
+          "correct": false,
+          "rationale": "CloudTrail records who called which AWS API, not the timing of each downstream call inside an invocation."
+        },
+        {
+          "id": "c",
+          "text": "Reserved concurrency set for the function",
+          "correct": false,
+          "rationale": "Reserved concurrency limits or guarantees capacity; it gives no timing information."
+        },
+        {
+          "id": "d",
+          "text": "Amazon CloudWatch Logs subscription filters",
+          "correct": false,
+          "rationale": "Subscription filters stream log events to other destinations; they do not break down latency by downstream call."
+        }
+      ],
+      "explanation": "AWS X-Ray visualizes the components of an application and helps identify performance bottlenecks. With active tracing turned on, Lambda sends trace data for sampled invocations, and X-Ray builds a service map and searchable trace summaries. Timing for each downstream call appears in the trace, so the developer can see whether the database, the bucket or the partner API adds the delay. Enabling tracing in the Lambda console adds the needed permissions to the execution role. The function's overall Duration metric shows that it is slow, but not why.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html",
+          "title": "Visualize Lambda Event Function invocations using AWS X-Ray - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0018",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A Lambda function consumes records from an Amazon Kinesis data stream. The team suspects the function is falling behind the producers during busy hours. Which Amazon CloudWatch metric should a developer alarm on to detect this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The function's Errors metric",
+          "correct": false,
+          "rationale": "Errors count failed invocations; a function can keep up without errors or fall behind without any."
+        },
+        {
+          "id": "b",
+          "text": "The function's IteratorAge metric",
+          "correct": true,
+          "rationale": "Correct. IteratorAge shows how old the last processed record was, so a growing value means processing lags behind the stream."
+        },
+        {
+          "id": "c",
+          "text": "The function's ConcurrentExecutions metric",
+          "correct": false,
+          "rationale": "ConcurrentExecutions shows how many invocations run at once, not whether records are waiting longer."
+        },
+        {
+          "id": "d",
+          "text": "The stream's IncomingRecords metric",
+          "correct": false,
+          "rationale": "IncomingRecords measures what producers write, not how far behind the consumer is."
+        }
+      ],
+      "explanation": "For stream event sources, Lambda reads batches of records and invokes the function. IteratorAge reports the age of the last record in each batch when it was processed; when the function cannot keep up, records wait longer and the value climbs. AWS best practices recommend a CloudWatch alarm on IteratorAge to confirm the stream is being processed. If it grows, options include tuning batch size, adding shards to raise parallelism, or speeding up the function. Using CloudWatch metrics and alarms is more efficient than publishing metrics from function code.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+          "title": "Best practices for working with AWS Lambda Event Functions - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0019",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "A logistics company runs a Java service on Amazon EC2 that uses more CPU than expected. The team wants an AWS service that profiles the live application and uses machine learning to point out the most expensive lines of code and suggest fixes. Which service meets this need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS X-Ray",
+          "correct": false,
+          "rationale": "X-Ray traces requests across services to show latency between components; it does not profile CPU use by line of code."
+        },
+        {
+          "id": "b",
+          "text": "AWS CloudTrail",
+          "correct": false,
+          "rationale": "CloudTrail records API activity for auditing and has no code profiling or performance recommendations."
+        },
+        {
+          "id": "c",
+          "text": "Amazon CloudWatch Logs Insights",
+          "correct": false,
+          "rationale": "Logs Insights queries log data the application already writes; it does not sample CPU use inside running code."
+        },
+        {
+          "id": "d",
+          "text": "Amazon CodeGuru Profiler",
+          "correct": true,
+          "rationale": "Correct. CodeGuru Profiler collects runtime data from live applications and uses machine learning to find costly code and recommend improvements."
+        }
+      ],
+      "explanation": "Amazon CodeGuru Profiler collects runtime performance data from applications running in production and presents it in visualizations that show which code is running on the CPU and for how long. Machine learning algorithms identify the most expensive lines of code and produce recommendations to remove CPU bottlenecks, reduce latency and lower infrastructure cost. It supports JVM languages and Python, on Amazon EC2, AWS Lambda and other compute platforms. Tracing tools such as X-Ray complement it by showing which service is slow, while the profiler shows which code inside the service is slow.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codeguru/latest/profiler-ug/what-is-codeguru-profiler.html",
+          "title": "What is Amazon CodeGuru Profiler? - Amazon CodeGuru Profiler"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0020",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A developer adds Amazon CodeGuru Profiler to a Java application that runs on AWS Lambda and Amazon EC2. Which outcomes can the developer expect from the profiler?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Recommendations that help reduce CPU use and cost",
+          "correct": true,
+          "rationale": "Correct. The profiler uses machine learning to flag expensive code paths and suggests ways to cut CPU use and infrastructure cost."
+        },
+        {
+          "id": "b",
+          "text": "Automatic rewriting and redeployment of slow code",
+          "correct": false,
+          "rationale": "The profiler recommends changes; it does not edit or redeploy application code."
+        },
+        {
+          "id": "c",
+          "text": "Automatic provisioned concurrency for slow functions",
+          "correct": false,
+          "rationale": "Provisioned concurrency is configured in Lambda or through Application Auto Scaling, not by the profiler."
+        },
+        {
+          "id": "d",
+          "text": "A view of the application's heap use over time",
+          "correct": true,
+          "rationale": "Correct. For JVM applications, the profiler can summarize heap utilization over time to help find memory issues."
+        },
+        {
+          "id": "e",
+          "text": "Caching of the application's slow database queries",
+          "correct": false,
+          "rationale": "The profiler analyzes performance but does not add a cache in front of a database."
+        }
+      ],
+      "explanation": "Amazon CodeGuru Profiler is an analysis tool. From a central dashboard it helps teams troubleshoot latency and CPU problems, find where infrastructure cost can be reduced, identify performance issues, and understand heap utilization over time. Anomaly and recommendation reports are available for Java and Python, while heap summary visualization is available only for JVM applications. Acting on its findings is up to the developer: changing code, adjusting Lambda memory or adding caches are separate steps. It works with applications on AWS Lambda and other compute platforms.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codeguru/latest/profiler-ug/what-is-codeguru-profiler.html",
+          "title": "What is Amazon CodeGuru Profiler? - Amazon CodeGuru Profiler"
+        }
+      ]
+    }
+  ]
+}

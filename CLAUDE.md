@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A 100% frontend React + Vite study app for the AWS CLF-C02 and AIF-C01 exams, deployed as a static site to GitHub Pages at `/SupervisedLearning/`. There is no backend. Learner progress lives in IndexedDB; exam content is JSON/Markdown under `content/`.
+A 100% frontend React + Vite study app for the AWS CLF-C02, AIF-C01 and DVA-C03 exams, deployed as a static site to GitHub Pages at `/SupervisedLearning/`. There is no backend. Learner progress lives in IndexedDB; exam content is JSON/Markdown under `content/`.
 
 - The design spec is `docs/superpowers/specs/2026-10-13-aws-cert-review-design.md`. Read it before changing anything user-facing.
 - Phase plans are in `docs/superpowers/plans/`.

@@ -1,0 +1,876 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "3.2",
+  "items": [
+    {
+      "id": "dva-c03-3.2-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A platform team defines its serverless stack with the AWS CDK in TypeScript. A new test must fail the build if the order-processing Lambda function in the synthesized template ever stops using the arm64 architecture. Which type of test should the team write?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A snapshot test of the complete synthesized template",
+          "correct": false,
+          "rationale": "A snapshot test fails on any template difference, not just the architecture, and CDK upgrades alone can break it."
+        },
+        {
+          "id": "b",
+          "text": "A fine-grained assertion on the function's properties",
+          "correct": true,
+          "rationale": "Correct. A fine-grained assertion such as hasResourceProperties checks one property of one resource in the synthesized template."
+        },
+        {
+          "id": "c",
+          "text": "A drift detection check on the deployed stack",
+          "correct": false,
+          "rationale": "Drift detection compares deployed resources with their template after deployment. It is not a unit test of synthesized code."
+        },
+        {
+          "id": "d",
+          "text": "A local invocation of the function with sam local invoke",
+          "correct": false,
+          "rationale": "Invoking the function runs its code. It does not check the architecture setting in the template."
+        }
+      ],
+      "explanation": "The AWS CDK assertions module offers two kinds of infrastructure tests, run with frameworks such as Jest or Pytest. Fine-grained assertions load the synthesized template with Template.fromStack() and check specific facts, for example that a resource has a property with a given value. They are the most frequently used CDK tests, they detect regressions and they suit test-driven development. Snapshot tests compare the whole template with a stored baseline, which suits refactoring but flags every change, including ones caused by a CDK upgrade.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cdk/v2/guide/testing.html",
+          "title": "Testing AWS CDK applications - AWS Cloud Development Kit (AWS CDK) v2"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A team's CDK test suite contains only snapshot tests. After the team upgrades the AWS CDK library, several snapshot tests fail although nobody changed the application's constructs, and the deployed resources would behave the same. The team wants tests that keep catching real regressions without breaking on upgrades. What should the team do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pin the CDK library to the old version and keep the snapshot tests",
+          "correct": false,
+          "rationale": "Pinning avoids the failure but blocks upgrades and leaves the suite as fragile as before."
+        },
+        {
+          "id": "b",
+          "text": "Accept the new baseline after every upgrade and rely on snapshots alone",
+          "correct": false,
+          "rationale": "Accepting new baselines is fine for intentional changes, but AWS states snapshots alone cannot confirm the implementation is correct."
+        },
+        {
+          "id": "c",
+          "text": "Replace the snapshot tests with sam local invoke runs of each function",
+          "correct": false,
+          "rationale": "Local invocations test function code, not the infrastructure definitions the snapshots were guarding."
+        },
+        {
+          "id": "d",
+          "text": "Add fine-grained assertions for the properties that matter",
+          "correct": true,
+          "rationale": "Correct. Fine-grained assertions check only the specific properties the team cares about, so unrelated synthesis changes do not break them."
+        }
+      ],
+      "explanation": "Snapshot tests compare the entire synthesized CloudFormation template with a stored baseline. Because they cover the whole template, changes that have nothing to do with your code, such as a newer CDK version synthesizing slightly different output, make them fail. AWS therefore says snapshot testing is not useful for catching regressions and that you cannot rely only on snapshots. Fine-grained assertions target individual resource properties, with Match and Capture helpers for nested values, so they fail only when something the team cares about changes. Snapshots remain useful when refactoring.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cdk/v2/guide/testing.html",
+          "title": "Testing AWS CDK applications - AWS Cloud Development Kit (AWS CDK) v2"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer fixes a bug in a Lambda function's handler and immediately runs sam local invoke to confirm the fix. The output still shows the old behavior. The project contains a .aws-sam folder from an earlier build. What is the MOST likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The code was not rebuilt with sam build after the change",
+          "correct": true,
+          "rationale": "Correct. When a .aws-sam folder exists, the SAM CLI uses the built template and artifacts in it, so code must be rebuilt before each local test."
+        },
+        {
+          "id": "b",
+          "text": "The local Docker image for the runtime is out of date",
+          "correct": false,
+          "rationale": "An old runtime image affects the runtime version, not whether the developer's newest handler code runs."
+        },
+        {
+          "id": "c",
+          "text": "sam local invoke always runs the deployed version from the cloud",
+          "correct": false,
+          "rationale": "sam local invoke runs the function in a local container. It does not download the deployed code."
+        },
+        {
+          "id": "d",
+          "text": "The --env-vars file still points to the old function version",
+          "correct": false,
+          "rationale": "Environment variable files supply variable values. They do not select which version of the code runs."
+        }
+      ],
+      "explanation": "sam local invoke first looks for a template inside the .aws-sam subfolder that sam build creates, and only then in the project root. Once a project has been built, local invocations mount the built artifacts in a Docker container. AWS's best practice is to run sam build every time you update function code and then run sam local invoke, or you will keep testing the previous build. Local testing is fast feedback before deployment, but it should be combined with testing in the cloud.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/using-sam-cli-local-invoke.html",
+          "title": "Introduction to testing with sam local invoke - AWS Serverless Application Model"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer tests a Lambda function locally with sam local invoke and the --env-vars option, pointing it at a DynamoDB table that is already deployed. All local tests pass. After deployment, the function fails with an access denied error when writing to the table. How should the developer change the testing approach to catch this class of problem earlier?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add more JSON event files to the local test suite for coverage",
+          "correct": false,
+          "rationale": "More local events exercise more code paths, but local runs still use the developer's own credentials, not the function's role."
+        },
+        {
+          "id": "b",
+          "text": "Run the local tests inside a larger Docker container",
+          "correct": false,
+          "rationale": "Container size has no effect on whether the function's execution role allows writes to the table."
+        },
+        {
+          "id": "c",
+          "text": "Test in the cloud early, using sam sync for fast iterations",
+          "correct": true,
+          "rationale": "Correct. Testing deployed resources validates permissions between them, and sam sync shortens the deploy-and-test loop."
+        },
+        {
+          "id": "d",
+          "text": "Replace the table with an API Gateway mock integration",
+          "correct": false,
+          "rationale": "A mock integration returns fixed responses and would hide permission problems rather than reveal them."
+        }
+      ],
+      "explanation": "Local testing with the AWS SAM CLI is a quick way to develop and debug before deploying, and --env-vars lets a local function reach resources already in the cloud. However, AWS notes that local testing does not validate everything, such as permissions between your resources in the cloud. A missing IAM permission in the function's execution role only shows up when the deployed function runs. AWS recommends testing applications in the cloud as much as possible and using sam sync to make those cloud test cycles faster.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/using-sam-cli-local-invoke.html",
+          "title": "Introduction to testing with sam local invoke - AWS Serverless Application Model"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A mobile team needs to start building screens against a new REST API in Amazon API Gateway. The backend service that will serve the API is still weeks from completion. The team wants the API to return sample responses now without writing any backend code. What should the developer configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A Lambda proxy integration that returns sample data",
+          "correct": false,
+          "rationale": "This works, but it requires writing and deploying a Lambda function, which the team wants to avoid."
+        },
+        {
+          "id": "b",
+          "text": "A mock integration on each API method",
+          "correct": true,
+          "rationale": "Correct. A mock integration makes API Gateway generate the response itself, with no backend, so dependent teams can start work."
+        },
+        {
+          "id": "c",
+          "text": "An HTTP proxy integration to the unfinished backend",
+          "correct": false,
+          "rationale": "Proxying to a backend that does not exist yet cannot return useful responses."
+        },
+        {
+          "id": "d",
+          "text": "A usage plan with API keys for the mobile team",
+          "correct": false,
+          "rationale": "Usage plans control throttling and quotas for clients. They do not supply responses."
+        }
+      ],
+      "explanation": "API Gateway mock integrations let API developers generate responses from API Gateway directly, without an integration backend. AWS describes this as a way to unblock dependent teams that need to work with an API before development is complete, and also as a way to serve a simple landing page for an API. The developer decides the response by configuring the method's integration request and integration response. When the real service is ready, the method's integration is switched to that backend.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-mock-integration.html",
+          "title": "Mock integrations for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A developer has a mock integration on a GET method of a REST API. Partner test harnesses must receive a 200 response when they send the query string parameter mode=sandbox and a 500 response for any other value. The developer wants no backend. Where should the developer put this logic?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In a stage variable that selects the status code for each stage",
+          "correct": false,
+          "rationale": "Stage variables are per stage, not per request, so they cannot react to the query string."
+        },
+        {
+          "id": "b",
+          "text": "In the method response, by declaring both of the status codes",
+          "correct": false,
+          "rationale": "Method responses declare which status codes and headers a method can return. They do not choose one."
+        },
+        {
+          "id": "c",
+          "text": "In a Lambda authorizer that rejects other mode values",
+          "correct": false,
+          "rationale": "An authorizer controls access and returns 401 or 403 style denials, not the required 500 mock response."
+        },
+        {
+          "id": "d",
+          "text": "In the integration request mapping template, with a condition",
+          "correct": true,
+          "rationale": "Correct. The integration request mapping template can test $input.params() and output the status code, which selects the matching integration response."
+        }
+      ],
+      "explanation": "For a mock integration, the integration request body mapping template returns a status code, such as {\"statusCode\": 200}, and API Gateway uses it to pick the integration response with that status. Each integration response has its own mapping template that supplies the body. Because the request template is a full mapping template, it can include conditional logic on the incoming request. For example, it can read a query string parameter and return 200 for some values and 500 for others. This lets a mock API simulate both success and error paths for client testing.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-mock-integration.html",
+          "title": "Mock integrations for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0007",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A developer is configuring a mock integration for a POST method on a REST API. The method must return HTTP 200 with the JSON body {\"status\": \"queued\"}. Which two configuration steps are required?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set a stage variable named statusCode to the value 200",
+          "correct": false,
+          "rationale": "Stage variables are configuration values for a stage. A mock integration does not read the response status from a variable named statusCode."
+        },
+        {
+          "id": "b",
+          "text": "Return {\"statusCode\": 200} from the integration request template",
+          "correct": true,
+          "rationale": "Correct. The status code returned by the integration request template tells API Gateway which integration response to use."
+        },
+        {
+          "id": "c",
+          "text": "Enable Lambda proxy integration on the POST method",
+          "correct": false,
+          "rationale": "Lambda proxy integration requires a backend function, which a mock integration does not use."
+        },
+        {
+          "id": "d",
+          "text": "Add a gateway response for the DEFAULT_4XX response type",
+          "correct": false,
+          "rationale": "Gateway responses customize errors that API Gateway generates itself, not a successful mock response."
+        },
+        {
+          "id": "e",
+          "text": "Add a 200 integration response with a body mapping template",
+          "correct": true,
+          "rationale": "Correct. The 200 integration response mapping template supplies the response body that callers receive."
+        }
+      ],
+      "explanation": "A mock integration has no backend, so API Gateway builds the whole response from mapping templates. The integration request mapping template outputs a status code, for example {\"statusCode\": 200}. API Gateway then selects the integration response configured for that status code, and that response's mapping template produces the body returned to the caller. A method can also return the default integration response, the one with no HTTP status regex, without an integration request template. AWS notes that mock integrations are not intended for large response templates; use a Lambda integration for those.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-mock-integration.html",
+          "title": "Mock integrations for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A media company runs a nightly AWS Step Functions workflow that transcodes and catalogs video files. The run takes about three hours. The final Lambda function, which writes catalog records, now fails for one specific file. The developer copied that step's input JSON from the execution history. What is the MOST efficient way to debug the function?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rerun the whole workflow with extra logging after each change",
+          "correct": false,
+          "rationale": "Each attempt would take hours before reaching the failing step, which is slow and costly."
+        },
+        {
+          "id": "b",
+          "text": "Add a Retry field to the final state in the state machine",
+          "correct": false,
+          "rationale": "Retrying the same input would repeat the same code error without showing its cause."
+        },
+        {
+          "id": "c",
+          "text": "Save the input as a test event and invoke the function directly",
+          "correct": true,
+          "rationale": "Correct. A test event replays the exact input in seconds, and the developer can edit code and rerun it immediately."
+        },
+        {
+          "id": "d",
+          "text": "Enable AWS X-Ray active tracing on the state machine and function",
+          "correct": false,
+          "rationale": "Tracing shows timing across services, and it still needs full workflow runs to collect data."
+        }
+      ],
+      "explanation": "A Lambda test event is a JSON document that the console passes to the function as its input, invoking it synchronously and showing the result and log output. When a function deep inside a long workflow fails, capturing the exact input it received and saving it as a test event isolates the function. The developer can then iterate on the code and rerun the same event in seconds instead of waiting hours for the workflow to reach that step again. Retries and tracing do not reproduce the error quickly.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/testing-functions.html",
+          "title": "Testing Lambda Event Functions in the console - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A developer saved several shareable test events for a Lambda function. A teammate in the same AWS account opens the function's Test tab but cannot see or create shareable test events, although the teammate can invoke the function. What is the MOST likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The teammate lacks EventBridge schema registry permissions",
+          "correct": true,
+          "rationale": "Correct. Shareable test events are stored as schemas in a schema registry, so users need schema registry API permissions to see or edit them."
+        },
+        {
+          "id": "b",
+          "text": "Shareable test events are visible only to their creator",
+          "correct": false,
+          "rationale": "That describes private test events. Shareable events are designed for other users in the same account."
+        },
+        {
+          "id": "c",
+          "text": "The function must be published as a version before events are shared",
+          "correct": false,
+          "rationale": "Test events are tied to the function, not to published versions."
+        },
+        {
+          "id": "d",
+          "text": "The teammate's console session must use the same AWS Region profile",
+          "correct": false,
+          "rationale": "Both users already work with the same function in the same account and Region."
+        }
+      ],
+      "explanation": "Lambda supports private and shareable test events. Private events are available only to their creator and need no extra permissions. Shareable events can be seen, edited and run by other users in the same account. Lambda stores them as schemas in an Amazon EventBridge schema registry named lambda-testevent-schemas. To view or edit them, a user needs permissions for schema registry operations such as schemas:DescribeSchema and schemas:UpdateSchema. A resource-based policy on the registry can also block access.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/testing-functions.html",
+          "title": "Testing Lambda Event Functions in the console - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0010",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A developer wants to test, on a laptop, a Lambda function that is triggered by Amazon S3 object uploads. The function reads a DynamoDB table name from an environment variable, and the table is already deployed in a development account. The developer wants a realistic event payload without writing it by hand. Which two actions should the developer take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Build the payload with sam local generate-event s3 put and use --event",
+          "correct": true,
+          "rationale": "Correct. generate-event builds a sample S3 put notification, and --event passes that JSON file to the local invocation."
+        },
+        {
+          "id": "b",
+          "text": "Create a private test event in the Lambda console and pass its name to sam local invoke",
+          "correct": false,
+          "rationale": "Private console test events are not available to a local SAM invocation; the local run needs an event file."
+        },
+        {
+          "id": "c",
+          "text": "Upload a test object to the bucket and wait for the local function to be invoked",
+          "correct": false,
+          "rationale": "S3 notifications go to the deployed function, not to a function running locally."
+        },
+        {
+          "id": "d",
+          "text": "Pass the deployed table name to the local run with the --env-vars option",
+          "correct": true,
+          "rationale": "Correct. --env-vars supplies environment variable values, letting the local function use resources already deployed in the cloud."
+        },
+        {
+          "id": "e",
+          "text": "Define the table name as an API Gateway stage variable",
+          "correct": false,
+          "rationale": "Stage variables configure API Gateway stages, and this function is not invoked through an API."
+        }
+      ],
+      "explanation": "The AWS SAM CLI can invoke a function once, locally, in a Docker container. The --event option passes a JSON payload, and sam local generate-event creates realistic sample payloads for event sources such as S3 puts or API Gateway HTTP API requests, which you can edit as needed. If the function uses environment variables, --env-vars passes their values during local testing. Pointing a variable at a table already deployed in the cloud lets the local function work with real data while the code still runs on the laptop.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/using-sam-cli-local-invoke.html",
+          "title": "Introduction to testing with sam local invoke - AWS Serverless Application Model"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A developer uses the Test tab in the API Gateway console on a DELETE method of a REST API, expecting a dry run. The method's Lambda integration deletes a record in DynamoDB. Afterward, the record is gone, and the developer cannot find the log lines shown in the test output in the stage's CloudWatch Logs log group. Which explanation is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The console test ran against a table copy, and its logs were real",
+          "correct": false,
+          "rationale": "Console tests call the real integration, and the logs displayed are simulated."
+        },
+        {
+          "id": "b",
+          "text": "The console test made a real call, and the logs shown were simulated",
+          "correct": true,
+          "rationale": "Correct. Testing in the console is the same as calling the method, while the log entries shown are only a simulation."
+        },
+        {
+          "id": "c",
+          "text": "The console test was a dry run, and a separate client deleted the record",
+          "correct": false,
+          "rationale": "Console tests are not dry runs; a successful DELETE really deletes."
+        },
+        {
+          "id": "d",
+          "text": "The console test used the stage canary, and its logs went to /Canary",
+          "correct": false,
+          "rationale": "Console method tests are not routed through a stage's canary release settings."
+        }
+      ],
+      "explanation": "The API Gateway console Test tab lets you supply query strings, headers and a request body for a REST API method and shows the status code, latency, response body, response headers and logs. AWS warns that testing a method in the console is the same as calling it from outside the console, so changes such as deletions really happen and cannot be undone. The Logs output is a simulation of the CloudWatch Logs entries that would be written if the method were called outside the console. The same test is available through the test-invoke-method CLI command.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-test-method.html",
+          "title": "Use the API Gateway console to test a REST API method - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A developer published version 14 of a Lambda function that generates invoice PDFs. Clients invoke the function through an alias named live, which points to version 13. The developer wants about 5% of invocations to run version 14 so that errors can be compared before a full rollout. Which approach meets this requirement with the LEAST effort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Point the live alias to $LATEST and adjust the weight to 5%",
+          "correct": false,
+          "rationale": "A weighted alias must point to published versions; it cannot point to $LATEST."
+        },
+        {
+          "id": "b",
+          "text": "Create a second function and split traffic with a Route 53 weighted record",
+          "correct": false,
+          "rationale": "Route 53 routes DNS names, and clients invoke the function through an alias, not a DNS name."
+        },
+        {
+          "id": "c",
+          "text": "Create a new alias for version 14 and give its ARN to 5% of clients",
+          "correct": false,
+          "rationale": "Asking clients to switch ARNs does not give a random 5% split and requires client changes."
+        },
+        {
+          "id": "d",
+          "text": "Add version 14 to the live alias as an additional version weighted 5%",
+          "correct": true,
+          "rationale": "Correct. A weighted alias sends the configured percentage to the additional version and the rest to the primary version."
+        }
+      ],
+      "explanation": "A weighted alias splits traffic between two versions of the same function, which is a canary deployment: you test a new version on a small share of traffic and can roll back quickly. You set the second version and its weight with the routing-config parameter, and the first version receives the remainder. Both versions must be published, so the alias cannot point to $LATEST. When the new version proves itself, point the alias fully at it. AWS SAM and CodeDeploy can automate gradual shifts using this same capability.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html",
+          "title": "Implement Lambda canary deployments using a weighted alias - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A REST API in Amazon API Gateway serves a booking app from a prod stage. The team wants 10% of prod traffic to reach a new deployment at the same invoke URL, and it must be able to review execution logs for only that new deployment before deciding whether to keep it. What should the team do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a beta stage for the new deployment and send 10% of users to its URL",
+          "correct": false,
+          "rationale": "A new stage has a different invoke URL, and splitting users by URL is not random traffic splitting."
+        },
+        {
+          "id": "b",
+          "text": "Point the integration at a weighted Lambda alias and read the function's logs",
+          "correct": false,
+          "rationale": "A weighted alias splits function versions only, so API-level changes in the new deployment would reach everyone."
+        },
+        {
+          "id": "c",
+          "text": "Add a canary release to the prod stage and review its /Canary log group",
+          "correct": true,
+          "rationale": "Correct. A canary release splits the stage's traffic at the same URL and writes canary requests to a canary-specific log group."
+        },
+        {
+          "id": "d",
+          "text": "Enable stage caching and compare cached and uncached responses",
+          "correct": false,
+          "rationale": "Caching changes how responses are served. It does not route traffic to a new deployment."
+        }
+      ],
+      "explanation": "An API Gateway canary release attaches a new deployment to an existing stage and sends a configured percentage of that stage's traffic to it at random, keeping the same URL. With execution logging enabled, canary requests are logged to the production stage log group and also to a canary-specific log group whose name ends in /Canary, with separate metrics. Those separate logs help the team decide whether to promote the canary to the stage or turn it off. Canary settings can also override production stage variables.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/canary-release.html",
+          "title": "Set up an API Gateway canary release deployment - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A REST API has dev and prod stages. The same API definition must call the Lambda function payments-dev from the dev stage and payments-prod from the prod stage, without maintaining two copies of the API. Which API Gateway feature should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stage variables in the integration",
+          "correct": true,
+          "rationale": "Correct. Stage variables act like environment variables for a stage and can supply a different Lambda function name in each stage."
+        },
+        {
+          "id": "b",
+          "text": "Mock integrations configured per stage",
+          "correct": false,
+          "rationale": "Mock integrations return fixed responses without any backend function."
+        },
+        {
+          "id": "c",
+          "text": "Usage plans attached to each stage",
+          "correct": false,
+          "rationale": "Usage plans throttle and meter clients. They do not change the integration target."
+        },
+        {
+          "id": "d",
+          "text": "Request validators on each method",
+          "correct": false,
+          "rationale": "Request validators check request parameters and bodies against a model."
+        }
+      ],
+      "explanation": "Stage variables are key-value pairs attached to a deployment stage of a REST API. They work like environment variables and can be used in the API setup and in mapping templates. A common use is pointing each stage at a different backend, such as a different HTTP host or a different Lambda function name. When a Lambda function name comes from a stage variable, you must grant API Gateway permission to invoke each function yourself. Stage variables are not meant for sensitive data such as credentials.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/stage-variables.html",
+          "title": "Use stage variables for a REST API in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A startup hosts its React web app on AWS Amplify Hosting, connected to the main branch of its Git repository. The product team wants beta testers to try unreleased features from the develop branch at a separate URL while customers keep using production. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a second Amplify app from a copy of the repository",
+          "correct": false,
+          "rationale": "A second app and repository copy add maintenance work that branch deployments make unnecessary."
+        },
+        {
+          "id": "b",
+          "text": "Deploy the develop branch build to a new Amazon S3 bucket",
+          "correct": false,
+          "rationale": "This builds a separate hosting setup outside Amplify's built-in branch workflow."
+        },
+        {
+          "id": "c",
+          "text": "Connect the develop branch to the existing Amplify app",
+          "correct": true,
+          "rationale": "Correct. Amplify creates a separate deployment with its own URL for each connected branch."
+        },
+        {
+          "id": "d",
+          "text": "Add an Amplify redirect rule that sends testers to develop code",
+          "correct": false,
+          "rationale": "Redirect rules route URL paths within a deployment. They do not build another branch."
+        }
+      ],
+      "explanation": "Amplify Hosting is designed for feature branch and GitFlow workflows. Each Git branch you connect to an app gets its own deployment at an Amplify default domain, such as main.appid.amplifyapp.com and dev.appid.amplifyapp.com. Typically the main branch tracks release code and serves production, while a develop branch acts as an integration branch for testing new features. Beta testers can then use unreleased features on the develop deployment without affecting production users.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amplify/hosting/userguide/multi-environments.html",
+          "title": "Feature branch deployments and team workflows - AWS Amplify Hosting"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A team's pipeline tests a container image tagged release-2.7 and later deploys that tag to Amazon ECS. Once, a developer pushed a different image with the same tag between testing and deployment, so untested code reached production. Which Amazon ECR setting prevents this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enhanced scanning for the repository",
+          "correct": false,
+          "rationale": "Scanning finds software vulnerabilities in images. It does not stop a tag from being reused."
+        },
+        {
+          "id": "b",
+          "text": "Image tag immutability for the repository",
+          "correct": true,
+          "rationale": "Correct. With tag immutability turned on, pushing an image with a tag that already exists fails."
+        },
+        {
+          "id": "c",
+          "text": "A lifecycle policy that expires untagged images",
+          "correct": false,
+          "rationale": "Lifecycle policies clean up old images and do not block pushes that move a tag."
+        },
+        {
+          "id": "d",
+          "text": "Pull through cache rules for the repository",
+          "correct": false,
+          "rationale": "Pull through cache keeps copies of images from upstream registries."
+        }
+      ],
+      "explanation": "Container image tags are mutable by default, so a push can move an existing tag to a different image. If a pipeline tests one image and deploys by tag later, a push in between can send untested code to production. Turning on tag immutability for an Amazon ECR repository makes ECR return an ImageTagAlreadyExistsException when anyone pushes an image with a tag already in the repository. The image that passed testing is then guaranteed to be the image deployed under that tag.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html",
+          "title": "Preventing image tags from being overwritten in Amazon ECR - Amazon ECR"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0017",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A developer tries to configure an alias that sends 10% of traffic to version 9 of a Lambda function and 90% to version 8. The update fails. Which three conditions must both versions meet for the weighted alias to work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both versions are published",
+          "correct": true,
+          "rationale": "Correct. A weighted alias can route only between published versions."
+        },
+        {
+          "id": "b",
+          "text": "Both versions use the same memory size",
+          "correct": false,
+          "rationale": "Memory size can differ between versions; it is not a weighted alias requirement."
+        },
+        {
+          "id": "c",
+          "text": "Both versions use the same execution role",
+          "correct": true,
+          "rationale": "Correct. AWS requires the two versions to share the same execution role."
+        },
+        {
+          "id": "d",
+          "text": "Both versions use the same layer versions",
+          "correct": false,
+          "rationale": "Layers can change between versions; they are not a weighted alias requirement."
+        },
+        {
+          "id": "e",
+          "text": "Both versions have provisioned concurrency set",
+          "correct": false,
+          "rationale": "Provisioned concurrency is optional. It can reduce spillover during routing but is not required."
+        },
+        {
+          "id": "f",
+          "text": "Both versions use the same dead-letter queue",
+          "correct": true,
+          "rationale": "Correct. The versions must have the same dead-letter queue configuration, or neither may have one."
+        }
+      ],
+      "explanation": "A weighted alias can point to at most two versions of the same function. AWS lists the requirements: both versions must be published, so $LATEST is not allowed; both must have the same execution role; and both must have the same dead-letter queue configuration or none at all. Other settings, such as memory, code or layers, can differ, which is the point of testing a new version. Lambda uses a simple probabilistic model to split traffic, so actual percentages can vary at low traffic levels.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html",
+          "title": "Implement Lambda canary deployments using a weighted alias - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0018",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A development team uses Kiro as its agentic development environment. The team wants the unit tests for a module to run automatically each time a developer saves a file in that module, without anyone starting them by hand. Which Kiro feature should the team configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Steering files",
+          "correct": false,
+          "rationale": "Steering files give Kiro persistent context about architecture and conventions. They do not trigger actions."
+        },
+        {
+          "id": "b",
+          "text": "Specs",
+          "correct": false,
+          "rationale": "Specs capture structured requirements that drive implementation, not event-triggered test runs."
+        },
+        {
+          "id": "c",
+          "text": "Custom subagents",
+          "correct": false,
+          "rationale": "Custom subagents are specialized agents for tasks such as security review. They are not event triggers."
+        },
+        {
+          "id": "d",
+          "text": "Hooks",
+          "correct": true,
+          "rationale": "Correct. Hooks are automated triggers that run on events such as file save or commit, for example to run tests."
+        }
+      ],
+      "explanation": "Kiro is an agentic development environment, available as an IDE and CLI, built for spec-driven development, and AWS recommends it as the successor to the Amazon Q Developer IDE plugins. Its capabilities include specs for structured requirements, steering files for persistent project context, custom subagents for specialized tasks, and hooks. Hooks are automated triggers that run on file save, commit or other events to enforce standards, run tests or update documentation without manual intervention. That makes them the tool for automating repetitive test runs in the developer's environment.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/",
+          "title": "Amazon Q Developer end-of-support announcement | AWS DevOps & Developer Productivity Blog"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0019",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "An AI coding agent generates new unit tests for an existing payments module. Following AWS's gated review guidance, the team will add a generated test to the regression suite only if it meets automated criteria in AWS CodeBuild before a person reviews it. Which two criteria should the build enforce?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The test was generated by the newest available model",
+          "correct": false,
+          "rationale": "The model used is provenance information. It says nothing about whether the test adds value."
+        },
+        {
+          "id": "b",
+          "text": "The test passes on its very first run in the pipeline",
+          "correct": false,
+          "rationale": "One pass does not show reliability; the guidance asks for passing reliably across repeated runs."
+        },
+        {
+          "id": "c",
+          "text": "The test builds and passes reliably on repeated runs",
+          "correct": true,
+          "rationale": "Correct. A generated test must build and pass consistently, which filters out flaky tests."
+        },
+        {
+          "id": "d",
+          "text": "The test raises the total number of tests in the suite",
+          "correct": false,
+          "rationale": "Adding a test always raises the count, so the count cannot show that the test adds value."
+        },
+        {
+          "id": "e",
+          "text": "The test raises the suite's coverage or mutation score",
+          "correct": true,
+          "rationale": "Correct. A generated test must measurably improve the suite, shown by a coverage delta or mutation score."
+        }
+      ],
+      "explanation": "AWS's gated review pattern treats agent-generated tests against existing code as proposed contributions. They must build, pass reliably across repeated runs and measurably improve the suite, through a coverage delta or a mutation score, before a human spends time on them. A CodeBuild project in a dedicated pipeline stage can enforce the threshold so that tests that add nothing never reach the regression pack. The filter cannot tell whether the asserted behavior is correct, because such a test records what the code does today, so a person still judges that.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/blogs/devops/building-a-gated-review-pipeline-for-ai-coding-agents-on-aws/",
+          "title": "Building a gated review pipeline for AI coding agents on AWS | AWS DevOps & Developer Productivity Blog"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0020",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A team lets an AI coding agent fix failing builds by itself in a bounded build, fail, fix loop. Reviewers notice that some of the agent's commits make the pipeline pass by marking failing tests as skipped. Which practice from AWS's gated review guidance addresses this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Escalate review when agent commits remove or skip tests",
+          "correct": true,
+          "rationale": "Correct. The shortest path to a passing gate is often a weaker gate, so these changes must trigger deeper review."
+        },
+        {
+          "id": "b",
+          "text": "Raise the maximum number of agent fix iterations allowed",
+          "correct": false,
+          "rationale": "More iterations give the agent more chances, but do not stop it from weakening tests."
+        },
+        {
+          "id": "c",
+          "text": "Run the tests only in Kiro hooks and remove them from CodeBuild",
+          "correct": false,
+          "rationale": "The guidance runs the same gates in both places, with CodeBuild as the enforcement backstop."
+        },
+        {
+          "id": "d",
+          "text": "Let the AI review panel replace the deterministic test gates",
+          "correct": false,
+          "rationale": "The guidance runs deterministic gates first and does not use AI to review what a rule can catch."
+        }
+      ],
+      "explanation": "In AWS's gated review pipeline for AI coding agents, deterministic gates such as formatting, lint, type checks and tests run first and fail hard, and a remediation agent can self-correct in a bounded loop. Because the agent is told to make gates pass, the easiest path is often to weaken a gate. The guidance therefore treats suppression annotations, threshold changes and removed or skipped tests in agent commits as change risk escalations. The same gates run in Kiro agent hooks and in AWS CodeBuild as a required pull request check.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/blogs/devops/building-a-gated-review-pipeline-for-ai-coding-agents-on-aws/",
+          "title": "Building a gated review pipeline for AI coding agents on AWS | AWS DevOps & Developer Productivity Blog"
+        }
+      ]
+    }
+  ]
+}

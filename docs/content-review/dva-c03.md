@@ -1,0 +1,23 @@
+# DVA-C03 content review log
+
+Each DVA-C03 batch is blind-solved by a separate reviewer before it merges (see
+`content/AUTHORING.md`, "Blind-solve review"). Questions are original; they were modeled on
+the style of AWS Skill Builder practice questions, and every stem, option and rationale was
+checked against them for close paraphrase (trigram similarity below 0.5).
+
+## Seed (20 questions per task)
+
+| Task | New questions | Disagreements | Fixed (key / wording / distractor) | Kept (reviewer wrong) | Notes |
+| ---- | ------------- | ------------- | ---------------------------------- | --------------------- | ----- |
+| dva-c03 4.2 | 20 | 0 | none needed | none | Reviewer noted 0020 option a (readiness probe fails while the database is down) is reasonable practice but fixes neither stated problem. |
+| dva-c03 4.1 | 20 | 0 | none needed | none | Writer replaced 4 distractors (0007, 0012, 0013, 0018) to fix longest-correct-option before review. AI-tool objective covers CloudWatch investigations and log anomaly detection only. |
+| dva-c03 3.1 | 20 | 0 | none needed | none | Reviewer flagged 0009 (ECR tag immutability exclusion filter) as a recent feature; confirmed on the ECR tag mutability page (IMMUTABLE_WITH_EXCLUSION). |
+| dva-c03 1.3 | 20 | 0 | none needed | none | Writer rewrote 0009 option c (0.56 similarity to a Skill Builder option). Confirmed 0004 (bucket policy cannot block S3 Lifecycle deletions) on the S3 Lifecycle page. |
+| dva-c03 3.2 | 20 | 0 | none needed | none | Reviewer checked 11 reference pages. 0008 (Step Functions input replayed as a Lambda test event) rests on the lesson and the Lambda testing page; no Step Functions page is in references. AWS Copilot environments not tested (no reference page). |
+| dva-c03 2.3 | 20 | 0 | wording: 0012, 0017 | none | 0012 stem now names the Standard tier (prompt leakage detection is Standard tier only); 0017 option a reworded for clarity. Reviewer checked 12 reference pages. |
+| dva-c03 2.1 | 20 | 0 | none needed | none | Reviewer checked 11 reference pages. 0015 explanation already covers the function-policy statements CloudFront needs. Lesson no longer covers ECS task roles (trimmed for length). |
+| dva-c03 3.3 | 20 | 0 | none needed | none | Reviewer checked all 12 reference pages. AI-tooling objective rests on AWS Ops Agent Code Change Risk Analysis (page confirmed). Containers objective covers ECS rolling updates and circuit breaker; no EKS manifest page yet. |
+| dva-c03 4.3 | 20 | 0 | none needed | none | Reviewer checked all 12 reference pages. AI-tooling objective covered through CodeGuru Profiler only. EC2 Auto Scaling and thread pools are in the lesson but untested (no reference page yet). |
+| dva-c03 2.2 | 20 | 0 | none needed | none | Reviewer checked 12 reference pages. 0008 explanation already notes SSE-C is disabled by default on new buckets. 0006 uses a Network Load Balancer TLS listener; the ACM page names Elastic Load Balancing generally. |
+| dva-c03 1.2 | 20 | 0 | none needed | none | Reviewer checked 12 Lambda reference pages. SQS queue-side DLQ (redrive policy) not covered in the seed (no reference page in the fragment). |
+| dva-c03 1.1 | 20 | 0 | none needed | none | Reviewer checked all 12 reference pages. 0005 and 0010 rely only on which errors the SDK retries, not on the opt-in 2026 backoff timings. Kiro items cover specs, hooks and steering only. |
