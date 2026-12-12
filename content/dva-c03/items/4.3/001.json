@@ -879,6 +879,222 @@
           "title": "What is Amazon CodeGuru Profiler? - Amazon CodeGuru Profiler"
         }
       ]
+    },
+    {
+      "id": "dva-c03-4.3-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer deploys a Lambda function that, because of a bug, calls the Lambda Invoke API on itself. Invocations and costs are climbing quickly. The developer needs to stop all invocations of the function at once while the code is fixed. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set the function's provisioned concurrency to 0",
+          "correct": false,
+          "rationale": "Provisioned concurrency only controls pre-initialized environments. On-demand invocations would keep running."
+        },
+        {
+          "id": "b",
+          "text": "Lower the function's memory to the minimum",
+          "correct": false,
+          "rationale": "Less memory makes each invocation slower but does not stop the function from invoking itself."
+        },
+        {
+          "id": "c",
+          "text": "Set the function's reserved concurrency to 0",
+          "correct": true,
+          "rationale": "Correct. Reserved concurrency of 0 throttles every invocation of the function until the setting is changed."
+        },
+        {
+          "id": "d",
+          "text": "Reduce the function's timeout to one second",
+          "correct": false,
+          "rationale": "A shorter timeout ends each invocation sooner, but each one can still start the next invocation."
+        }
+      ],
+      "explanation": "Recursive invocations, where a function invokes itself or starts a process that invokes it again, can create an unintended volume of invocations and escalating cost. Lambda best practices say that if this happens you should immediately set the function's reserved concurrency to 0. Reserved concurrency is both a minimum and a maximum for one function, so a value of 0 throttles all invocations while you update the code. Provisioned concurrency, memory and timeout settings change how invocations run, not whether they are allowed to run.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+          "title": "Best practices for working with AWS Lambda Event Functions - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A media company queues image-resizing jobs between its upload service and a fleet of workers. Upload volume is very high and spiky, the order of jobs does not matter, and the workers are idempotent. The team wants the queue to support a nearly unlimited number of API calls per second. Which option meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Amazon SQS standard queue",
+          "correct": true,
+          "rationale": "Correct. Standard queues support a very high, nearly unlimited number of API calls per second, with best-effort ordering and at-least-once delivery."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon SQS FIFO queue with one message group",
+          "correct": false,
+          "rationale": "A single message group forces strict ordering, which the workload does not need, and FIFO throughput is limited per API method."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon SQS FIFO queue with content-based deduplication",
+          "correct": false,
+          "rationale": "FIFO queues add ordering and deduplication the workers do not need, and their throughput is capped per API method."
+        },
+        {
+          "id": "d",
+          "text": "An Amazon SQS FIFO queue that uses batching",
+          "correct": false,
+          "rationale": "Batching raises FIFO throughput, but it still has a fixed per-method limit rather than nearly unlimited throughput."
+        }
+      ],
+      "explanation": "Amazon SQS offers standard and FIFO queues. Standard queues support a very high, nearly unlimited number of SendMessage, ReceiveMessage and DeleteMessage calls per second. In exchange, they deliver each message at least once and only attempt to preserve order. That suits background work such as resizing uploaded media, where order is irrelevant and idempotent workers can safely handle an occasional duplicate. FIFO queues guarantee order within a message group and exactly-once processing, but their throughput is limited per API method, even with batching or high throughput mode.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-queue-types.html",
+          "title": "Amazon SQS queue types - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0023",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A developer enables a stage cache on an Amazon API Gateway REST API that sits behind an Amazon CloudFront distribution. The developer wants to confirm that responses are actually being served from the API Gateway cache. Which approaches should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Check the X-Cache header in the CloudFront response",
+          "correct": false,
+          "rationale": "The X-Cache header reports the CloudFront cache, not the API Gateway cache, and AWS advises against using it for this purpose."
+        },
+        {
+          "id": "b",
+          "text": "Inspect the CacheHitCount and CacheMissCount metrics",
+          "correct": true,
+          "rationale": "Correct. These CloudWatch metrics for the API and stage show how many requests the API Gateway cache served."
+        },
+        {
+          "id": "c",
+          "text": "Compare Max Memory Used in the backend REPORT lines",
+          "correct": false,
+          "rationale": "REPORT lines describe Lambda memory use per invocation, not whether API Gateway answered from its cache."
+        },
+        {
+          "id": "d",
+          "text": "Put a timestamp in the response from the backend",
+          "correct": true,
+          "rationale": "Correct. If repeated calls return the same timestamp, the response came from the cache rather than a fresh backend call."
+        },
+        {
+          "id": "e",
+          "text": "Turn on the Encrypt cache data setting for the stage",
+          "correct": false,
+          "rationale": "Encryption protects cached data but gives no information about whether responses are served from the cache."
+        }
+      ],
+      "explanation": "API Gateway caching for REST APIs is best-effort, so it is worth verifying. AWS suggests two general options. First, inspect the CacheHitCount and CacheMissCount metrics in Amazon CloudWatch for the API and stage. Second, put a timestamp in the response: when a cached response is returned, the timestamp does not change between calls. The X-Cache header from a CloudFront response describes CloudFront's own cache, so it must not be used to judge the API Gateway cache. Rising hit counts mean fewer calls reach the backend.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-caching.html",
+          "title": "Cache settings for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0024",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "An API Gateway REST API has X-Ray tracing turned on and adds a sampled tracing header to each request it sends to a Lambda function. The X-Ray service map shows API Gateway but no segments for the function. The function's execution role already has the AWSXRayDaemonWriteAccess policy. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Raise the X-Ray sampling rate for the function",
+          "correct": false,
+          "rationale": "The X-Ray sampling rate cannot be configured for Lambda functions, and sampling is not why the function is missing."
+        },
+        {
+          "id": "b",
+          "text": "Set the function's tracing mode to PassThrough",
+          "correct": false,
+          "rationale": "PassThrough is the default mode. It only forwards the tracing header and does not send traces automatically."
+        },
+        {
+          "id": "c",
+          "text": "Increase the function's memory for the X-Ray agent",
+          "correct": false,
+          "rationale": "Memory size has no effect on whether Lambda sends trace segments to X-Ray."
+        },
+        {
+          "id": "d",
+          "text": "Set the function's tracing mode to Active",
+          "correct": true,
+          "rationale": "Correct. With Active tracing, Lambda creates trace segments for sampled invocations and sends them to X-Ray."
+        }
+      ],
+      "explanation": "Lambda supports two X-Ray tracing modes. When Active tracing is off, a function uses PassThrough mode: Lambda forwards the tracing header to downstream services but does not send traces automatically, even when the header says the request is sampled. Lambda used to send traces whenever an upstream service such as API Gateway added a tracing header, but it no longer does. To see the function in the service map, turn on Active tracing in the console, with UpdateFunctionConfiguration, or with TracingConfig in CloudFormation. The execution role also needs X-Ray write permissions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html",
+          "title": "Visualize Lambda Event Function invocations using AWS X-Ray - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.3-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "A company uses Amazon CodeGuru Profiler for both its Java services and its Python 3 services. Which CodeGuru Profiler feature is available for the Java applications but not for the Python applications?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Heap summary visualization",
+          "correct": true,
+          "rationale": "Correct. Heap summary visualization is supported for Java and other JVM applications, but not for Python."
+        },
+        {
+          "id": "b",
+          "text": "CPU profiling of live code",
+          "correct": false,
+          "rationale": "CPU profiling is supported for both Java/JVM and Python applications."
+        },
+        {
+          "id": "c",
+          "text": "Anomaly and recommendation reports",
+          "correct": false,
+          "rationale": "Anomaly detection and recommendation reports are available for both Java/JVM and Python."
+        },
+        {
+          "id": "d",
+          "text": "Profiling on AWS Lambda",
+          "correct": false,
+          "rationale": "Profiling applications on Lambda and other AWS compute platforms is supported for both languages."
+        }
+      ],
+      "explanation": "Amazon CodeGuru Profiler collects runtime performance data from live applications and uses machine learning to find the most expensive lines of code and suggest ways to cut CPU use and cost. It supports all Java virtual machine languages and runtimes, and Python 3.6 or later. Most features work for both: CPU profiling, support for AWS Lambda and other compute platforms, anomaly and recommendation reports, and colored thread states. The heap summary visualization, which shows heap utilization over time, is available only for Java/JVM applications.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codeguru/latest/profiler-ug/what-is-codeguru-profiler.html",
+          "title": "What is Amazon CodeGuru Profiler? - Amazon CodeGuru Profiler"
+        }
+      ]
     }
   ]
 }

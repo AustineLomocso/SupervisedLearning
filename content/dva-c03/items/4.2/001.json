@@ -887,6 +887,222 @@
           "title": "Running highly-available applications - Amazon EKS"
         }
       ]
+    },
+    {
+      "id": "dva-c03-4.2-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A Python AWS Lambda function already uses the Powertools for AWS Lambda logger, which writes every application log entry as a JSON object. The team now wants Lambda platform events in JSON too, so a developer plans to set the function log format to JSON. A reviewer worries that the existing JSON entries will be wrapped again as escaped strings. What will happen to the application log entries?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lambda wraps each entry in a new message field as a string",
+          "correct": false,
+          "rationale": "Lambda does not double-encode output that is already JSON, so the entries are not wrapped as escaped strings."
+        },
+        {
+          "id": "b",
+          "text": "Lambda drops entries that are not written by the logging library",
+          "correct": false,
+          "rationale": "Lambda does not discard application output because of the format setting. Entries from Powertools keep arriving in CloudWatch Logs."
+        },
+        {
+          "id": "c",
+          "text": "Lambda captures the entries as before, without encoding them again",
+          "correct": true,
+          "rationale": "Lambda does not double-encode logs that are already JSON encoded, so the Powertools entries continue to be captured as before."
+        },
+        {
+          "id": "d",
+          "text": "Lambda applies the JSON setting to platform events and not to code",
+          "correct": false,
+          "rationale": "For supported runtimes such as Python, the log format applies to both system and application logs, not only to platform events."
+        }
+      ],
+      "explanation": "Lambda can send both system logs (platform events) and application logs to CloudWatch Logs as structured JSON. For supported runtimes, one log format setting covers both kinds. Teams that already produce JSON with a library such as Powertools for AWS Lambda can still switch the format to JSON safely: Lambda does not double-encode output that is already JSON, so those entries look the same as before. The change applies only to logs written after it is made; existing log events keep their old format.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-logformat.html",
+          "title": "Configuring JSON and plain text log formats - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A security engineer is reducing an AWS Lambda execution role to least privilege. The function publishes its custom CloudWatch metrics only by writing log entries in CloudWatch embedded metric format to standard output. It makes no other CloudWatch API calls. Which permission must the role keep so that the metrics are still created?",
+      "options": [
+        {
+          "id": "a",
+          "text": "cloudwatch:PutMetricData",
+          "correct": false,
+          "rationale": "Embedded metric format does not call PutMetricData, so this permission is not needed for the metrics to be created."
+        },
+        {
+          "id": "b",
+          "text": "logs:PutLogEvents",
+          "correct": true,
+          "rationale": "Metrics in embedded metric format are extracted from log events, so the role needs logs:PutLogEvents but not cloudwatch:PutMetricData."
+        },
+        {
+          "id": "c",
+          "text": "cloudwatch:PutMetricAlarm",
+          "correct": false,
+          "rationale": "This permission creates or updates alarms. It plays no part in creating metrics from log entries."
+        },
+        {
+          "id": "d",
+          "text": "xray:PutTraceSegments",
+          "correct": false,
+          "rationale": "This permission sends trace segments to AWS X-Ray. It has nothing to do with publishing CloudWatch metrics."
+        }
+      ],
+      "explanation": "With CloudWatch embedded metric format (EMF), an application writes a structured log entry that names the metrics, dimensions and namespace. CloudWatch Logs receives the entry and extracts the metrics asynchronously, so the code makes no separate metrics API call. Because the data arrives as logs, the only permission required to generate EMF metrics is logs:PutLogEvents; the cloudwatch:PutMetricData permission is not needed. This keeps execution roles small and avoids extra synchronous calls from short-lived Lambda functions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html",
+          "title": "Embedding metrics within logs - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0023",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company runs dozens of pipelines in AWS CodePipeline, and many include manual approval actions. The release manager wants an Amazon SNS email whenever a reviewer rejects an approval in any pipeline, and no email for other pipeline events. Which actions should a developer take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create an EventBridge rule for pipeline-level FAILED events",
+          "correct": false,
+          "rationale": "Pipeline-level FAILED events fire for any failed execution, such as build errors, so the team would also get emails for other events."
+        },
+        {
+          "id": "b",
+          "text": "Match action-level FAILED events in the Approval category",
+          "correct": true,
+          "rationale": "A rejected approval appears as a CodePipeline Action Execution State Change event with state FAILED and category Approval."
+        },
+        {
+          "id": "c",
+          "text": "Create an AWS CloudTrail trail that logs pipeline API calls",
+          "correct": false,
+          "rationale": "CloudTrail records API activity for auditing. By itself it does not send an email when an approval is rejected."
+        },
+        {
+          "id": "d",
+          "text": "Allow EventBridge to publish to the SNS topic in its policy",
+          "correct": true,
+          "rationale": "EventBridge needs permission to invoke its target, so the SNS topic must allow EventBridge to publish messages to it."
+        },
+        {
+          "id": "e",
+          "text": "Match stage-level SUPERSEDED events for approval stages",
+          "correct": false,
+          "rationale": "SUPERSEDED is a pipeline execution state for executions overtaken by newer ones, not a signal that an approval was rejected."
+        }
+      ],
+      "explanation": "CodePipeline sends state-change events to Amazon EventBridge at three levels: pipeline, stage and action execution. For approval actions, an action-level FAILED state means the reviewer rejected the request or the action was misconfigured. A rule that matches source aws.codepipeline, detail-type \"CodePipeline Action Execution State Change\", state FAILED and type category Approval catches rejections across all pipelines. The rule then targets an SNS topic, and EventBridge must be granted permission to invoke that target.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/detect-state-changes-cloudwatch-events.html",
+          "title": "Monitoring CodePipeline events - AWS CodePipeline"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0024",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer instruments an application with the AWS X-Ray SDK, including its AWS SDK client for Amazon DynamoDB. DynamoDB does not send its own segments to X-Ray, yet the trace map shows a DynamoDB node with timing for each call. Where does the data for the DynamoDB node come from?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Segments that DynamoDB sends once tracing is enabled",
+          "correct": false,
+          "rationale": "DynamoDB does not send its own segments to X-Ray, so the node is not built from DynamoDB segments."
+        },
+        {
+          "id": "b",
+          "text": "DynamoDB metrics that X-Ray reads from CloudWatch",
+          "correct": false,
+          "rationale": "X-Ray builds the trace map from trace data that it receives, not from CloudWatch metrics for the table."
+        },
+        {
+          "id": "c",
+          "text": "CloudTrail data events that record each table call",
+          "correct": false,
+          "rationale": "CloudTrail data events are audit records. X-Ray does not use them to draw nodes on the trace map."
+        },
+        {
+          "id": "d",
+          "text": "Subsegments recorded by the instrumented SDK client",
+          "correct": true,
+          "rationale": "X-Ray uses the client subsegments to generate inferred segments, so the DynamoDB node and edge come from the caller."
+        }
+      ],
+      "explanation": "In AWS X-Ray, each instrumented service sends segments, and subsegments record the downstream calls that a service makes. For services that do not send their own segments, such as Amazon DynamoDB, X-Ray uses the calling application's subsegments to generate inferred segments. That is why an instrumented AWS SDK client makes DynamoDB appear as a node on the trace map, with timing and error data seen from the client side. If the downstream service is instrumented, its own segment replaces the inferred one.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A message broker runs on Amazon EKS. It accepts raw TCP connections on port 5672, exposes no HTTP endpoint, and its container image has no shell. The team wants the kubelet to restart a container when the broker stops accepting connections. Which liveness probe should the developer configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A TCP socket probe on the broker port",
+          "correct": true,
+          "rationale": "A TCP socket probe checks that the kubelet can open a connection on the port, which fits a service without HTTP or a shell."
+        },
+        {
+          "id": "b",
+          "text": "An HTTP GET probe on the broker port",
+          "correct": false,
+          "rationale": "The broker does not serve HTTP, so an HTTP GET probe would fail even when the broker is healthy."
+        },
+        {
+          "id": "c",
+          "text": "An exec probe that runs a shell script",
+          "correct": false,
+          "rationale": "An exec probe runs a command inside the container, and this image has no shell to run the script."
+        },
+        {
+          "id": "d",
+          "text": "A Metrics Server check on pod memory",
+          "correct": false,
+          "rationale": "Metrics Server only exposes CPU and memory usage for scaling. It is not a probe and does not restart containers."
+        }
+      ],
+      "explanation": "The kubelet runs liveness, readiness and startup probes in one of three ways: it can send an HTTP GET request to the container, open a TCP socket on a specified port, or run a command inside the container (exec). Choose the mechanism that matches what the workload exposes. A service that speaks only a TCP protocol and has no shell is a natural fit for a TCP socket probe. If a liveness probe keeps failing, the kubelet terminates the container so it can be replaced.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+          "title": "Running highly-available applications - Amazon EKS"
+        }
+      ]
     }
   ]
 }
