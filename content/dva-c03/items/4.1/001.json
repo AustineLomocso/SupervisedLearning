@@ -1,0 +1,880 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "4.1",
+  "items": [
+    {
+      "id": "dva-c03-4.1-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer creates an AWS Lambda function with a custom execution role that allows only s3:GetObject. Test invocations succeed, but no /aws/lambda log group ever appears for the function. Which AWS managed policy should the developer attach to the role to fix this with the least effort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWSXRayDaemonWriteAccess",
+          "correct": false,
+          "rationale": "This policy lets a function send trace data to AWS X-Ray. It does not allow writing log events to CloudWatch Logs."
+        },
+        {
+          "id": "b",
+          "text": "CloudWatchLogsReadOnlyAccess",
+          "correct": false,
+          "rationale": "A read-only policy lets a principal view logs. The function needs write actions to create groups and streams and to put events."
+        },
+        {
+          "id": "c",
+          "text": "AWSLambdaBasicExecutionRole",
+          "correct": true,
+          "rationale": "Correct. This managed policy grants logs:CreateLogGroup, logs:CreateLogStream and logs:PutLogEvents, which Lambda needs to upload logs."
+        },
+        {
+          "id": "d",
+          "text": "AWSLambda_ReadOnlyAccess",
+          "correct": false,
+          "rationale": "This policy is for people who view Lambda resources. It grants no CloudWatch Logs write permissions to the function's role."
+        }
+      ],
+      "explanation": "Lambda captures function output automatically and sends it to a log group named /aws/lambda/<function-name>, but only when the execution role has permission to do so. The role needs logs:CreateLogGroup, logs:CreateLogStream and logs:PutLogEvents. The AWSLambdaBasicExecutionRole managed policy contains exactly these permissions, so attaching it is the quickest fix. When a function runs successfully but produces no logs at all, suspect the execution role before the code.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs.html",
+          "title": "Sending Lambda Event Function logs to CloudWatch Logs - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer's script calls the Amazon EC2 StopInstances operation and receives an UnauthorizedOperation error with an encoded failure message. When the developer runs aws sts decode-authorization-message on that text, the call is rejected with an access denied error. What should the developer change so the message can be decoded?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow sts:DecodeAuthorizationMessage in the developer's policy",
+          "correct": true,
+          "rationale": "Correct. Decoding requires an IAM policy that allows the sts:DecodeAuthorizationMessage action for the caller."
+        },
+        {
+          "id": "b",
+          "text": "Allow kms:Decrypt on the KMS key that encrypted the message text",
+          "correct": false,
+          "rationale": "The message is encoded, not encrypted with an AWS KMS key, so KMS permissions do not affect the decode call."
+        },
+        {
+          "id": "c",
+          "text": "Allow iam:SimulatePrincipalPolicy in the developer's policy",
+          "correct": false,
+          "rationale": "This permission is for running the policy simulator. It does not authorize the AWS STS decode operation that was rejected."
+        },
+        {
+          "id": "d",
+          "text": "Run the decode command from AWS CloudShell instead",
+          "correct": false,
+          "rationale": "CloudShell uses the same identity's permissions. The call would still be denied without the required STS action."
+        }
+      ],
+      "explanation": "Some AWS operations return an encoded authorization message alongside an UnauthorizedOperation (HTTP 403) error. The details are encoded because they can contain privileged information. To read them, the caller must be allowed to call sts:DecodeAuthorizationMessage. The decoded message shows whether an explicit deny or a missing allow caused the failure, plus the principal, action, resource and condition key values in the request context. That tells the developer exactly which policy to fix.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_DecodeAuthorizationMessage.html",
+          "title": "DecodeAuthorizationMessage - AWS Security Token Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A ticketing service reserves seats by calling UpdateItem on an Amazon DynamoDB table with a condition that the seat status equals AVAILABLE. During a busy sale, the logs show ConditionalCheckFailedException for some requests. What does this error indicate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The table ran out of provisioned write capacity",
+          "correct": false,
+          "rationale": "Capacity exhaustion returns ProvisionedThroughputExceededException, which is a throttling error rather than a condition result."
+        },
+        {
+          "id": "b",
+          "text": "The function's role lacks permission for UpdateItem",
+          "correct": false,
+          "rationale": "A permissions problem returns an authorization error. DynamoDB evaluated the condition, so the request was authorized."
+        },
+        {
+          "id": "c",
+          "text": "The table name in the request does not exist",
+          "correct": false,
+          "rationale": "A missing table returns ResourceNotFoundException. The condition could not be evaluated against a table that does not exist."
+        },
+        {
+          "id": "d",
+          "text": "The seat's status no longer matched the condition",
+          "correct": true,
+          "rationale": "Correct. The condition evaluated to false, most likely because another request reserved the seat first."
+        }
+      ],
+      "explanation": "ConditionalCheckFailedException means a condition expression in the request evaluated to false. Here another buyer changed the seat status before the update arrived, so DynamoDB rejected the write to protect data integrity. DynamoDB marks this error as not OK to retry: sending the same request again fails the same way. The application should treat it as a business outcome, for example by telling the user the seat is taken, rather than as a capacity or permissions fault.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html",
+          "title": "Error handling with DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A nightly job uses the low-level DynamoDB client to load sensor readings with BatchWriteItem. Each call returns HTTP 200, yet row counts show that some readings are missing after busy nights. The responses contain a non-empty UnprocessedItems map. Which change fixes the defect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Resend the whole batch immediately on each failure",
+          "correct": false,
+          "rationale": "An immediate retry tends to hit the same throttling, and resending successful items wastes capacity."
+        },
+        {
+          "id": "b",
+          "text": "Retry UnprocessedItems using exponential backoff",
+          "correct": true,
+          "rationale": "Correct. Unprocessed items must be resent by the caller, and backoff gives the table time to recover from throttling."
+        },
+        {
+          "id": "c",
+          "text": "Switch the job to sequential PutItem calls",
+          "correct": false,
+          "rationale": "Single writes are throttled by the same capacity limits and make the job slower without addressing the ignored response."
+        },
+        {
+          "id": "d",
+          "text": "Add a condition expression to every write request",
+          "correct": false,
+          "rationale": "Condition expressions protect item state. They do not recover writes that DynamoDB skipped and reported back."
+        }
+      ],
+      "explanation": "A batch operation can succeed even when some of its individual writes fail. BatchWriteItem lists the failed writes in UnprocessedItems, and the caller must retry them. The most likely cause is throttling because the table lacked write capacity at that moment. AWS strongly recommends retrying with exponential backoff: an immediate retry often fails again, while progressively longer waits let the individual requests succeed. Some higher-level SDK clients retry unprocessed items for you, but a low-level client does not.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html",
+          "title": "Error handling with DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A booking API runs on an Auto Scaling group that spans three Availability Zones behind an Application Load Balancer. Instances in the third zone are registered in the target group but never receive requests. The load balancer was created with subnets in only two zones. Which AWS CLI command resolves the problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "aws elbv2 register-targets",
+          "correct": false,
+          "rationale": "The instances are already registered. Registering them again does not make the load balancer route to a zone it has not enabled."
+        },
+        {
+          "id": "b",
+          "text": "aws autoscaling start-instance-refresh",
+          "correct": false,
+          "rationale": "An instance refresh replaces instances, but the new ones still launch into the zone the load balancer ignores."
+        },
+        {
+          "id": "c",
+          "text": "aws elbv2 set-subnets",
+          "correct": true,
+          "rationale": "Correct. Adding a subnet in the third zone enables that zone, and the load balancer starts routing to its registered targets."
+        },
+        {
+          "id": "d",
+          "text": "aws elbv2 modify-target-group",
+          "correct": false,
+          "rationale": "This changes target group settings such as health checks. It does not change which zones the load balancer serves."
+        }
+      ],
+      "explanation": "An Application Load Balancer routes only to Availability Zones that are enabled for it. Targets in a zone that is not enabled remain registered, but the load balancer sends them no requests. After a zone is enabled by adding one of its subnets, the load balancer starts routing to the registered targets there. The set-subnets command, the console's Edit subnets action or an updated CloudFormation resource all change the enabled zones. Restarting, replacing or reregistering the instances leaves the root cause in place.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-subnets.html",
+          "title": "Update the Availability Zones for your Application Load Balancer - Elastic Load Balancing"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A developer opens the AWS X-Ray trace map for a microservices application. The node for the shipping service shows a high rate of faults. What kind of responses is the shipping service returning?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Client errors in the 400 range",
+          "correct": false,
+          "rationale": "X-Ray records 4xx client errors as errors, not as faults."
+        },
+        {
+          "id": "b",
+          "text": "Server errors in the 500 range",
+          "correct": true,
+          "rationale": "Correct. X-Ray classifies 5xx server errors as faults."
+        },
+        {
+          "id": "c",
+          "text": "429 Too Many Requests responses",
+          "correct": false,
+          "rationale": "X-Ray tracks 429 responses separately as throttles."
+        },
+        {
+          "id": "d",
+          "text": "Redirects in the 300 range",
+          "correct": false,
+          "rationale": "Redirects are not one of the failure categories that X-Ray records on segments."
+        }
+      ],
+      "explanation": "X-Ray tracks failures in your own code and in downstream calls, and sorts them into three categories. Errors are client errors (4xx), faults are server faults (5xx) and throttles are 429 Too Many Requests responses. The category tells you where to look: faults point to a problem inside the service that returned them, while errors usually point to a bad request from the caller. When an exception occurs, the SDK also records its details, including the stack trace when available.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0007",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A developer reviews application logs for a service that calls Amazon DynamoDB without an AWS SDK. The developer wants to add retry logic only for errors where resending the same request unchanged can succeed. Which logged errors qualify?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ThrottlingException",
+          "correct": true,
+          "rationale": "Correct. Throttling means requests arrived faster than allowed, and DynamoDB marks this 400 error as OK to retry with backoff."
+        },
+        {
+          "id": "b",
+          "text": "ValidationException",
+          "correct": false,
+          "rationale": "The request itself is invalid, for example a missing parameter or wrong data type, so it must be fixed first."
+        },
+        {
+          "id": "c",
+          "text": "ResourceNotFoundException",
+          "correct": false,
+          "rationale": "The table does not exist or is still being created. Retrying the same request will not succeed until the cause is fixed."
+        },
+        {
+          "id": "d",
+          "text": "ServiceUnavailable (HTTP 503)",
+          "correct": true,
+          "rationale": "Correct. A 5xx error is a problem on the AWS side, usually temporary, and the request can be retried."
+        },
+        {
+          "id": "e",
+          "text": "ConditionalCheckFailedException",
+          "correct": false,
+          "rationale": "The condition evaluated to false. Resending the same request returns the same result."
+        }
+      ],
+      "explanation": "DynamoDB documents whether each error is OK to retry. Server errors (5xx) such as InternalServerError and ServiceUnavailable can be retried. Most client errors (4xx) mean the request must be changed first, for example ValidationException or ConditionalCheckFailedException. The throttling exceptions are the exception to that rule: ProvisionedThroughputExceededException and ThrottlingException are 400 errors that can be retried. AWS SDKs retry these automatically with exponential backoff; code that calls the API directly must implement retries itself.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html",
+          "title": "Error handling with DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A software-as-a-service company instruments its API with the AWS X-Ray SDK. Support engineers want to use filter expressions in the console to find all traces for a given tenant ID when a customer reports slow responses. How should the developer record the tenant ID?",
+      "options": [
+        {
+          "id": "a",
+          "text": "As metadata on the segment",
+          "correct": false,
+          "rationale": "Metadata can hold any value type, but it is not indexed, so filter expressions cannot search it."
+        },
+        {
+          "id": "b",
+          "text": "As a field in the tracing header",
+          "correct": false,
+          "rationale": "The X-Amzn-Trace-Id header carries the trace ID, parent ID and sampling decision, not searchable business data."
+        },
+        {
+          "id": "c",
+          "text": "As a custom CloudWatch metric",
+          "correct": false,
+          "rationale": "A metric can show trends per tenant, but it does not let engineers find individual traces in X-Ray."
+        },
+        {
+          "id": "d",
+          "text": "As an annotation on the segment",
+          "correct": true,
+          "rationale": "Correct. Annotations are indexed key-value pairs designed for use in filter expressions and trace grouping."
+        }
+      ],
+      "explanation": "X-Ray lets you attach extra data to segments and subsegments in two ways. Annotations are simple key-value pairs that X-Ray indexes, so you can use them in filter expressions, in groups and with the GetTraceSummaries API. Metadata accepts values of any type, including objects and lists, but is not indexed, so it suits data you want to read in a trace but never search on. For a tenant or customer ID that engineers will search by, use an annotation.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A developer instruments a container service with the AWS X-Ray SDK, including its AWS SDK clients. The trace map now shows an Amazon DynamoDB node, and the edge to it shows high latency. A teammate notes that DynamoDB does not send segments to X-Ray. Where does the data for this node and edge come from?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Subsegments recorded by the service's client",
+          "correct": true,
+          "rationale": "Correct. X-Ray builds an inferred segment from the client subsegment, so both the node and the edge reflect the caller's view."
+        },
+        {
+          "id": "b",
+          "text": "Segments that DynamoDB Streams emits",
+          "correct": false,
+          "rationale": "Streams capture item changes for consumers. They do not publish trace segments to X-Ray."
+        },
+        {
+          "id": "c",
+          "text": "AWS CloudTrail data events for the table",
+          "correct": false,
+          "rationale": "CloudTrail records API activity for auditing. X-Ray does not build trace map nodes from CloudTrail events."
+        },
+        {
+          "id": "d",
+          "text": "CloudWatch metrics for the table's request latency",
+          "correct": false,
+          "rationale": "Table metrics describe the service as a whole and are not tied to individual traces on the trace map."
+        }
+      ],
+      "explanation": "For services that do not send their own segments, such as DynamoDB, X-Ray uses the subsegments that your instrumented application records to create inferred segments and downstream nodes. The node and the edge both reflect your client's view of the call, so the latency includes time spent travelling over the network, not only time inside DynamoDB. When a downstream service is instrumented, its own segment replaces the inferred one for the node, while the edge still uses the caller's subsegment.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "An application writes plain-text log lines such as \"checkout user=842 cartItems=3 latencyMs=517\" to Amazon CloudWatch Logs. A developer wants a CloudWatch Logs Insights query that averages latencyMs. Which command extracts the value so that stats can use it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "dedup",
+          "correct": false,
+          "rationale": "dedup removes duplicate results based on field values. It cannot create a new field from text."
+        },
+        {
+          "id": "b",
+          "text": "display",
+          "correct": false,
+          "rationale": "display chooses which existing fields appear in the results. The latency value is not a field yet."
+        },
+        {
+          "id": "c",
+          "text": "parse",
+          "correct": true,
+          "rationale": "Correct. parse extracts data from a log field into a new field, using glob wildcards or a regular expression."
+        },
+        {
+          "id": "d",
+          "text": "unmask",
+          "correct": false,
+          "rationale": "unmask shows content hidden by a data protection policy. It does not extract values."
+        }
+      ],
+      "explanation": "CloudWatch Logs Insights discovers fields automatically for many log types and for JSON logs, but values inside free-form text stay part of @message. The parse command pulls data out of a field into an extracted field that later commands such as stats, filter and sort can use. It supports both glob patterns with wildcards and regular expressions. For example, the developer can parse @message for the latencyMs value and then compute an average with stats.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html",
+          "title": "CloudWatch Logs Insights language query syntax - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "Users report that an image-resizing AWS Lambda function is sometimes slow. A developer wants a CloudWatch Logs Insights query on the function's log group that lists the request IDs of the 10 longest-running invocations. Which query should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "fields @requestId, @duration | sort @duration asc | limit 10",
+          "correct": false,
+          "rationale": "Ascending order puts the fastest invocations first, so this returns the 10 shortest durations."
+        },
+        {
+          "id": "b",
+          "text": "fields @requestId, @duration | sort @duration desc | limit 10",
+          "correct": true,
+          "rationale": "Correct. Sorting by the discovered @duration field in descending order and limiting to 10 returns the slowest invocations."
+        },
+        {
+          "id": "c",
+          "text": "fields @requestId, @duration | dedup @duration | limit 10",
+          "correct": false,
+          "rationale": "dedup removes rows with repeated values but does not order them, so the 10 rows are not the slowest."
+        },
+        {
+          "id": "d",
+          "text": "fields @requestId, @memorySize | sort @memorySize desc | limit 10",
+          "correct": false,
+          "rationale": "@memorySize is the configured memory, which is the same for every invocation and says nothing about run time."
+        }
+      ],
+      "explanation": "CloudWatch Logs Insights automatically discovers fields in Lambda logs, including @requestId, @duration, @billedDuration, @maxMemoryUsed and @memorySize. Commands are joined with the pipe character. The sort command orders results ascending or descending, and limit caps how many rows come back, so the two together answer \"top N\" questions. With the request IDs in hand, the developer can search for the matching log lines or traces of the slowest invocations.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-discoverable-fields.html",
+          "title": "Supported logs and discovered fields - Amazon CloudWatch Logs"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html",
+          "title": "CloudWatch Logs Insights language query syntax - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0012",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "After a release, error volume rises in a Standard class log group for a payments service. A developer wants Logs Insights to group thousands of messages into recurring shapes and to show which log events are new compared with the same length of time before the release. Which commands should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "dedup",
+          "correct": false,
+          "rationale": "dedup drops duplicate rows by field value. It neither clusters similar messages nor compares time periods."
+        },
+        {
+          "id": "b",
+          "text": "pattern",
+          "correct": true,
+          "rationale": "Correct. pattern clusters log events into patterns, shared text structures that recur in the logs."
+        },
+        {
+          "id": "c",
+          "text": "filterIndex",
+          "correct": false,
+          "rationale": "filterIndex limits the scan to log groups indexed on a field. It neither clusters messages nor compares time periods."
+        },
+        {
+          "id": "d",
+          "text": "limit",
+          "correct": false,
+          "rationale": "limit caps the number of returned events. It does no analysis of message content."
+        },
+        {
+          "id": "e",
+          "text": "diff",
+          "correct": true,
+          "rationale": "Correct. diff compares the requested period with an equal-length previous period to show which events are new."
+        }
+      ],
+      "explanation": "Logs Insights includes commands built for root cause analysis on large log sets. The pattern command uses machine learning to cluster events into patterns, so thousands of lines compress into a few shapes with counts, which makes a new error shape stand out. The diff command compares the selected time range with the previous range of equal length, showing trends and log events that did not exist before. Both work on Standard class log groups; the Essentials log class does not support them.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html",
+          "title": "CloudWatch Logs Insights language query syntax - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A developer finds a slow request in AWS X-Ray and copies its trace ID. The AWS Lambda function in that request has active tracing turned on. The developer now wants only that request's Lambda log lines from CloudWatch Logs Insights. Which filter should the query use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "filter @requestId = \"<trace ID>\"",
+          "correct": false,
+          "rationale": "@requestId holds the Lambda invocation's request ID, which is a different identifier from the X-Ray trace ID."
+        },
+        {
+          "id": "b",
+          "text": "filter @xraySegmentId = \"<trace ID>\"",
+          "correct": false,
+          "rationale": "@xraySegmentId holds the ID of a single segment, not the trace ID that the whole request shares."
+        },
+        {
+          "id": "c",
+          "text": "filter @log = \"<trace ID>\"",
+          "correct": false,
+          "rationale": "@log identifies the account and log group of each event. It never contains a trace ID."
+        },
+        {
+          "id": "d",
+          "text": "filter @xrayTraceId = \"<trace ID>\"",
+          "correct": true,
+          "rationale": "Correct. Logs Insights discovers @xrayTraceId in Lambda log lines that carry an X-Ray trace ID."
+        }
+      ],
+      "explanation": "Moving between traces and logs is a core root cause skill. When a Lambda log line contains an X-Ray trace ID, Logs Insights adds the discovered fields @xrayTraceId and @xraySegmentId, so a filter on @xrayTraceId returns exactly the lines for one traced request. Do not confuse identifiers: @requestId is the Lambda request ID, @logStream names the stream that holds the event, and @log identifies the account and log group, which is useful when one query spans several groups.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-discoverable-fields.html",
+          "title": "Supported logs and discovered fields - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "An AWS CodeDeploy deployment to an Amazon Linux instance fails during the AfterInstall lifecycle event. The developer signs in to the instance to read what the hook script wrote to stderr. Which file should the developer open?",
+      "options": [
+        {
+          "id": "a",
+          "text": ".../<group-id>/<deployment-id>/logs/scripts.log",
+          "correct": true,
+          "rationale": "Correct. CodeDeploy keeps hook script output for each deployment in this scripts.log file under the agent's deployment root."
+        },
+        {
+          "id": "b",
+          "text": "/var/log/cfn-init.log",
+          "correct": false,
+          "rationale": "This file records CloudFormation helper script activity during instance setup, not CodeDeploy hooks."
+        },
+        {
+          "id": "c",
+          "text": "/var/log/cloud-init.log",
+          "correct": false,
+          "rationale": "This file records instance initialization at launch, not scripts that CodeDeploy runs during a deployment."
+        },
+        {
+          "id": "d",
+          "text": "/var/log/aws/codedeploy-agent/codedeploy-agent.log",
+          "correct": false,
+          "rationale": "The agent log records the agent's own activity and errors. Per-deployment script output is kept in scripts.log."
+        }
+      ],
+      "explanation": "For EC2/On-Premises deployments, CodeDeploy writes logs on each instance. The agent log at /var/log/aws/codedeploy-agent/codedeploy-agent.log records the agent's activity. The output of the lifecycle hook scripts for each deployment goes to /opt/codedeploy-agent/deployment-root/<deployment-group-ID>/<deployment-ID>/logs/scripts.log, where searching for stderr finds the script errors. Installing the CloudWatch agent lets you view this data centrally in the CloudWatch console instead of signing in to each instance.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-view-logs.html",
+          "title": "View log data for CodeDeploy EC2/On-Premises deployments - AWS CodeDeploy"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer deploys an AWS CloudFormation stack for a new API. The stack ends in ROLLBACK_COMPLETE. Where should the developer look first to find the error that caused the failure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The stack's Outputs tab",
+          "correct": false,
+          "rationale": "Outputs show values that the template exports after success. They do not record why a resource failed."
+        },
+        {
+          "id": "b",
+          "text": "The drift detection results for the stack",
+          "correct": false,
+          "rationale": "Drift detection compares live resources with the template. It does not explain a failed create operation."
+        },
+        {
+          "id": "c",
+          "text": "The status reason of the failed event",
+          "correct": true,
+          "rationale": "Correct. The stack events list shows each failure, and its status reason holds the error from CloudFormation or the service."
+        },
+        {
+          "id": "d",
+          "text": "The stack's Template tab",
+          "correct": false,
+          "rationale": "The template shows what was requested. It does not show what went wrong when CloudFormation acted on it."
+        }
+      ],
+      "explanation": "When CloudFormation fails to create, update or delete a stack, the stack events are the first place to look. Each event records a resource status change. Find the failure event and read its status reason, which can contain an error message from CloudFormation itself or from the service that rejected the request, such as a permissions or invalid property error. Stack events include operation IDs, and failure filters help isolate the events that matter in a large deployment.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/troubleshooting.html",
+          "title": "Troubleshooting CloudFormation - AWS CloudFormation"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A CloudFormation stack creation fails because a wait condition never receives a signal from an Amazon EC2 instance. Each time the developer tries to inspect the instance, it has already been deleted. How can the developer get the instance's setup logs to find the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a DependsOn attribute to the wait condition",
+          "correct": false,
+          "rationale": "DependsOn fixes resource ordering problems. It does not keep the instance or its logs available after a failure."
+        },
+        {
+          "id": "b",
+          "text": "Recreate with rollback on failure turned off",
+          "correct": true,
+          "rationale": "Correct. Without rollback the instance survives the failure, so the developer can sign in and read /var/log/cfn-init.log."
+        },
+        {
+          "id": "c",
+          "text": "Run drift detection on the failed stack",
+          "correct": false,
+          "rationale": "Drift detection compares resources with the template. It cannot read logs from an instance that no longer exists."
+        },
+        {
+          "id": "d",
+          "text": "Delete the stack using the RetainResources option",
+          "correct": false,
+          "rationale": "RetainResources helps when deletion fails on a resource. It does not stop the rollback that removes the instance."
+        }
+      ],
+      "explanation": "When stack creation fails, CloudFormation rolls back and deletes the resources it created, including the instance whose logs explain the failure. To debug instance setup, create the stack with rollback on failure disabled, then sign in and read logs such as /var/log/cfn-init.log and /var/log/cloud-init.log. As another option, configure the template to publish these logs to Amazon CloudWatch so they survive the rollback and can be viewed without connecting to the instance.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/troubleshooting.html",
+          "title": "Troubleshooting CloudFormation - AWS CloudFormation"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0017",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A CloudFormation template launches an Amazon EC2 instance that must call cfn-signal before a wait condition times out. The stack keeps failing because the wait condition receives no signal. Which conditions could cause this failure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The AMI lacks the CloudFormation helper scripts",
+          "correct": true,
+          "rationale": "Correct. Without the helper scripts installed or downloaded, the instance has no cfn-signal command to run."
+        },
+        {
+          "id": "b",
+          "text": "Termination protection is turned on for the stack",
+          "correct": false,
+          "rationale": "Termination protection blocks stack deletion. It has no effect on whether an instance can send a signal."
+        },
+        {
+          "id": "c",
+          "text": "The cfn-signal command failed on the instance",
+          "correct": true,
+          "rationale": "Correct. If the command did not run successfully, no signal reaches CloudFormation and the wait condition times out."
+        },
+        {
+          "id": "d",
+          "text": "The template declares no Outputs section",
+          "correct": false,
+          "rationale": "Outputs are optional and only export values. Leaving them out does not affect signaling."
+        },
+        {
+          "id": "e",
+          "text": "The stack was launched with a service role",
+          "correct": false,
+          "rationale": "A service role controls the permissions CloudFormation uses. It does not stop the instance from signaling."
+        },
+        {
+          "id": "f",
+          "text": "The private subnet has no route to a NAT device",
+          "correct": true,
+          "rationale": "Correct. The instance needs internet access, through a NAT device in a private subnet, to reach the CloudFormation endpoint."
+        }
+      ],
+      "explanation": "A wait condition fails when it does not receive the required number of success signals in time. AWS lists three things to check. First, the AMI must include the CloudFormation helper scripts, or the instance must download them. Second, the cfn-signal command must actually run successfully, which the cloud-init and cfn-init logs show. Third, the instance needs an internet connection: through an internet gateway in a public subnet, or through a NAT device in a private subnet.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/troubleshooting.html",
+          "title": "Troubleshooting CloudFormation - AWS CloudFormation"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0018",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A CloudWatch alarm fires for rising latency in an order-processing application. The on-call developer wants a generative AI assistant to scan related metrics, logs, deployment events and traces and suggest root-cause hypotheses. Which feature should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon CloudWatch Synthetics",
+          "correct": false,
+          "rationale": "Synthetics runs canary scripts that probe endpoints on a schedule. It does not analyze telemetry to propose root causes."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Inspector",
+          "correct": false,
+          "rationale": "Inspector scans workloads for software vulnerabilities and unintended network exposure, not performance incidents."
+        },
+        {
+          "id": "c",
+          "text": "AWS Config",
+          "correct": false,
+          "rationale": "AWS Config records resource configuration history and evaluates rules. It does not generate root-cause hypotheses."
+        },
+        {
+          "id": "d",
+          "text": "CloudWatch investigations",
+          "correct": true,
+          "rationale": "Correct. This generative AI assistant scans telemetry related to an alarm and surfaces observations and hypotheses."
+        }
+      ],
+      "explanation": "CloudWatch investigations is a generative AI-powered assistant for incident response. Started from an alarm, a metric or a Logs Insights query, it scans telemetry such as metrics, logs, deployment events, AWS Health events, CloudTrail change events and X-Ray traces. It then surfaces observations, suggestions and root-cause hypotheses, with visual representations when several resources are involved. It works with the signed-in user's permissions, creates no resources, and logs its actions in AWS CloudTrail.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Investigations.html",
+          "title": "CloudWatch investigations - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0019",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A team wants continuous, automatic detection of unusual activity in an application's CloudWatch log group, such as log patterns never seen before or sudden jumps in a token value. The team does not want to write or maintain filter patterns. Which solution has the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a log anomaly detector for the log group",
+          "correct": true,
+          "rationale": "Correct. The detector learns a baseline from recent events with machine learning and flags new patterns and unusual changes."
+        },
+        {
+          "id": "b",
+          "text": "Create metric filters with alarms for known errors",
+          "correct": false,
+          "rationale": "Metric filters match only patterns that someone writes in advance, so they cannot catch never-seen patterns."
+        },
+        {
+          "id": "c",
+          "text": "Stream the logs to a Lambda function for analysis",
+          "correct": false,
+          "rationale": "A subscription filter with custom code can work, but the team must build and maintain the detection logic."
+        },
+        {
+          "id": "d",
+          "text": "Run a scheduled Logs Insights query every hour",
+          "correct": false,
+          "rationale": "A scheduled query needs hand-written logic and repeated maintenance, and it is not continuous."
+        }
+      ],
+      "explanation": "A CloudWatch Logs anomaly detector uses machine learning and pattern recognition to establish a baseline of normal log content. After creation, it trains on the past two weeks of events in the log group, then evaluates incoming logs. It flags patterns not seen before, significant changes to known patterns, new values for a token that usually has a small set of values, and large changes in how often a value occurs. Anomalies appear in the console and can trigger alarms.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/LogsAnomalyDetection.html",
+          "title": "Log anomaly detection - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0020",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A developer has been running CloudWatch investigations in an account without any configuration. The team now wants teammates to view and continue the developer's investigations, and to run the Automation runbooks that investigations suggest. Which capabilities require configuring CloudWatch investigations first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Viewing AI-generated hypotheses",
+          "correct": false,
+          "rationale": "Hypotheses and observations are available in investigations that run without any configuration."
+        },
+        {
+          "id": "b",
+          "text": "Analyzing metrics, logs and change events",
+          "correct": false,
+          "rationale": "Analysis of metrics, logs and other telemetry is part of every investigation, configured or not."
+        },
+        {
+          "id": "c",
+          "text": "Sharing results with team members",
+          "correct": true,
+          "rationale": "Correct. Unconfigured investigations are tied to the signed-in user's session, so others cannot see or continue them."
+        },
+        {
+          "id": "d",
+          "text": "Reading root cause explanations",
+          "correct": false,
+          "rationale": "Natural language explanations and root cause analysis are provided without additional configuration."
+        },
+        {
+          "id": "e",
+          "text": "Running suggested runbook remediations",
+          "correct": true,
+          "rationale": "Correct. Executing suggested Systems Manager Automation runbooks is one of the capabilities that configuration adds."
+        }
+      ],
+      "explanation": "CloudWatch investigations works without setup: it uses the signed-in user's permissions and provides AI observations, hypotheses, root cause explanations and analysis of metrics, logs, traces and change events. Configuring it creates an investigation group for the account. That adds accepting or discarding suggestions, cross-account data, more telemetry sources, notes, running suggested Automation runbooks, investigations that continue until resolved, incident reports, and sharing results with every user who has the required permissions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Investigations.html",
+          "title": "CloudWatch investigations - Amazon CloudWatch"
+        }
+      ]
+    }
+  ]
+}

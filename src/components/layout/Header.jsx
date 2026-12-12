@@ -14,7 +14,7 @@ export default function Header() {
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4">
         <Link to="/" className="flex items-center gap-2 py-3 text-lg font-bold">
           <span aria-hidden="true" className="size-4 rounded-sm bg-[#ff9900]" />
-          AWS Practitioner Prep
+          AWS Certification Prep
         </Link>
         <nav aria-label="Main">
           <ul className="flex gap-1">

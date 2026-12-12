@@ -16,3 +16,7 @@ blob-report
 .DS_Store
 src/generated
 .blind
+
+# Local source material (AWS content; never commit)
+.sources/
+AWS Skill Builder*.html

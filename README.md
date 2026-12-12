@@ -1,7 +1,8 @@
-# AWS Practitioner Exam Prep
+# AWS Certification Exam Prep
 
-A free, browser-only study app for the **AWS Certified Cloud Practitioner (CLF-C02)** and
-**AWS Certified AI Practitioner (AIF-C01)** exams. Built with React + Vite and deployed to
+A free, browser-only study app for the **AWS Certified Cloud Practitioner (CLF-C02)**,
+**AWS Certified AI Practitioner (AIF-C01)** and **AWS Certified Developer - Associate (DVA-C03)**
+exams. Built with React + Vite and deployed to
 GitHub Pages. All progress is stored locally in the browser (IndexedDB).
 
 Not affiliated with or endorsed by Amazon Web Services.

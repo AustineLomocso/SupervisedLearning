@@ -1,0 +1,892 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "2.1",
+  "items": [
+    {
+      "id": "dva-c03-2.1-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A fitness startup is building a mobile app that needs sign-up, sign-in and MFA for its users. The app's own backend API must validate JSON web tokens for each request. The app never calls AWS services directly. Which AWS component should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Amazon Cognito identity pool",
+          "correct": false,
+          "rationale": "An identity pool exchanges tokens for temporary AWS credentials. The app does not call AWS services, and an identity pool is not a user directory."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon Cognito user pool",
+          "correct": true,
+          "rationale": "Correct. A user pool is a user directory and OIDC provider that handles sign-up, sign-in and MFA and issues JWTs that an API can validate."
+        },
+        {
+          "id": "c",
+          "text": "AWS IAM Identity Center",
+          "correct": false,
+          "rationale": "IAM Identity Center manages workforce access to AWS accounts and applications, not customer sign-up for a mobile app."
+        },
+        {
+          "id": "d",
+          "text": "IAM Roles Anywhere",
+          "correct": false,
+          "rationale": "IAM Roles Anywhere gives workloads outside AWS temporary credentials through X.509 certificates. It does not sign in app users."
+        }
+      ],
+      "explanation": "Amazon Cognito has two parts that answer different questions. A user pool answers \"who is this user?\": it stores user profiles, runs sign-up and sign-in (including MFA), and issues ID, access and refresh tokens as JWTs that your app or API can verify. An identity pool answers \"which AWS resources may this user reach?\" by exchanging a trusted token for temporary AWS credentials. Neither requires the other. When an app only needs to authenticate users for its own backend, a user pool alone is enough.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html",
+          "title": "What is Amazon Cognito? - Amazon Cognito"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A team runs deployment jobs on a third-party CI/CD platform outside AWS. The platform issues each job a signed OIDC JSON web token. The jobs must deploy to an AWS account without storing any long-term AWS secrets on the platform. Which approach meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store IAM user access keys as CI secrets and rotate them",
+          "correct": false,
+          "rationale": "Access keys are long-term credentials, which the requirement rules out even if they are rotated."
+        },
+        {
+          "id": "b",
+          "text": "Call AssumeRoleWithSAML with each job's token",
+          "correct": false,
+          "rationale": "AssumeRoleWithSAML takes a SAML assertion from a SAML IdP, not an OIDC JSON web token."
+        },
+        {
+          "id": "c",
+          "text": "Call AssumeRoleWithWebIdentity via an IAM OIDC provider",
+          "correct": true,
+          "rationale": "Correct. With the provider configured in IAM, each job exchanges its JWT for temporary credentials for a role that trusts that provider."
+        },
+        {
+          "id": "d",
+          "text": "Call GetSessionToken with each job's token",
+          "correct": false,
+          "rationale": "GetSessionToken must be called with an IAM user's long-term credentials, so it does not remove the stored secret."
+        }
+      ],
+      "explanation": "AWS recommends that workloads use temporary credentials from IAM roles, including workloads that run outside AWS. When an external system can issue JSON web tokens, you configure it as an OIDC identity provider in your account and create a role whose trust policy trusts that provider. The workload then calls AWS STS AssumeRoleWithWebIdentity with its token and receives short-lived credentials. AssumeRoleWithSAML serves SAML identity providers, and IAM Roles Anywhere serves workloads that hold X.509 certificates from your PKI. Storing access keys is the least secure option.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
+          "title": "AssumeRole - AWS Security Token Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A game uses an Amazon Cognito identity pool that allows both signed-in players and guest players. A role grants access to paid content and must never be assumed by guests. Which condition in that role's trust policy, using keys from cognito-identity.amazonaws.com or AWS global keys, enforces this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The aud key, set to the identity pool ID",
+          "correct": false,
+          "rationale": "The aud key limits the role to a specific identity pool. Guests come from the same pool, so it does not separate them."
+        },
+        {
+          "id": "b",
+          "text": "The sub key, set to each player's identity ID",
+          "correct": false,
+          "rationale": "The sub key matches specific identity IDs. It cannot express \"any signed-in player\" across all users."
+        },
+        {
+          "id": "c",
+          "text": "The aws:SourceIp key, set to known networks",
+          "correct": false,
+          "rationale": "Network keys do not show whether the user signed in, and in the enhanced flow the request does not come from the client's IP."
+        },
+        {
+          "id": "d",
+          "text": "The amr key, set to authenticated",
+          "correct": true,
+          "rationale": "Correct. Cognito sets the amr claim to authenticated or unauthenticated, so requiring authenticated keeps guest identities out."
+        }
+      ],
+      "explanation": "An identity pool obtains AWS credentials by calling AssumeRoleWithWebIdentity with a token whose claims the role's trust policy can test. The aud claim holds the identity pool ID, and IAM requires an aud condition for roles that trust cognito-identity.amazonaws.com. The amr claim holds the authentication state: authenticated for signed-in users (plus the providers they used) or unauthenticated for guests. Adding an amr condition of authenticated makes the role unusable by guest identities, while a separate role with narrow permissions can serve unauthenticated users.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
+          "title": "IAM roles - Amazon Cognito"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A note-taking app stores every user's notes in one Amazon DynamoDB table whose partition key is the user's Amazon Cognito identity ID. Users get AWS credentials from an identity pool. Each user must be able to read and write only their own items. What should the developer add to the role's permissions policy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A dynamodb:LeadingKeys condition on the identity ID variable",
+          "correct": true,
+          "rationale": "Correct. LeadingKeys compares the partition key in the request with the caller's identity ID, which limits each user to their own items."
+        },
+        {
+          "id": "b",
+          "text": "A dynamodb:Attributes condition that lists the allowed attributes",
+          "correct": false,
+          "rationale": "The Attributes key controls which attributes a request may touch, not which items or partition keys it may reach."
+        },
+        {
+          "id": "c",
+          "text": "An aws:SourceIp condition that lists the users' networks",
+          "correct": false,
+          "rationale": "Source IP conditions restrict where requests come from. They cannot tie a user to their own rows."
+        },
+        {
+          "id": "d",
+          "text": "A dynamodb:Select condition that requires SPECIFIC_ATTRIBUTES",
+          "correct": false,
+          "rationale": "Select controls how many attributes a read returns. It does not restrict which partition keys a user can access."
+        }
+      ],
+      "explanation": "DynamoDB supports fine-grained access control through IAM condition keys. The dynamodb:LeadingKeys key represents the partition key values in a request and must be used with the ForAllValues modifier. By comparing it with a policy variable such as ${cognito-identity.amazonaws.com:sub}, one role can serve every user while each request is allowed only for items whose partition key equals the caller's identity ID. This gives row-level isolation in a shared table without per-user roles. Scan is usually left out of such policies because it does not target one partition key.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/specifying-conditions.html",
+          "title": "Using IAM policy conditions for fine-grained access control - Amazon DynamoDB"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
+          "title": "IAM roles - Amazon Cognito"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0005",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A developer restricts an IAM role to the non-sensitive attributes of a DynamoDB table. The policy allows GetItem, Query and UpdateItem with a ForAllValues:StringEquals condition on dynamodb:Attributes. Testing shows that a GetItem without a projection expression returns every attribute, and an UpdateItem with ReturnValues set to ALL_NEW returns the whole item. Which conditions should the developer add?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Require dynamodb:LeadingKeys to match the caller's identity ID",
+          "correct": false,
+          "rationale": "LeadingKeys restricts which items a user can reach, not which attributes a request returns."
+        },
+        {
+          "id": "b",
+          "text": "Require dynamodb:Select to equal SPECIFIC_ATTRIBUTES",
+          "correct": true,
+          "rationale": "Correct. Forcing SPECIFIC_ATTRIBUTES means reads must name their attributes, which the Attributes condition then checks."
+        },
+        {
+          "id": "c",
+          "text": "Change the operator to ForAnyValue:StringEquals",
+          "correct": false,
+          "rationale": "ForAnyValue passes when any one attribute matches, which is weaker than the current check."
+        },
+        {
+          "id": "d",
+          "text": "Limit dynamodb:ReturnConsumedCapacity to NONE",
+          "correct": false,
+          "rationale": "ReturnConsumedCapacity only controls capacity metadata in the response, not item attributes."
+        },
+        {
+          "id": "e",
+          "text": "Block ALL_OLD and ALL_NEW through dynamodb:ReturnValues",
+          "correct": true,
+          "rationale": "Correct. Blocking ALL_OLD and ALL_NEW stops writes from returning attributes outside the allowed list."
+        }
+      ],
+      "explanation": "The dynamodb:Attributes condition key is evaluated only against attributes named in the request, not against the response. A read without a projection expression names no attributes, so it passes and returns the whole item. Requiring dynamodb:Select to equal SPECIFIC_ATTRIBUTES (usually with StringEqualsIfExists) forces reads to list their attributes. Write actions can also return item data through ReturnValues, so restricting dynamodb:ReturnValues to NONE, UPDATED_OLD or UPDATED_NEW prevents ALL_OLD or ALL_NEW from exposing hidden attributes. Together these conditions make attribute-level restrictions hold.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/specifying-conditions.html",
+          "title": "Using IAM policy conditions for fine-grained access control - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An operations engineer's script calls AssumeRole to reach a production role in another account. The role's trust policy contains a Bool condition that requires aws:MultiFactorAuthPresent to be true. Which values must the script pass in the AssumeRole request so that the call succeeds?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ExternalId and RoleSessionName",
+          "correct": false,
+          "rationale": "RoleSessionName is always required, but ExternalId addresses third-party access and does not satisfy an MFA condition."
+        },
+        {
+          "id": "b",
+          "text": "SourceIdentity and session Tags",
+          "correct": false,
+          "rationale": "Source identity and session tags support auditing and attribute-based access control, not MFA."
+        },
+        {
+          "id": "c",
+          "text": "SerialNumber and TokenCode",
+          "correct": true,
+          "rationale": "Correct. SerialNumber identifies the MFA device and TokenCode carries its current one-time code, which satisfies the MFA condition."
+        },
+        {
+          "id": "d",
+          "text": "DurationSeconds and an inline session Policy",
+          "correct": false,
+          "rationale": "These set the session length and narrow permissions. Neither proves that the caller used an MFA device."
+        }
+      ],
+      "explanation": "A role can require multi-factor authentication by testing aws:MultiFactorAuthPresent in its trust policy. A caller using the API or AWS CLI then proves MFA by passing two AssumeRole parameters: SerialNumber, the serial number or ARN of the user's MFA device, and TokenCode, the six-digit code that the device currently shows. If the code is missing or expired, the request is denied. This is a common way to protect sensitive cross-account roles. AWS also recommends phishing-resistant MFA, such as passkeys, for human users where possible.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
+          "title": "AssumeRole - AWS Security Token Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A company's developers run AWS CLI commands from their laptops against several AWS accounts. The security team wants developers to stop using long-term access keys while keeping the CLI workflow. What should the developers use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS IAM Identity Center sign-in from the CLI",
+          "correct": true,
+          "rationale": "Correct. IAM Identity Center gives people federated sign-in and short-term credentials for the CLI across accounts."
+        },
+        {
+          "id": "b",
+          "text": "IAM user access keys that are rotated often",
+          "correct": false,
+          "rationale": "Rotation reduces risk, but access keys are still the long-term credentials that the team wants to remove."
+        },
+        {
+          "id": "c",
+          "text": "The root user's access keys kept in a vault",
+          "correct": false,
+          "rationale": "Root user access keys should never be used for daily work, and they are long-term credentials."
+        },
+        {
+          "id": "d",
+          "text": "IAM user access keys kept in AWS Secrets Manager",
+          "correct": false,
+          "rationale": "Storing keys in Secrets Manager protects them at rest, but they remain long-term credentials."
+        }
+      ],
+      "explanation": "AWS best practice is for human users to federate through an identity provider and use temporary credentials. AWS IAM Identity Center provides central access management across accounts. Developers sign in through it from the AWS CLI, and the CLI receives short-term role credentials that expire automatically. This removes the need for IAM users with access keys, which can leak from laptops or repositories. Long-term keys are reserved for the few cases that cannot use roles, such as some third-party tools, and should then be rotated and monitored.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A manufacturer runs reporting servers in its own data center. Each server already holds an X.509 certificate issued by the company's private certificate authority. The servers must upload files to Amazon S3 without any long-term AWS credentials on disk. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use unauthenticated identities from an Amazon Cognito identity pool",
+          "correct": false,
+          "rationale": "Guest identities are meant for app end users, and they would give credentials to anyone, not only trusted servers."
+        },
+        {
+          "id": "b",
+          "text": "Create one IAM user per server and install its access keys",
+          "correct": false,
+          "rationale": "Access keys are long-term credentials stored on disk, which the requirement rules out."
+        },
+        {
+          "id": "c",
+          "text": "Attach an IAM instance profile to each server",
+          "correct": false,
+          "rationale": "Instance profiles deliver roles only to Amazon EC2 instances, not to on-premises servers."
+        },
+        {
+          "id": "d",
+          "text": "Use IAM Roles Anywhere with the company's certificate authority",
+          "correct": true,
+          "rationale": "Correct. IAM Roles Anywhere exchanges X.509 certificates from your PKI for temporary credentials for an IAM role."
+        }
+      ],
+      "explanation": "Workloads that run outside AWS should still use temporary credentials. IAM Roles Anywhere lets you register your certificate authority as a trust anchor. A workload then presents its X.509 certificate and receives temporary credentials for an IAM role. Other options for external workloads include AssumeRoleWithWebIdentity with a JWT from an OIDC provider and AssumeRoleWithSAML with a SAML assertion. Instance profiles apply only to EC2 instances. Installing IAM user access keys on servers creates long-term secrets that must be rotated and can leak.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "An application on an Amazon EC2 instance reads its role credentials from the instance metadata once at startup and keeps them in memory. After several hours, every AWS call fails with an expired token error, although the role's permissions have not changed. What is the best fix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store an IAM user's access keys in environment variables",
+          "correct": false,
+          "rationale": "This replaces temporary credentials with long-term ones, which is less secure than fixing the refresh."
+        },
+        {
+          "id": "b",
+          "text": "Use the SDK's instance profile provider to refresh them",
+          "correct": true,
+          "rationale": "Correct. The SDK provider fetches the rotated credentials from instance metadata before the current set expires."
+        },
+        {
+          "id": "c",
+          "text": "Attach a second IAM role to the instance as a fallback",
+          "correct": false,
+          "rationale": "An EC2 instance can have only one role at a time, and the cached credentials would still expire."
+        },
+        {
+          "id": "d",
+          "text": "Raise the role's maximum session duration to 12 hours",
+          "correct": false,
+          "rationale": "The cached credentials would still expire eventually. The application must pick up the rotated credentials."
+        }
+      ],
+      "explanation": "An instance profile delivers an IAM role to an EC2 instance, and the role's temporary credentials appear in instance metadata. EC2 replaces them with a fresh set before they expire, so a valid set is always available. An application that caches credentials must fetch the new set before the old one expires. The simplest approach is to let the AWS SDK manage this through its instance profile credential provider, which refreshes credentials automatically. Hard-coding access keys removes the expiry problem only by adding a long-term secret.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html",
+          "title": "Use an IAM role to grant permissions to applications running on Amazon EC2 instances - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A photo-sharing app lets signed-in users upload a profile picture straight from their phones into a private Amazon S3 bucket. The app's backend already authenticates users and must not give them AWS credentials. Which approach should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow public writes in the bucket policy",
+          "correct": false,
+          "rationale": "Public write access lets anyone upload any object, which is insecure and unnecessary."
+        },
+        {
+          "id": "b",
+          "text": "Give each user the access keys of a dedicated IAM user",
+          "correct": false,
+          "rationale": "Distributing IAM user access keys to devices exposes long-term credentials and does not scale."
+        },
+        {
+          "id": "c",
+          "text": "Return a presigned URL for a PUT on the object key",
+          "correct": true,
+          "rationale": "Correct. A presigned PUT URL lets the phone upload one object for a limited time without holding AWS credentials."
+        },
+        {
+          "id": "d",
+          "text": "Add a CORS rule that allows the app's origin",
+          "correct": false,
+          "rationale": "CORS lets browsers make cross-origin requests, but it grants no permission to write objects to a private bucket."
+        }
+      ],
+      "explanation": "A presigned URL grants time-limited permission for one operation on one object, using the credentials of the principal who created it. The backend, which has s3:PutObject permission, generates a URL for a PUT on a chosen key with a short expiration and hands it to the client. The client uploads directly to Amazon S3 without AWS credentials of its own, and the bucket stays private. If an object with that key already exists, the upload replaces it, so the backend should choose the key itself.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+          "title": "Download and upload objects with presigned URLs - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A backend service calls AssumeRole with default settings and then uses the role credentials to generate presigned GET URLs for reports in Amazon S3 with a 4-hour expiration. Customers report that links stop working after about an hour. How should the developer fix this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Request a longer role session with DurationSeconds",
+          "correct": true,
+          "rationale": "Correct. The URL dies when the signing session ends, so the session must last at least as long as the URL."
+        },
+        {
+          "id": "b",
+          "text": "Set a longer expiration time when presigning the URL",
+          "correct": false,
+          "rationale": "The expiration is already 4 hours. A URL signed with temporary credentials stops working when they expire."
+        },
+        {
+          "id": "c",
+          "text": "Add an s3:signatureAge condition to the bucket policy",
+          "correct": false,
+          "rationale": "This condition denies older signatures, which would shorten access rather than extend it."
+        },
+        {
+          "id": "d",
+          "text": "Enable S3 Versioning on the reports bucket",
+          "correct": false,
+          "rationale": "Versioning keeps object versions. It has no effect on how long a presigned URL stays valid."
+        }
+      ],
+      "explanation": "A presigned URL is valid until its expiration time or until the credentials that signed it expire, whichever comes first. AssumeRole sessions last one hour by default, so URLs signed with those credentials fail after about an hour even if a longer expiration was requested. The fix is to request a longer session with DurationSeconds, up to the role's maximum session duration, or to sign with credentials that live long enough. From the AWS CLI or SDKs, a presigned URL can be valid for up to 7 days.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+          "title": "Download and upload objects with presigned URLs - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
+          "title": "AssumeRole - AWS Security Token Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0012",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A training company streams paid webinars through an Amazon CloudFront distribution. The company's app decides who has paid. Each viewer's link must not work before the webinar's start time, and it must work only from the IP range that the viewer registered. Which combination of steps will enforce these viewer restrictions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create CloudFront signed URLs that use a custom policy",
+          "correct": true,
+          "rationale": "Correct. Only a custom policy can set a start time and an IP address range in addition to an expiry."
+        },
+        {
+          "id": "b",
+          "text": "Create CloudFront signed URLs that use a canned policy",
+          "correct": false,
+          "rationale": "A canned policy can set only an expiration time, not a start time or an IP range."
+        },
+        {
+          "id": "c",
+          "text": "Generate Amazon S3 presigned URLs for the origin objects",
+          "correct": false,
+          "rationale": "S3 presigned URLs authorize requests to S3 itself, not viewer requests to CloudFront, and set no start time."
+        },
+        {
+          "id": "d",
+          "text": "Add the signing public key to a trusted key group",
+          "correct": true,
+          "rationale": "Correct. CloudFront checks signatures with public keys in the behavior's trusted key group; the app signs with the private key."
+        },
+        {
+          "id": "e",
+          "text": "Turn on field-level encryption for the cache behavior",
+          "correct": false,
+          "rationale": "Field-level encryption protects specific form fields sent to the origin. It does not restrict who can view content."
+        }
+      ],
+      "explanation": "CloudFront signed URLs restrict access to private content. You add public keys to a trusted key group on the distribution, and your application signs URLs with the matching private key after deciding that a user is entitled to the content. CloudFront verifies the signature and then checks the policy. A canned policy supports only an expiration time and produces shorter URLs. A custom policy can also set a start time and IP ranges, and can use wildcards to cover many files. Choose the custom policy whenever start times or network limits are required.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html",
+          "title": "Use signed URLs - Amazon CloudFront"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A developer must call an AWS service API from a programming language that has no AWS SDK. The calls use an access key ID and a secret access key. How must the developer authenticate each request?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Send the secret access key in a request header over TLS",
+          "correct": false,
+          "rationale": "The secret access key is never sent to AWS. It is used only to derive the signature."
+        },
+        {
+          "id": "b",
+          "text": "Send the access key pair as HTTP Basic authentication",
+          "correct": false,
+          "rationale": "AWS APIs do not accept HTTP Basic authentication with access keys."
+        },
+        {
+          "id": "c",
+          "text": "Send an API key in an x-api-key header",
+          "correct": false,
+          "rationale": "API keys are an Amazon API Gateway usage feature, not a way to authenticate AWS service API calls."
+        },
+        {
+          "id": "d",
+          "text": "Sign each request with Signature Version 4",
+          "correct": true,
+          "rationale": "Correct. SigV4 builds a canonical request and signs it with a key derived from the secret key, which AWS then verifies."
+        }
+      ],
+      "explanation": "AWS service APIs authenticate requests with Signature Version 4 (SigV4). The client creates a canonical request, derives a signing key that is scoped to a date, Region and service, computes a signature, and adds it to the Authorization header or the query string. AWS repeats the calculation and accepts the request only if the signatures match. The secret access key itself is never transmitted. AWS SDKs and the AWS CLI sign requests automatically, so manual signing is needed only when no SDK exists or full control is required.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html",
+          "title": "AWS Signature Version 4 for API requests - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A scheduling tool builds and signs AWS API requests with Signature Version 4 in batches, places them in a queue, and sends them up to 30 minutes later. Requests that wait in the queue for a while are rejected, while others succeed. What should the developer change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Switch to Signature Version 4A multi-Region signing",
+          "correct": false,
+          "rationale": "SigV4A supports signatures valid in more than one Region. It does not remove the timestamp check."
+        },
+        {
+          "id": "b",
+          "text": "Sign each request just before it is sent",
+          "correct": true,
+          "rationale": "Correct. A signed request must usually reach AWS within five minutes of its timestamp, so it should be signed at send time."
+        },
+        {
+          "id": "c",
+          "text": "Add the session token to each queued request",
+          "correct": false,
+          "rationale": "A session token is needed for temporary credentials, but it does not fix requests that arrive too late."
+        },
+        {
+          "id": "d",
+          "text": "Increase the IAM role's maximum session duration",
+          "correct": false,
+          "rationale": "Longer sessions keep credentials valid. The rejection comes from the age of each signed request, not the session."
+        }
+      ],
+      "explanation": "Signing protects requests in three ways. The signature verifies the requester's identity, a hash of request elements detects tampering in transit, and a timestamp limits replay attacks. In most cases a request must reach AWS within five minutes of the timestamp in the request, or AWS denies it. Tools that queue requests must therefore sign them when they are sent, not when they are built. The AWS SDKs handle signing at send time automatically, which is one reason AWS recommends using an SDK instead of custom signing code.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html",
+          "title": "AWS Signature Version 4 for API requests - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0015",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A developer has an AWS Lambda function URL that must be reachable only through an existing Amazon CloudFront distribution. Direct calls to the function URL must be rejected. Which steps should the developer take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set the function URL's auth type to NONE",
+          "correct": false,
+          "rationale": "With NONE, the function URL accepts unsigned requests from anyone, so it could be called directly."
+        },
+        {
+          "id": "b",
+          "text": "Set the function URL's auth type to AWS_IAM",
+          "correct": true,
+          "rationale": "Correct. AWS_IAM requires every request to be signed by an authorized principal, which blocks unsigned direct calls."
+        },
+        {
+          "id": "c",
+          "text": "Attach an origin access control for Lambda to the origin",
+          "correct": true,
+          "rationale": "Correct. With an OAC, CloudFront signs its origin requests to the function URL with SigV4."
+        },
+        {
+          "id": "d",
+          "text": "Attach an origin access identity (OAI) to the Lambda origin",
+          "correct": false,
+          "rationale": "An OAI is the legacy mechanism for Amazon S3 origins. It cannot sign requests to Lambda function URLs."
+        },
+        {
+          "id": "e",
+          "text": "Attach an IAM role to the CloudFront distribution",
+          "correct": false,
+          "rationale": "CloudFront distributions do not assume IAM roles. Origin signing is configured through an OAC."
+        },
+        {
+          "id": "f",
+          "text": "Allow cloudfront.amazonaws.com in the function policy",
+          "correct": true,
+          "rationale": "Correct. The permission, scoped to the distribution's ARN, authorizes CloudFront to invoke the function URL."
+        }
+      ],
+      "explanation": "CloudFront origin access control (OAC) can protect a Lambda function URL origin. Set the function URL's auth type to AWS_IAM so that only signed requests from authorized principals are accepted. Create an OAC with the Lambda origin type and attach it to the function URL origin, so CloudFront signs each origin request with SigV4. Finally, add statements to the function's resource-based policy that allow the cloudfront.amazonaws.com service principal to invoke the function, with a source ARN condition naming your distribution. Direct calls then lack a valid signature and fail.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-lambda.html",
+          "title": "Restrict access to an AWS Lambda function URL origin - Amazon CloudFront"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A Lambda function in Account A sends messages to an Amazon SQS queue in Account B. The queue policy in Account B allows sqs:SendMessage for the function's execution role ARN. Calls still fail with AccessDenied. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add Account A's root principal to the queue policy",
+          "correct": false,
+          "rationale": "The queue policy already allows the role, so widening it to the whole account does not help."
+        },
+        {
+          "id": "b",
+          "text": "Create an IAM user in Account B for the function",
+          "correct": false,
+          "rationale": "This adds long-term credentials and is unnecessary when the role can be granted access."
+        },
+        {
+          "id": "c",
+          "text": "Allow sqs:SendMessage on the queue in the role's policy",
+          "correct": true,
+          "rationale": "Correct. Across accounts, the caller's identity-based policy and the resource-based policy must both allow the action."
+        },
+        {
+          "id": "d",
+          "text": "Attach a permissions boundary to the role that allows SQS",
+          "correct": false,
+          "rationale": "A permissions boundary only limits the maximum permissions. It never grants access by itself."
+        }
+      ],
+      "explanation": "Identity-based policies attach to users, groups and roles; resource-based policies attach to resources such as SQS queues and S3 buckets and name the principals they allow. Within one account, an Allow in either policy is enough if nothing denies the request. Across accounts, both are required: the resource policy in Account B must allow the principal, and the principal's identity-based policy in Account A must allow the action on that resource. An explicit Deny anywhere overrides any Allow. Permissions boundaries and SCPs only limit permissions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html",
+          "title": "Identity-based policies and resource-based policies - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A developer has permission to run Amazon EC2 instances. When the developer launches an instance with an instance profile for the role app-reader, the launch fails with an error saying the developer is not authorized to perform iam:PassRole. What is the most secure fix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow iam:PassRole on only the app-reader role",
+          "correct": true,
+          "rationale": "Correct. Passing a role to a service requires iam:PassRole, and naming only that role keeps the grant narrow."
+        },
+        {
+          "id": "b",
+          "text": "Add ec2.amazonaws.com to the developer's trust policy",
+          "correct": false,
+          "rationale": "IAM users do not have trust policies. The role already trusts EC2; the developer lacks permission to pass it."
+        },
+        {
+          "id": "c",
+          "text": "Allow sts:AssumeRole on the app-reader role for the developer",
+          "correct": false,
+          "rationale": "The developer does not assume the role. EC2 uses it, so assume-role permission does not fix the launch."
+        },
+        {
+          "id": "d",
+          "text": "Allow iam:PassRole on all roles in the developer's policy",
+          "correct": false,
+          "rationale": "This works but lets the developer pass any role, including more powerful ones, which breaks least privilege."
+        }
+      ],
+      "explanation": "When a user configures an AWS service to use a role, such as by launching an EC2 instance with an instance profile, AWS checks that the user has iam:PassRole permission for that role. This prevents users from gaining privileges by giving a service a role more powerful than their own permissions. The secure pattern is to allow iam:PassRole only on the specific role ARNs the user needs, optionally with an iam:PassedToService condition. The role's trust policy separately allows ec2.amazonaws.com to assume it, so the instance can use it.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html",
+          "title": "Use an IAM role to grant permissions to applications running on Amazon EC2 instances - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0018",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "A data team wants to let principals in a partner's AWS account access some of its resources by attaching a policy directly to each resource, without creating roles for the partner. Which resources support this kind of resource-based policy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An IAM group",
+          "correct": false,
+          "rationale": "Policies on IAM groups are identity-based. A group cannot name principals from another account."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon S3 bucket",
+          "correct": true,
+          "rationale": "Correct. S3 bucket policies are resource-based policies that can grant access to principals in other accounts."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon EC2 instance",
+          "correct": false,
+          "rationale": "EC2 instances do not support resource-based policies. Access to them is controlled through identity-based policies."
+        },
+        {
+          "id": "d",
+          "text": "An IAM user",
+          "correct": false,
+          "rationale": "Policies attached to IAM users are identity-based and define what that user can do."
+        },
+        {
+          "id": "e",
+          "text": "An Amazon SQS queue",
+          "correct": true,
+          "rationale": "Correct. SQS queue policies are resource-based policies that can name principals in other accounts."
+        }
+      ],
+      "explanation": "IAM uses two main kinds of permissions policy. Identity-based policies attach to IAM users, groups and roles and state what that identity can do. Resource-based policies attach to a resource, such as an Amazon S3 bucket, an Amazon SQS queue or an AWS KMS key, and include a Principal element that says who may act on it. Only some services support resource-based policies. Resource-based policies are always inline, and for cross-account access the other account's principals also need identity-based permissions in their own account.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html",
+          "title": "Identity-based policies and resource-based policies - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0019",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A SaaS monitoring vendor assumes an IAM role in each customer's account to read metrics. A customer worries that another vendor customer could trick the vendor into using the customer's role ARN. How should the customer configure the role?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Require aws:MultiFactorAuthPresent in the trust policy",
+          "correct": false,
+          "rationale": "The vendor's automated service cannot present MFA, and MFA does not tie a request to a particular customer."
+        },
+        {
+          "id": "b",
+          "text": "Give the vendor an IAM user with access keys instead",
+          "correct": false,
+          "rationale": "This replaces temporary credentials with long-term keys and does not solve the problem."
+        },
+        {
+          "id": "c",
+          "text": "Pass a restrictive session policy on each AssumeRole call",
+          "correct": false,
+          "rationale": "The vendor controls session policies, and they only narrow permissions; they do not control who can assume the role."
+        },
+        {
+          "id": "d",
+          "text": "Require a unique external ID in the role's trust policy",
+          "correct": true,
+          "rationale": "Correct. The vendor must pass the external ID it assigned to this customer, so a role ARN alone is not enough."
+        }
+      ],
+      "explanation": "When a third party assumes roles in many customers' accounts, an attacker who knows another customer's role ARN might ask the vendor to use it. This is the confused deputy problem. The fix is an external ID: the vendor gives each customer a unique value, the customer's role trust policy requires it through a condition on sts:ExternalId, and the vendor passes it in the ExternalId parameter of AssumeRole. Without the matching value, the call fails. A role's trust policy controls who can assume it, while its permissions policy controls what it can do.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
+          "title": "AssumeRole - AWS Security Token Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0020",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 6,
+      "stem": "A script runs with temporary credentials from a session of RoleA. It calls AssumeRole for RoleB with DurationSeconds set to 7,200. RoleB's maximum session duration is 4 hours, and its trust policy allows RoleA. The call fails with a validation error about the requested duration. What is the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "RoleB's maximum session duration is below 7,200 seconds",
+          "correct": false,
+          "rationale": "RoleB allows sessions of up to 4 hours, which is longer than the requested 2 hours."
+        },
+        {
+          "id": "b",
+          "text": "Role chaining limits the new session to one hour",
+          "correct": true,
+          "rationale": "Correct. Assuming a role with another role's credentials is role chaining, which caps the session at one hour."
+        },
+        {
+          "id": "c",
+          "text": "DurationSeconds cannot exceed 3,600 for any AssumeRole call",
+          "correct": false,
+          "rationale": "AssumeRole accepts values up to the role's maximum session duration, as long as no role chaining is involved."
+        },
+        {
+          "id": "d",
+          "text": "RoleA's session tags were not marked as transitive",
+          "correct": false,
+          "rationale": "Transitive tags control whether tags pass along a role chain. They do not affect the allowed duration."
+        }
+      ],
+      "explanation": "AssumeRole returns temporary credentials: an access key ID, a secret access key and a session token. DurationSeconds ranges from 15 minutes up to the role's maximum session duration, which can be set between 1 and 12 hours, and defaults to one hour. Role chaining, where you use one role's credentials to assume another role, limits the new session to one hour, so a request for longer fails. Designs that need longer sessions should assume the target role directly from a non-role identity or refresh the chained session.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
+          "title": "AssumeRole - AWS Security Token Service"
+        }
+      ]
+    }
+  ]
+}

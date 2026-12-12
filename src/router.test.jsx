@@ -8,7 +8,7 @@ vi.mock('mermaid', () => ({
 
 describe('routes', () => {
   it.each([
-    ['/', 'AWS Practitioner Exam Prep'],
+    ['/', 'AWS Certification Exam Prep'],
     ['/settings', 'Settings'],
     ['/clf-c02', 'CLF-C02: AWS Certified Cloud Practitioner'],
     ['/aif-c01/d/3', 'Domain 3: Applications of Foundation Models'],

@@ -1,0 +1,1170 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "1.2",
+  "items": [
+    {
+      "id": "aif-c01-1.2-0026",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A news website has thousands of past articles, each labeled with one of several topics such as politics, sports, finance or science. It wants to assign one of those topics to each new article automatically. Which ML problem type is this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Binary classification",
+          "correct": false,
+          "rationale": "Binary classification chooses between exactly two classes. Here there are several possible topics."
+        },
+        {
+          "id": "b",
+          "text": "Regression",
+          "correct": false,
+          "rationale": "Regression predicts a continuous number. A topic is a category, not a number."
+        },
+        {
+          "id": "c",
+          "text": "Dimensionality reduction",
+          "correct": false,
+          "rationale": "Dimensionality reduction compresses many features into fewer ones. It does not assign labels to documents."
+        },
+        {
+          "id": "d",
+          "text": "Multiclass classification",
+          "correct": true,
+          "rationale": "The model learns from labeled examples and assigns each article to one of several predefined classes, which is multiclass classification."
+        }
+      ],
+      "explanation": "Classification is supervised learning that predicts a category. It comes in two forms. Binary classification picks one of two mutually exclusive classes, such as disease or no disease. Multiclass classification picks one of several classes, such as the most relevant topic for a document. Both need labeled training examples. When the target is a continuous number, the problem is regression instead. A quick way to decide on the exam: count the possible outputs. Two categories means binary, more than two means multiclass, and a number means regression.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/algorithms-choose.html",
+          "title": "Types of Algorithms - Amazon SageMaker AI"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A grocery retailer wants to analyze its sales receipts to find which products are commonly bought together, such as pasta and pasta sauce, so it can plan store layouts. Which technique is designed for this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Association rule mining",
+          "correct": true,
+          "rationale": "Association rule mining finds relationships between items, as in market basket analysis of products bought together."
+        },
+        {
+          "id": "b",
+          "text": "Regression",
+          "correct": false,
+          "rationale": "Regression predicts a number, such as next week’s sales. It does not find which items appear together in baskets."
+        },
+        {
+          "id": "c",
+          "text": "Binary classification",
+          "correct": false,
+          "rationale": "Binary classification assigns each record to one of two labeled classes. Finding co-purchased items needs no labels."
+        },
+        {
+          "id": "d",
+          "text": "Image classification",
+          "correct": false,
+          "rationale": "Image classification labels pictures. The retailer is analyzing receipt data, not images."
+        }
+      ],
+      "explanation": "Association rule mining is an unsupervised technique that discovers relationships between variables in a dataset. Its classic use is market basket analysis, which finds which items are commonly purchased together, such as bread and butter or pasta and pasta sauce. Retailers use the results to place related products near each other, design bundles and power simple \"frequently bought together\" suggestions. Because the method looks for co-occurrence patterns rather than predicting a labeled target, it needs no labeled training data. It differs from clustering, which groups similar records, while association rules link items that appear together.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/unsupervised-learning/",
+          "title": "What Is Unsupervised Learning? - Unsupervised Machine Learning Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0028",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A data science team has a dataset with hundreds of sparse features. Before training, it wants to transform the data into far fewer features that keep most of the important information, and to plot the data in two dimensions. Which technique should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Anomaly detection",
+          "correct": false,
+          "rationale": "Anomaly detection finds rare, unusual records. It does not reduce the number of features."
+        },
+        {
+          "id": "b",
+          "text": "Dimensionality reduction",
+          "correct": true,
+          "rationale": "Dimensionality reduction maps high-dimensional, sparse data into a lower-dimensional space that keeps the most significant properties and can be visualized."
+        },
+        {
+          "id": "c",
+          "text": "Multiclass classification",
+          "correct": false,
+          "rationale": "Multiclass classification predicts one of several labeled classes. It does not compress the feature set."
+        },
+        {
+          "id": "d",
+          "text": "Regression",
+          "correct": false,
+          "rationale": "Regression predicts a continuous target value. It does not reduce hundreds of features to a few."
+        }
+      ],
+      "explanation": "Dimensionality reduction is an unsupervised technique, often used during data exploration and preprocessing. It transforms data from a high-dimensional, sparsely populated space into a low-dimensional space that keeps most of the original data’s significant properties. This helps with the \"curse of dimensionality\", lowers training overhead by removing noise, and lets people visualize data in two or three dimensions. Principal component analysis (PCA) is a common example, and SageMaker AI offers a built-in PCA algorithm. It is usually a step before training another model, not the final prediction itself.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/algorithms-choose.html",
+          "title": "Types of Algorithms - Amazon SageMaker AI"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/unsupervised-learning/",
+          "title": "What Is Unsupervised Learning? - Unsupervised Machine Learning Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0029",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "An airline is building two models. Model A predicts whether a flight will be delayed by more than 15 minutes. Model B predicts the number of minutes a flight will be delayed. Which statement correctly describes the two problem types?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Model A is regression, and Model B is binary classification",
+          "correct": false,
+          "rationale": "This reverses the two. A yes-or-no outcome is a class, and a number of minutes is a continuous value."
+        },
+        {
+          "id": "b",
+          "text": "Model A is clustering, and Model B is regression",
+          "correct": false,
+          "rationale": "Model A learns from labeled examples of delayed and on-time flights, so it is supervised classification, not clustering."
+        },
+        {
+          "id": "c",
+          "text": "Model A is binary classification, and Model B is regression",
+          "correct": true,
+          "rationale": "Delayed or not delayed is one of two classes, so Model A is binary classification. Minutes of delay is a continuous number, so Model B is regression."
+        },
+        {
+          "id": "d",
+          "text": "Model A is binary classification, and Model B is multiclass classification",
+          "correct": false,
+          "rationale": "Model B outputs a continuous number of minutes, not one of several categories, so it is regression."
+        }
+      ],
+      "explanation": "The same business question can be framed as different ML problems depending on the output you need. If the target is categorical, the problem is classification: binary when there are two classes, such as delayed or on time, and multiclass when there are several. If the target is a continuous number, such as minutes of delay, a price or a temperature, the problem is regression. Both are supervised and need historical flights with known outcomes. Look at the output, not the topic: \"will it be late\" is a class, while \"how late\" is a number.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/algorithms-choose.html",
+          "title": "Types of Algorithms - Amazon SageMaker AI"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/machine-learning/",
+          "title": "What is Machine Learning? - ML Technology Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0030",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A warehouse robot learns to move through aisles by trial and error. It receives a reward when it reaches a shelf quickly and a penalty when it bumps into obstacles. Which type of machine learning is this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Supervised learning",
+          "correct": false,
+          "rationale": "Supervised learning trains on labeled input-output examples. The robot instead learns from rewards gained through its own actions."
+        },
+        {
+          "id": "b",
+          "text": "Unsupervised learning",
+          "correct": false,
+          "rationale": "Unsupervised learning finds patterns in unlabeled data. It does not use rewards and penalties from an environment."
+        },
+        {
+          "id": "c",
+          "text": "Dimensionality reduction",
+          "correct": false,
+          "rationale": "Dimensionality reduction compresses features in a dataset. It does not train an agent to act."
+        },
+        {
+          "id": "d",
+          "text": "Reinforcement learning",
+          "correct": true,
+          "rationale": "Reinforcement learning trains an agent through trial-and-error interactions with an environment to maximize long-term rewards."
+        }
+      ],
+      "explanation": "Reinforcement learning (RL) is one of the three basic ML paradigms, along with supervised and unsupervised learning. An RL agent interacts with a dynamic environment, takes actions and receives rewards or penalties. Over time it learns behavior that maximizes its long-term reward, balancing exploring new actions against exploiting actions it already knows work. RL suits problems where actions affect what happens next, such as robotics, game playing and some control systems. Supervised learning, by contrast, needs a labeled answer for each example, and unsupervised learning looks for structure without any feedback.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/algorithms-choose.html",
+          "title": "Types of Algorithms - Amazon SageMaker AI"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/machine-learning/",
+          "title": "What is Machine Learning? - ML Technology Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0031",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A subscription service has historical customer records that include a column showing whether each customer cancelled. It wants to predict which current customers are likely to cancel next. Which statement correctly describes this problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is unsupervised learning, because the goal is to group customers",
+          "correct": false,
+          "rationale": "The goal is to predict a known outcome, cancelled or not. Grouping without labels would not use the cancellation column."
+        },
+        {
+          "id": "b",
+          "text": "It is supervised learning, because past records include the outcome label",
+          "correct": true,
+          "rationale": "Each historical record has a known label, cancelled or not, so a model can learn from labeled examples. This is supervised classification."
+        },
+        {
+          "id": "c",
+          "text": "It is reinforcement learning, because customers react to offers",
+          "correct": false,
+          "rationale": "Reinforcement learning trains an agent with rewards from an environment. Predicting cancellations from labeled records does not need it."
+        },
+        {
+          "id": "d",
+          "text": "It is dimensionality reduction, because there are many customers",
+          "correct": false,
+          "rationale": "Dimensionality reduction reduces the number of features, not records. It does not predict an outcome."
+        }
+      ],
+      "explanation": "The quickest way to choose between supervised and unsupervised learning is to check for a target label. If the historical data includes the outcome you want to predict, such as whether each customer cancelled, you have a supervised problem. Because this outcome is a category with two values, it is binary classification. If the data has no outcome column and the goal is to discover structure, such as natural customer segments, the problem is unsupervised. Labeled data makes supervised learning simpler to design, although labeling large datasets can take a lot of effort.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/algorithms-choose.html",
+          "title": "Types of Algorithms - Amazon SageMaker AI"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/machine-learning/",
+          "title": "What is Machine Learning? - ML Technology Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0032",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company is reviewing several ML project ideas. Which use cases are suited to unsupervised learning?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Predicting a house’s sale price from records of past sales",
+          "correct": false,
+          "rationale": "Past sales include the known price, a continuous labeled target, so this is supervised regression."
+        },
+        {
+          "id": "b",
+          "text": "Grouping thousands of news articles by theme when no topic labels exist",
+          "correct": true,
+          "rationale": "With no labels, the model must discover the groupings itself. This is clustering, an unsupervised technique."
+        },
+        {
+          "id": "c",
+          "text": "Labeling photos as cat or dog using a dataset of tagged images",
+          "correct": false,
+          "rationale": "The training images already carry labels, so this is supervised image classification."
+        },
+        {
+          "id": "d",
+          "text": "Predicting whether a loan will default using labeled repayment history",
+          "correct": false,
+          "rationale": "Repayment history provides labeled outcomes, so this is supervised binary classification."
+        },
+        {
+          "id": "e",
+          "text": "Flagging unusual network traffic when no attacks have been labeled",
+          "correct": true,
+          "rationale": "Finding records that differ from normal patterns without labels is anomaly detection, an unsupervised technique."
+        }
+      ],
+      "explanation": "Unsupervised learning works on data that has no labels or target values. Instead of predicting a known outcome, it discovers patterns: clustering groups similar items, anomaly detection flags records that do not fit, association rules find items that occur together, and dimensionality reduction compresses features. Supervised learning needs labeled examples, such as past sale prices, tagged photos or known loan defaults, and predicts that label for new data. On the exam, phrases such as \"no labels\", \"discover groups\" or \"unknown patterns\" point to unsupervised learning, while \"historical outcomes\" points to supervised learning.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/unsupervised-learning/",
+          "title": "What Is Unsupervised Learning? - Unsupervised Machine Learning Explained - AWS"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/algorithms-choose.html",
+          "title": "Types of Algorithms - Amazon SageMaker AI"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0033",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "An online store flags suspicious orders with a growing list of hand-written rules, but fraudsters keep changing tactics and the rules fall behind. How can an ML approach add value in this situation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A model guarantees that every flagged order is fraudulent",
+          "correct": false,
+          "rationale": "ML models are probabilistic. They reduce effort and improve detection but still make some mistakes."
+        },
+        {
+          "id": "b",
+          "text": "A model can learn new patterns as it is retrained on fresh data",
+          "correct": true,
+          "rationale": "ML systems adapt by learning from new data, so retraining on recent orders lets the model pick up changing fraud patterns without rewriting rules by hand."
+        },
+        {
+          "id": "c",
+          "text": "A model removes the need for any historical order data",
+          "correct": false,
+          "rationale": "An ML model learns from historical data. Without past orders it could not detect fraud patterns at all."
+        },
+        {
+          "id": "d",
+          "text": "A model applies exactly the same logic as the current rules",
+          "correct": false,
+          "rationale": "Copying the existing rules would not solve the problem. The value comes from learning patterns the rules miss."
+        }
+      ],
+      "explanation": "Rules work well when the logic is stable and can be written down. They struggle when patterns are complex or keep changing, as with fraud, spam or abuse, because every new tactic needs a new rule. Machine learning learns patterns directly from data, and systems can improve over time as they are retrained on new examples. This makes ML a good fit for problems with many subtle signals and shifting behavior. ML does not guarantee correct answers, because models are probabilistic, so flagged orders often still go to a person for review.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/machine-learning/",
+          "title": "What is Machine Learning? - ML Technology Explained - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0034",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A company is preparing a cost-benefit analysis for a proposed ML project. Which items belong on the cost side of the analysis?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Collecting, labeling and preparing the training data",
+          "correct": true,
+          "rationale": "Gathering and labeling quality data takes time and money, and it is often the largest effort in an ML project."
+        },
+        {
+          "id": "b",
+          "text": "Reduced manual effort for staff who review cases today",
+          "correct": false,
+          "rationale": "Less manual work is a benefit of the project, not a cost."
+        },
+        {
+          "id": "c",
+          "text": "Faster decisions on a higher volume of requests",
+          "correct": false,
+          "rationale": "Speed and scale are benefits of ML that the analysis weighs against the costs."
+        },
+        {
+          "id": "d",
+          "text": "Ongoing hosting, monitoring and retraining of the model",
+          "correct": true,
+          "rationale": "A deployed model needs compute to serve predictions, monitoring for drift and periodic retraining. These are recurring costs."
+        },
+        {
+          "id": "e",
+          "text": "Handling more requests without hiring more staff",
+          "correct": false,
+          "rationale": "Absorbing growth without new hires is a scalability benefit, not a cost."
+        }
+      ],
+      "explanation": "A cost-benefit analysis decides whether ML is worth doing. On the benefit side are outcomes such as automation, faster decisions, scale and better accuracy than the current process. On the cost side are the effort to collect, clean and label data, the compute and people needed to train a model, and the ongoing cost of hosting it, monitoring its quality and retraining it as data changes. Training can be time-consuming and costly. When a task is small, rare or already handled well by simple rules, the costs can outweigh the benefits, and ML is not the right choice.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/machine-learning/",
+          "title": "What is Machine Learning? - ML Technology Explained - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0035",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A bank wants a virtual assistant that understands customers’ typed questions, such as \"What is my card’s due date?\", and replies in a conversation. Which field of AI primarily enables the assistant to understand the questions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Natural language processing",
+          "correct": true,
+          "rationale": "Natural language processing lets computers interpret and respond to human language, which is what a chat assistant needs."
+        },
+        {
+          "id": "b",
+          "text": "Computer vision",
+          "correct": false,
+          "rationale": "Computer vision interprets images and video. Typed questions are text."
+        },
+        {
+          "id": "c",
+          "text": "Time-series forecasting",
+          "correct": false,
+          "rationale": "Forecasting predicts future values from historical data. It does not understand customer questions."
+        },
+        {
+          "id": "d",
+          "text": "Anomaly detection",
+          "correct": false,
+          "rationale": "Anomaly detection flags unusual records, such as suspicious transactions. It does not interpret language."
+        }
+      ],
+      "explanation": "Natural language processing (NLP) is the field of AI that lets computers interpret, manipulate and generate human language. Chatbots and virtual assistants rely on NLP to work out what a customer is asking and to produce a useful reply. NLP also powers sentiment analysis, entity extraction, translation, document classification and speech recognition. Many organizations use NLP-based chat and voice bots for customer service, because they can answer routine questions at any hour and pass complex cases to human agents.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/nlp/",
+          "title": "What is Natural Language Processing? - NLP Explained - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0036",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A travel company wants an AI system that takes a goal, such as \"book a three-day trip to Denver under $1,000\", breaks it into steps, searches flights and hotels by calling booking APIs, and adjusts its plan based on the results. Which type of AI application does this describe?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A recommendation system",
+          "correct": false,
+          "rationale": "A recommendation system suggests items a user may like. It does not plan steps or call tools to complete a goal."
+        },
+        {
+          "id": "b",
+          "text": "Agentic AI",
+          "correct": true,
+          "rationale": "Agentic AI systems plan multi-step actions toward a goal, use tools such as APIs, and adapt based on what happens."
+        },
+        {
+          "id": "c",
+          "text": "Speech recognition",
+          "correct": false,
+          "rationale": "Speech recognition converts audio into text. The scenario is about planning and acting, not transcribing speech."
+        },
+        {
+          "id": "d",
+          "text": "Demand forecasting",
+          "correct": false,
+          "rationale": "Forecasting predicts future values, such as bookings next month. It does not carry out a task for a user."
+        }
+      ],
+      "explanation": "Agentic AI describes systems that pursue a goal with some autonomy. An agent breaks the goal into steps, chooses tools to use, such as search, databases or booking APIs, observes the results and adjusts its plan until the task is done. Agents are often built on foundation models, which handle the reasoning and language, combined with access to external tools and data. This differs from a recommendation system, which only suggests options, and from a simple chatbot, which only answers questions. Typical uses include customer service tasks, IT operations and research assistants.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0037",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A mortgage company receives thousands of loan documents each day as scanned PDFs, images and emails, and staff copy key fields into its systems by hand. Which AI application addresses this problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A recommendation system",
+          "correct": false,
+          "rationale": "Recommendation systems suggest products or content. They do not read documents and pull out fields."
+        },
+        {
+          "id": "b",
+          "text": "Time-series forecasting",
+          "correct": false,
+          "rationale": "Forecasting predicts future values from history. It does not extract data from documents."
+        },
+        {
+          "id": "c",
+          "text": "Intelligent document processing",
+          "correct": true,
+          "rationale": "Intelligent document processing uses AI to read documents such as PDFs, images and emails and to extract their data automatically."
+        },
+        {
+          "id": "d",
+          "text": "Reinforcement learning",
+          "correct": false,
+          "rationale": "Reinforcement learning trains an agent through rewards in an environment. It is not how documents are read and fields extracted."
+        }
+      ],
+      "explanation": "Intelligent document processing (IDP) is a common business use of AI. It combines computer vision, such as optical character recognition (OCR), with natural language processing to read unstructured documents, including scanned forms, PDFs, images and emails, and to extract the information inside them. The extracted data can then be classified, validated and loaded into business systems. IDP reduces manual data entry, speeds up processes such as loan approval or claims handling, and scales to volumes that staff could not keep up with. It is an example of AI automating a repetitive task.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/computer-vision/",
+          "title": "What is Computer Vision? - Image recognition AI/ML Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0038",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "Which scenarios are examples of computer vision applications?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Watching drivers through an in-cabin camera for signs of drowsiness",
+          "correct": true,
+          "rationale": "Analyzing camera video to detect fatigue or distraction is a computer vision task used in vehicle safety."
+        },
+        {
+          "id": "b",
+          "text": "Converting recorded podcast episodes into text",
+          "correct": false,
+          "rationale": "Turning audio into text is speech recognition, not computer vision."
+        },
+        {
+          "id": "c",
+          "text": "Predicting next week’s sales from past sales data",
+          "correct": false,
+          "rationale": "Predicting future values from historical numbers is forecasting. No images are involved."
+        },
+        {
+          "id": "d",
+          "text": "Detecting the language a customer email is written in",
+          "correct": false,
+          "rationale": "Identifying a text’s language is a natural language processing task."
+        },
+        {
+          "id": "e",
+          "text": "Checking site camera images to see whether workers wear protective equipment",
+          "correct": true,
+          "rationale": "Recognizing hard hats or vests in images is computer vision used for workplace safety."
+        }
+      ],
+      "explanation": "Computer vision lets machines interpret images and video. Core tasks include image classification, object detection, object tracking, segmentation, optical character recognition and facial recognition. Real-world uses span many industries: driver monitoring and road-object detection in vehicles, checking protective equipment on work sites, spotting defects in manufacturing, analyzing medical scans and assessing crops from drone images. A quick test is the input: if the system works on pictures or video, it is computer vision. Audio input points to speech recognition, text to natural language processing and historical numbers to forecasting.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/computer-vision/",
+          "title": "What is Computer Vision? - Image recognition AI/ML Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0039",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A media company streams live events and wants to generate subtitles in the same language as the speakers, in real time as they talk. Which AWS service should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Translate",
+          "correct": false,
+          "rationale": "Amazon Translate converts text between languages. The subtitles are in the same language, and the input is audio, not text."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Polly",
+          "correct": false,
+          "rationale": "Amazon Polly converts text into speech, the opposite direction from subtitling."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Comprehend",
+          "correct": false,
+          "rationale": "Amazon Comprehend analyzes text for insights such as sentiment and entities. It does not convert speech into text."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Transcribe",
+          "correct": true,
+          "rationale": "Amazon Transcribe converts real-time or recorded speech into text and is used to subtitle live and on-demand content."
+        }
+      ],
+      "explanation": "Amazon Transcribe is an automatic speech recognition service. It converts streaming or recorded speech into text and accounts for different accents and noisy audio. Media companies use it to generate subtitles for live broadcasts and on-demand video, which improves accessibility and lets the content be searched. Features such as automatic punctuation, custom vocabulary and speaker diarization improve transcript quality. If subtitles were also needed in other languages, the transcript could then be passed to Amazon Translate. Remember the direction: Transcribe turns speech into text, and Polly turns text into speech.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/transcribe/",
+          "title": "Amazon Transcribe – Speech to Text - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0040",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "An e-learning company uses Amazon Polly to narrate its courses, but the voices mispronounce several product names and internal acronyms. Which feature should the company use to fix the pronunciation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Custom vocabulary",
+          "correct": false,
+          "rationale": "Custom vocabulary is an Amazon Transcribe feature that improves recognition of terms in speech-to-text. It does not change how Polly speaks."
+        },
+        {
+          "id": "b",
+          "text": "Custom terminology",
+          "correct": false,
+          "rationale": "Custom terminology is an Amazon Translate feature that controls how terms are translated. It does not affect speech output."
+        },
+        {
+          "id": "c",
+          "text": "Custom lexicons",
+          "correct": true,
+          "rationale": "Amazon Polly custom lexicons change the pronunciation of acronyms, company names and internal terms in the generated speech."
+        },
+        {
+          "id": "d",
+          "text": "Speaker diarization",
+          "correct": false,
+          "rationale": "Speaker diarization is an Amazon Transcribe feature that labels who spoke when in a transcript. It does not apply to text-to-speech."
+        }
+      ],
+      "explanation": "Amazon Polly turns text into lifelike speech, and it offers two main ways to control that speech. Custom lexicons map specific words, such as acronyms, brand names and internal jargon, to the pronunciation you want, so they are spoken correctly every time. Speech Synthesis Markup Language (SSML) tags adjust emphasis, intonation, phrasing and style within a passage. Other AI services have similarly named features for different jobs: Amazon Transcribe uses custom vocabulary to recognize terms in audio, and Amazon Translate uses custom terminology to control how terms are translated. Match the feature to the service.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/polly/",
+          "title": "AI Voice Generator and Text-to-Speech Tool - Amazon Polly - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/transcribe/",
+          "title": "Amazon Transcribe – Speech to Text - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/translate/",
+          "title": "Machine Translation Service — Amazon Translate — Amazon Web Services"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0041",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A software company uses Amazon Translate to translate its support articles. It needs its brand names and product model names to always appear in the output exactly as the company specifies. Which Amazon Translate feature meets this need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Custom terminology",
+          "correct": true,
+          "rationale": "Custom terminology lets the company define how brand names, model names and other specialized terms appear in the translated output."
+        },
+        {
+          "id": "b",
+          "text": "Custom lexicons",
+          "correct": false,
+          "rationale": "Custom lexicons are an Amazon Polly feature for controlling pronunciation in speech. They do not affect translation."
+        },
+        {
+          "id": "c",
+          "text": "Custom vocabulary",
+          "correct": false,
+          "rationale": "Custom vocabulary is an Amazon Transcribe feature for recognizing terms in audio. It does not control translated text."
+        },
+        {
+          "id": "d",
+          "text": "Automatic punctuation",
+          "correct": false,
+          "rationale": "Automatic punctuation is an Amazon Transcribe feature that punctuates transcripts. It does not control how names are translated."
+        }
+      ],
+      "explanation": "Amazon Translate is a neural machine translation service that provides real-time and batch translation through an API. General-purpose translation can render brand names, product names or industry terms inconsistently. Custom terminology solves this: the company supplies a list of source terms and the exact target terms it wants, and Translate applies them in its output. This keeps branding consistent across languages without retraining a model. Companies use Translate for user-generated content, multilingual support tools and analyzing feedback written in many languages.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/translate/",
+          "title": "Machine Translation Service — Amazon Translate — Amazon Web Services"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0042",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A data science team wants to train a model on its own tabular data in Amazon SageMaker AI with the least effort. It does not want to write training code, and a common algorithm fits the problem. Which implementation option should it choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Write a training script for a supported framework such as scikit-learn",
+          "correct": false,
+          "rationale": "Script mode with a supported framework requires the team to write training code, which it wants to avoid."
+        },
+        {
+          "id": "b",
+          "text": "Build a custom Docker image and push it to Amazon ECR",
+          "correct": false,
+          "rationale": "A custom image is the highest-effort option, meant for packages or code that no supported framework provides."
+        },
+        {
+          "id": "c",
+          "text": "Implement the algorithm from scratch in PyTorch",
+          "correct": false,
+          "rationale": "Implementing an algorithm in a deep learning framework needs significant code. It is the opposite of least effort."
+        },
+        {
+          "id": "d",
+          "text": "Use a SageMaker AI built-in algorithm",
+          "correct": true,
+          "rationale": "Built-in algorithms need no code. The team supplies only the data, hyperparameters and compute resources, and they scale to large datasets."
+        }
+      ],
+      "explanation": "Amazon SageMaker AI offers several ways to implement an algorithm, with increasing effort. Pre-trained models from SageMaker JumpStart need the least effort when one fits the task. Built-in algorithms need no training code: you provide data, hyperparameters and compute, and they support parallel training and GPUs for large datasets. Script mode lets you write your own code for a supported framework such as scikit-learn, TensorFlow or PyTorch. A custom Docker image, pushed to a registry such as Amazon ECR, is the most effort and is only needed for software that no supported framework includes.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/algorithms-choose.html",
+          "title": "Types of Algorithms - Amazon SageMaker AI"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0043",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A legal services company is evaluating Amazon Comprehend for its document workflows. Which tasks can Amazon Comprehend perform?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Converting recorded client calls into text",
+          "correct": false,
+          "rationale": "Converting speech into text is the job of Amazon Transcribe. Comprehend analyzes text that already exists."
+        },
+        {
+          "id": "b",
+          "text": "Detecting and redacting personally identifiable information (PII) in documents",
+          "correct": true,
+          "rationale": "Comprehend can find PII such as names and account numbers in documents and redact it to control access."
+        },
+        {
+          "id": "c",
+          "text": "Reading contracts aloud in a natural-sounding voice",
+          "correct": false,
+          "rationale": "Generating speech from text is the job of Amazon Polly."
+        },
+        {
+          "id": "d",
+          "text": "Sorting documents into company-defined categories with a custom model",
+          "correct": true,
+          "rationale": "Comprehend custom classification lets the company train a model that sorts documents into its own categories without ML experience."
+        },
+        {
+          "id": "e",
+          "text": "Translating contracts from Spanish into English",
+          "correct": false,
+          "rationale": "Translating text between languages is the job of Amazon Translate."
+        }
+      ],
+      "explanation": "Amazon Comprehend is a natural language processing service that extracts insights from text. Beyond sentiment, key phrases and entities, it can detect and redact personally identifiable information (PII), and its custom classification feature lets you train a model that sorts documents into your own categories, such as contract types or claim types, without ML expertise. Legal, financial and insurance firms use it to process large volumes of documents. Keep the neighboring services straight: Transcribe turns speech into text, Polly turns text into speech, and Translate converts text between languages.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/comprehend/",
+          "title": "Natural Language Processing – Amazon Comprehend – AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0044",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A company is building an automated phone line. The system must convert each caller’s speech into text, determine whether the caller sounds positive or negative from that text, and read a spoken response back to the caller. Which AWS services should the company combine?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Transcribe",
+          "correct": true,
+          "rationale": "Amazon Transcribe converts the caller’s speech into text, the first step of the pipeline."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Translate",
+          "correct": false,
+          "rationale": "Nothing in the scenario requires changing languages, so Amazon Translate is not needed."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Comprehend",
+          "correct": true,
+          "rationale": "Amazon Comprehend detects sentiment in text, so it can tell whether the transcribed caller text is positive or negative."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Kendra",
+          "correct": false,
+          "rationale": "Amazon Kendra searches enterprise documents. The pipeline does not need document search."
+        },
+        {
+          "id": "e",
+          "text": "Amazon SageMaker AI",
+          "correct": false,
+          "rationale": "Each step is covered by a ready-made AI service, so training a custom model in SageMaker AI is unnecessary."
+        },
+        {
+          "id": "f",
+          "text": "Amazon Polly",
+          "correct": true,
+          "rationale": "Amazon Polly converts the response text into natural-sounding speech for the caller."
+        }
+      ],
+      "explanation": "AWS managed AI services are often chained together, each handling one step. In a voice workflow, Amazon Transcribe converts speech to text, Amazon Comprehend analyzes the text for sentiment, entities or key phrases, and Amazon Polly turns the reply text back into lifelike speech. Amazon Translate would be added only if languages had to change, and Amazon Kendra only if answers had to be searched from documents. Because each capability is available as a ready-made API, there is no need to build and train custom models in Amazon SageMaker AI. Pick SageMaker AI when no prebuilt service fits.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/transcribe/",
+          "title": "Amazon Transcribe – Speech to Text - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/comprehend/",
+          "title": "Natural Language Processing – Amazon Comprehend – AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/polly/",
+          "title": "AI Voice Generator and Text-to-Speech Tool - Amazon Polly - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0045",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A company wants to analyze thousands of recorded customer service calls to find caller sentiment and group calls into categories, using a single managed capability that works directly on the audio. Which option meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Comprehend sentiment analysis",
+          "correct": false,
+          "rationale": "Comprehend analyzes text, not audio. On its own it cannot process the recordings; it would need a transcript from another service first."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Polly with custom lexicons",
+          "correct": false,
+          "rationale": "Amazon Polly generates speech from text. It does not analyze recorded calls."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Transcribe Call Analytics",
+          "correct": true,
+          "rationale": "Transcribe Call Analytics works on call audio and extracts insights such as sentiment, call categories and call characteristics."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Lex conversational bots",
+          "correct": false,
+          "rationale": "Amazon Lex builds chatbots that hold live conversations. It is not used to analyze an archive of recorded calls."
+        }
+      ],
+      "explanation": "Amazon Transcribe converts speech into text, and Amazon Transcribe Call Analytics extends it for contact centers. Working directly on call audio, Call Analytics produces transcripts plus insights such as sentiment, call categories and call characteristics, and it can generate summaries. Companies use these insights for agent coaching and quality monitoring. A two-service design, with Transcribe producing text and Comprehend analyzing it, can also find sentiment, but it needs two services and extra integration. When a question stresses one managed capability that works on audio, Call Analytics is the fit.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/transcribe/",
+          "title": "Amazon Transcribe – Speech to Text - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/comprehend/",
+          "title": "Natural Language Processing – Amazon Comprehend – AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0046",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "A marketing team wants to create original product images from short text descriptions, such as \"a red backpack on a mountain trail at sunset\". Which type of model fits this use case?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A regression model trained on product prices",
+          "correct": false,
+          "rationale": "A regression model predicts a number, such as a price. It cannot create new images."
+        },
+        {
+          "id": "b",
+          "text": "A generative foundation model",
+          "correct": true,
+          "rationale": "Generative foundation models are trained on broad data and can create new content, including images, from text prompts."
+        },
+        {
+          "id": "c",
+          "text": "A binary classification model trained on product photos",
+          "correct": false,
+          "rationale": "A classifier assigns labels to existing images. It does not generate new ones."
+        },
+        {
+          "id": "d",
+          "text": "A clustering model trained on customer segments",
+          "correct": false,
+          "rationale": "Clustering groups existing records by similarity. It cannot produce images from a description."
+        }
+      ],
+      "explanation": "Foundation models (FMs) are large deep learning models trained on broad, mostly unlabeled data. They can perform many tasks from a prompt and can generate new content, such as text, images, speech and code. Creating an original image from a text description is a generative task, so a generative FM is the natural choice. Traditional ML models, such as regression, classification or clustering, are trained for one narrow task: they predict a number, assign a label or group records. They are often cheaper and easier to explain, but they do not generate new images.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0047",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 5,
+      "stem": "A payment processor must score every card transaction for fraud in a few milliseconds, at very high volume, using structured features such as amount, merchant and location. Cost per prediction must stay as low as possible. Which approach is most appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A large foundation model prompted with each transaction’s details",
+          "correct": false,
+          "rationale": "A large FM adds latency and cost per request, and its broad generative abilities are unnecessary for scoring structured data."
+        },
+        {
+          "id": "b",
+          "text": "An unsupervised clustering model that groups merchants",
+          "correct": false,
+          "rationale": "Grouping merchants does not produce a fraud score for each transaction."
+        },
+        {
+          "id": "c",
+          "text": "A generative image model that renders each transaction",
+          "correct": false,
+          "rationale": "Transactions are structured records, not images. Image generation adds cost and gives no fraud score."
+        },
+        {
+          "id": "d",
+          "text": "A traditional ML classifier trained on labeled transactions",
+          "correct": true,
+          "rationale": "A compact supervised classifier trained on structured, labeled data is fast and cheap to run at scale, and it suits a narrow, well-defined task."
+        }
+      ],
+      "explanation": "Choosing between a traditional ML model and a foundation model often comes down to operational constraints. Foundation models are versatile and handle open-ended tasks, but they are large, so each request costs more and takes longer. Narrow tasks on structured data, such as scoring transactions for fraud, are well served by traditional models such as tree-based or linear classifiers trained on labeled history. They run in milliseconds, cost little per prediction and are easier to explain. AWS notes that ML models can outperform FMs for many use cases, so choose the simplest model that meets the requirements.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/machine-learning/",
+          "title": "What is Machine Learning? - ML Technology Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0048",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "Which characteristics of a business problem suggest that AI/ML is likely to add value?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The output must be the exact same calculated value every time",
+          "correct": false,
+          "rationale": "A required exact result is best produced by deterministic code. ML gives probabilistic predictions."
+        },
+        {
+          "id": "b",
+          "text": "No historical or example data is available",
+          "correct": false,
+          "rationale": "ML needs data to learn from. Without it, a model cannot be trained."
+        },
+        {
+          "id": "c",
+          "text": "The patterns in the data are too complex to capture with hand-written rules",
+          "correct": true,
+          "rationale": "ML learns complex patterns directly from data, which helps where rules would be too many or too brittle to maintain."
+        },
+        {
+          "id": "d",
+          "text": "The volume of items to review is far more than staff can handle",
+          "correct": true,
+          "rationale": "ML scales to large volumes, processing far more items than people could review manually."
+        },
+        {
+          "id": "e",
+          "text": "The task happens a few times a year and takes minutes by hand",
+          "correct": false,
+          "rationale": "For such a small task, the cost of building and running a model would outweigh the benefit."
+        }
+      ],
+      "explanation": "AI/ML is most valuable when a problem has patterns that are hard to write as fixed rules, when there is enough data to learn from, and when the volume or speed needed is beyond what people can provide. Examples include fraud detection, document processing and image inspection. It is a poor fit when an exact, repeatable answer is required, when no suitable data exists, or when the task is too small to justify the cost of building and running a model. On the exam, look for complexity, scale and available data as signs that ML fits.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/machine-learning/",
+          "title": "What is Machine Learning? - ML Technology Explained - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0049",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A manufacturer collects sensor readings from its factory machines. Instead of servicing every machine on a fixed calendar, it wants to schedule maintenance based on signs that a machine is likely to fail soon. Which AI use case does this describe?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Predictive maintenance",
+          "correct": true,
+          "rationale": "Predictive maintenance uses machine data to predict likely failures and set the best time to service equipment."
+        },
+        {
+          "id": "b",
+          "text": "Machine translation",
+          "correct": false,
+          "rationale": "Machine translation converts text between languages. It does not analyze machine sensor data."
+        },
+        {
+          "id": "c",
+          "text": "Speech synthesis",
+          "correct": false,
+          "rationale": "Speech synthesis turns text into spoken audio. It does not predict equipment failures."
+        },
+        {
+          "id": "d",
+          "text": "Sentiment analysis",
+          "correct": false,
+          "rationale": "Sentiment analysis detects opinion or emotion in text. It does not work with sensor readings."
+        }
+      ],
+      "explanation": "Predictive maintenance is a widely used AI application in manufacturing and other asset-heavy industries. Models analyze sensor data, usage reports and maintenance history to detect patterns that come before a failure, then recommend when each machine should be serviced. Compared with a fixed calendar, this avoids both unexpected breakdowns and unnecessary servicing, which can save significant cost. It shows how AI adds value by automating the monitoring of many machines and helping maintenance teams decide where to focus. The technique underneath may be classification, regression or anomaly detection, depending on how the problem is framed.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/machine-learning/",
+          "title": "What is Machine Learning? - ML Technology Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0050",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A retailer’s website shows each customer the current status of their orders by querying the order database. A team proposes replacing the query with a foundation model that answers \"Where is my order?\" questions from its training. Why is the existing approach preferable for reporting order status?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Foundation models cannot understand questions written in natural language",
+          "correct": false,
+          "rationale": "Foundation models handle natural-language questions well. The issue is the accuracy of the answer, not understanding the question."
+        },
+        {
+          "id": "b",
+          "text": "A database query learns from new orders and improves over time",
+          "correct": false,
+          "rationale": "A database query does not learn. It simply returns the stored record exactly as it is."
+        },
+        {
+          "id": "c",
+          "text": "ML models cannot be integrated into web applications",
+          "correct": false,
+          "rationale": "ML models are commonly integrated into web applications through APIs, so this is not the reason."
+        },
+        {
+          "id": "d",
+          "text": "The status is a stored fact that a direct query returns exactly",
+          "correct": true,
+          "rationale": "Order status already exists as an exact record. A query returns it reliably, while a model’s answer is a probabilistic estimate that may be wrong."
+        }
+      ],
+      "explanation": "AI/ML is not the right tool when the answer is a known fact that can be looked up or calculated exactly. A database query returns the current order status precisely and consistently, at very low cost. A foundation model generates answers from patterns in its training data, which does not include a specific customer’s live order, so it may produce a plausible but wrong reply. AI can still help around the edges, for example by understanding a customer’s question and then calling the query, but the status itself should come from the system of record.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/machine-learning/",
+          "title": "What is Machine Learning? - ML Technology Explained - AWS"
+        }
+      ]
+    }
+  ]
+}

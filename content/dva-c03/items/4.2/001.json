@@ -1,0 +1,892 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "4.2",
+  "items": [
+    {
+      "id": "dva-c03-4.2-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer maintains a Python AWS Lambda function that writes messages with the standard logging library. Operations staff want every log entry in CloudWatch Logs to be a JSON object that includes the log level and the request ID. The developer does not want to change the function code. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Install the CloudWatch agent in a Lambda layer",
+          "correct": false,
+          "rationale": "The CloudWatch agent collects telemetry from EC2 instances, on-premises servers and containers. Lambda already delivers function logs to CloudWatch Logs, and the agent would not change their format."
+        },
+        {
+          "id": "b",
+          "text": "Set the function's log format to JSON",
+          "correct": true,
+          "rationale": "Correct. With the JSON log format, Lambda captures output from the standard Python logging library as JSON objects with timestamp, level, message and requestId keys, with no code change."
+        },
+        {
+          "id": "c",
+          "text": "Turn on X-Ray active tracing for the function",
+          "correct": false,
+          "rationale": "Active tracing sends trace segments to AWS X-Ray. It does not change how log entries are formatted in CloudWatch Logs."
+        },
+        {
+          "id": "d",
+          "text": "Add a metric filter to the function's log group",
+          "correct": false,
+          "rationale": "A metric filter turns matching log events into a numeric metric. It does not rewrite the stored log events as JSON."
+        }
+      ],
+      "explanation": "Structured logs are easier to search and filter than free text. Lambda can send system logs as JSON for every managed runtime, and for supported runtimes it also formats application logs written with built-in methods, such as the Python logging library or Node.js console methods. Each application entry becomes a JSON object with timestamp, level, message and request ID keys, so you can find every line for one invocation. You set the format in the function's logging configuration through the console, the AWS CLI (LogFormat=JSON), AWS SAM or CloudFormation. The change applies only to new logs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-logformat.html",
+          "title": "Configuring JSON and plain text log formats - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A retailer runs the same inventory service on Linux servers in its own data center and on Amazon EC2 instances. A developer must send the service's custom log files and system-level metrics from every server to Amazon CloudWatch with the least custom code. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run the AWS X-Ray daemon on every server",
+          "correct": false,
+          "rationale": "The X-Ray daemon relays trace data to AWS X-Ray. It does not collect log files or system metrics for CloudWatch."
+        },
+        {
+          "id": "b",
+          "text": "Create an AWS CloudTrail trail in each Region",
+          "correct": false,
+          "rationale": "CloudTrail records AWS API activity in the account. It cannot read application log files stored on servers."
+        },
+        {
+          "id": "c",
+          "text": "Install the CloudWatch agent on every server",
+          "correct": true,
+          "rationale": "Correct. The CloudWatch agent collects logs and metrics from both EC2 instances and on-premises servers and sends the logs to CloudWatch Logs."
+        },
+        {
+          "id": "d",
+          "text": "Create an Amazon EventBridge rule for each server",
+          "correct": false,
+          "rationale": "EventBridge routes events from services and applications. It does not read log files from server disks."
+        }
+      ],
+      "explanation": "The CloudWatch agent is the standard way to move telemetry from servers into CloudWatch. It runs on Amazon EC2 instances, on-premises servers and containerized applications, collects metrics beyond the basic monitoring that AWS provides by default, and ships log files to CloudWatch Logs. You choose the files and metrics in the agent's configuration file, so the application code does not change. Because the same agent works in a data center and on EC2, one approach covers a hybrid fleet. For instances that Auto Scaling launches, install and configure the agent at boot so that new instances report automatically.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html",
+          "title": "Collect metrics, logs, and traces using the CloudWatch agent - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A booking application writes free-text log lines such as \"Booking 8812 for guest 4471 confirmed\". Support engineers need to find every entry for a given bookingId and count entries by guestId. Which logging change best meets this need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Write events as JSON with bookingId and guestId keys",
+          "correct": true,
+          "rationale": "Correct. Structured key-value entries let tools filter on bookingId and group by guestId without parsing sentences."
+        },
+        {
+          "id": "b",
+          "text": "Raise the log level to DEBUG in every environment",
+          "correct": false,
+          "rationale": "More verbose logging adds volume but leaves the IDs buried in free text, so filtering and counting by field stays hard."
+        },
+        {
+          "id": "c",
+          "text": "Write each guest's entries to a separate log group",
+          "correct": false,
+          "rationale": "One log group per guest is hard to manage and still does not make bookingId a field that can be searched."
+        },
+        {
+          "id": "d",
+          "text": "Record both IDs as X-Ray metadata on every trace segment",
+          "correct": false,
+          "rationale": "X-Ray metadata is not indexed, so it cannot be searched, and it does not change the application's log entries."
+        }
+      ],
+      "explanation": "Structured logging means writing each event as key-value pairs, usually JSON, instead of a sentence. Tools can then filter on a field such as bookingId or group results by guestId without fragile text parsing, and you can add context such as user actions or request IDs as extra keys. AWS recommends JSON logs because they are easier to search and filter and support automated analysis of large volumes of log data. Raising verbosity or splitting logs across many groups adds cost and complexity without making the data easier to query.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-logformat.html",
+          "title": "Configuring JSON and plain text log formats - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A Node.js AWS Lambda function writes troubleshooting detail with console.debug. While its log format was plain text, the debug lines appeared in CloudWatch Logs. After a developer changed only the log format setting to JSON, the debug lines stopped appearing. The team wants to keep the JSON format. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Wrap each debug message in JSON.stringify()",
+          "correct": false,
+          "rationale": "Lambda already encodes console output as JSON when the JSON format is on. The lines are missing because of level filtering, not encoding."
+        },
+        {
+          "id": "b",
+          "text": "Increase the function's memory and timeout settings",
+          "correct": false,
+          "rationale": "Memory and timeout affect performance and run time. They have no effect on which log levels Lambda sends to CloudWatch Logs."
+        },
+        {
+          "id": "c",
+          "text": "Grant the execution role logs:PutLogEvents permission again",
+          "correct": false,
+          "rationale": "INFO and more severe entries still arrive, so the role can write logs. The missing entries are filtered by level, not blocked by permissions."
+        },
+        {
+          "id": "d",
+          "text": "Set the function's application log level to DEBUG",
+          "correct": true,
+          "rationale": "Correct. When the format changes to JSON without an explicit level, Lambda sets the application and system log levels to INFO, so DEBUG output is dropped until the level is lowered."
+        }
+      ],
+      "explanation": "Lambda log-level filtering works with the JSON log format. If you switch a function to JSON and do not set a level, Lambda sets both the application log level and the system log level to INFO. Only entries at INFO and more severe levels are then sent to CloudWatch Logs, so console.debug and console.trace output disappears. Setting the application log level to DEBUG in the function's logging configuration brings it back while keeping structured JSON. Teams can keep verbose logging off in production and turn it on during an investigation with a configuration change instead of a code change.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-logformat.html",
+          "title": "Configuring JSON and plain text log formats - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A Node.js AWS Lambda function processes insurance claims. The team wants a custom CloudWatch metric for claim amount with a ClaimType dimension. The function must not make extra synchronous calls to CloudWatch, and engineers want to query the full event behind each data point later. Which approach meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Call PutMetricData in the handler for each claim",
+          "correct": false,
+          "rationale": "PutMetricData adds a synchronous API call to every invocation, which the requirements rule out, and it does not keep the detailed event."
+        },
+        {
+          "id": "b",
+          "text": "Add the claim amount as an X-Ray annotation",
+          "correct": false,
+          "rationale": "Annotations index trace data for filter expressions. They do not create a CloudWatch metric that can be graphed or used in an alarm."
+        },
+        {
+          "id": "c",
+          "text": "Write log entries in embedded metric format",
+          "correct": true,
+          "rationale": "Correct. CloudWatch extracts metrics from EMF log entries asynchronously and keeps the log event, which can be queried later with CloudWatch Logs Insights."
+        },
+        {
+          "id": "d",
+          "text": "Create a CloudWatch dashboard for the function's metrics",
+          "correct": false,
+          "rationale": "A dashboard displays metrics that already exist. It cannot create a new claim amount metric."
+        }
+      ],
+      "explanation": "The CloudWatch embedded metric format (EMF) lets code publish custom metrics by writing structured log entries to CloudWatch Logs. CloudWatch extracts the metrics asynchronously, so the function makes no extra API calls, and the detailed log event stays available for CloudWatch Logs Insights queries during an investigation. EMF suits Lambda and other short-lived compute, because writing structured logs to standard output is simpler than running an agent. Choose dimensions carefully: every unique dimension combination becomes a separate custom metric, so avoid high-cardinality values such as request IDs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html",
+          "title": "Embedding metrics within logs - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A ride-sharing service on Amazon EC2 publishes a custom metric for the number of unmatched ride requests. During demand spikes, the team needs data at one-second granularity and an alarm that evaluates every 10 seconds. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Publish it as high resolution with a 10-second alarm",
+          "correct": true,
+          "rationale": "Correct. A high-resolution custom metric is stored at one-second granularity, and an alarm on it can use a 10-second period."
+        },
+        {
+          "id": "b",
+          "text": "Turn on detailed monitoring for the EC2 instances",
+          "correct": false,
+          "rationale": "Detailed monitoring changes how often EC2 reports its own built-in metrics. It does not change the resolution of a custom metric."
+        },
+        {
+          "id": "c",
+          "text": "Publish the metric with millisecond timestamps instead",
+          "correct": false,
+          "rationale": "CloudWatch aggregates data to at least one-second granularity, and a standard-resolution metric is still stored at one minute."
+        },
+        {
+          "id": "d",
+          "text": "Publish one statistic set every 10 seconds per instance",
+          "correct": false,
+          "rationale": "Statistic sets reduce the number of API calls by pre-aggregating values. They do not change the metric's storage resolution."
+        }
+      ],
+      "explanation": "CloudWatch metrics are either standard resolution, with one-minute granularity, or high resolution, with one-second granularity. Metrics from AWS services are standard resolution by default, but when you publish a custom metric you choose its resolution. High-resolution metrics can be read with periods of 1, 5, 10 or 30 seconds, or any multiple of 60 seconds. An alarm on a high-resolution metric can use a 10-second or 30-second period, which costs more than a regular alarm. Every PutMetricData call is charged, so use high resolution only where sub-minute insight matters.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html",
+          "title": "Publish custom metrics (PutMetricData / EMF) - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "To reduce API calls, an application aggregates its checkout latency each minute and publishes Sum, Minimum, Maximum and SampleCount to a custom metric as a statistic set. The team now needs an alarm on p99 latency, but CloudWatch returns no percentile data. What should the developer change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store the metric as a high-resolution metric",
+          "correct": false,
+          "rationale": "Resolution controls granularity, not which statistics are available. Statistic sets still lack the raw values needed for percentiles."
+        },
+        {
+          "id": "b",
+          "text": "Add a Percentile dimension to each data point",
+          "correct": false,
+          "rationale": "Dimensions describe what a metric measures. Adding one does not supply the individual values that percentile statistics require."
+        },
+        {
+          "id": "c",
+          "text": "Compute p99 from Sum and SampleCount with metric math",
+          "correct": false,
+          "rationale": "Sum and SampleCount give only an average. A percentile cannot be derived from those aggregates."
+        },
+        {
+          "id": "d",
+          "text": "Publish raw latency values, not statistic sets",
+          "correct": true,
+          "rationale": "Correct. CloudWatch needs raw data points to calculate percentiles. Statistic sets support percentiles only when SampleCount is 1 or Minimum equals Maximum."
+        }
+      ],
+      "explanation": "PutMetricData accepts single data points or statistic sets. A statistic set pre-aggregates many values into Sum, Minimum, Maximum and SampleCount, which cuts the number of calls when there are many data points per minute. The trade-off is that CloudWatch cannot calculate percentiles such as p99 from those aggregates, because it needs the raw values. Percentiles from a statistic set are available only when SampleCount is 1 or Minimum equals Maximum. When tail latency matters, publish raw values. Changing the resolution or adding dimensions does not restore the missing detail.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html",
+          "title": "Publish custom metrics (PutMetricData / EMF) - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0008",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An online store publishes a CheckoutCount custom metric with PutMetricData. The team wants to compare checkouts by payment provider on one graph. It also wants an alarm that fires when the application stops reporting, without false alarms overnight when no customers check out. Which actions meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a PaymentProvider dimension to each data point",
+          "correct": true,
+          "rationale": "Correct. A dimension is a name/value pair that further defines a metric, so the data can be split and graphed by provider."
+        },
+        {
+          "id": "b",
+          "text": "Publish CheckoutCount as a high-resolution metric",
+          "correct": false,
+          "rationale": "Higher resolution gives finer timing, but it does not separate providers or tell quiet periods apart from a stopped application."
+        },
+        {
+          "id": "c",
+          "text": "Publish a value of zero for periods with no checkouts",
+          "correct": true,
+          "rationale": "Correct. With zeros sent during quiet periods, missing data means that the application stopped reporting, which an alarm can detect."
+        },
+        {
+          "id": "d",
+          "text": "Record the provider name as an X-Ray annotation",
+          "correct": false,
+          "rationale": "Annotations help filter traces in X-Ray. They do not add a breakdown to a CloudWatch metric."
+        },
+        {
+          "id": "e",
+          "text": "Aggregate each hour's checkouts into one statistic set",
+          "correct": false,
+          "rationale": "Hourly statistic sets reduce calls but make the alarm slower to react, and they do not solve the overnight gap problem."
+        }
+      ],
+      "explanation": "Dimensions are part of a metric's identity. Publishing CheckoutCount with a PaymentProvider dimension creates one series per provider that you can graph side by side; a metric can have up to 30 dimensions. For health monitoring, decide what silence means. If the application sends nothing when there are no checkouts, an overnight gap looks the same as a crash. Publishing zero during quiet periods makes every period report a value, so an alarm that treats missing data as breaching can catch an application that stops publishing.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html",
+          "title": "Publish custom metrics (PutMetricData / EMF) - Amazon CloudWatch"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+          "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A legacy order service on Amazon EC2 already sends its logs to a CloudWatch Logs log group. Each failed stock check writes a line that contains STOCK_MISMATCH. The team wants a CloudWatch metric of these failures to graph and alarm on, without changing application code. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add PutMetricData calls to the stock check code",
+          "correct": false,
+          "rationale": "This would create the metric, but it requires changing and redeploying the application, which the requirement rules out."
+        },
+        {
+          "id": "b",
+          "text": "Create a metric filter that adds 1 for each match",
+          "correct": true,
+          "rationale": "Correct. A metric filter matches a pattern in incoming log events and publishes a numeric value, such as 1 per occurrence, to a CloudWatch metric."
+        },
+        {
+          "id": "c",
+          "text": "Stream the log group to Amazon Data Firehose for storage",
+          "correct": false,
+          "rationale": "Streaming logs to Firehose delivers them to a destination. It does not produce a CloudWatch metric to graph or alarm on."
+        },
+        {
+          "id": "d",
+          "text": "Create an X-Ray group with a matching filter expression",
+          "correct": false,
+          "rationale": "X-Ray groups filter traces, and this service is not instrumented for X-Ray. Groups do not read log events."
+        }
+      ],
+      "explanation": "Metric filters turn log data into CloudWatch metrics without touching code. You define a filter pattern, a metric name and namespace, and the value to publish for each match: 1 to count occurrences, or a number taken from the log event, such as bytes transferred. You can also set a default value, such as 0, so that periods with logs but no matches still report data. The resulting metric can be graphed and used in alarms like any other metric. Filters are not retroactive: they publish data only for events that arrive after the filter is created.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html",
+          "title": "Creating metrics from log events using filters - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0010",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A development team's workload is approaching an AWS account quota. In the Service Quotas console, the quota shows current utilization and supports CloudWatch alarms. The team lead wants an email when utilization reaches 80% of the quota so that the team can request an increase in time. Which steps meet this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create an AWS Budgets cost budget with an 80% threshold",
+          "correct": false,
+          "rationale": "Budgets track spending against an amount. Cost does not measure how close usage is to a service quota."
+        },
+        {
+          "id": "b",
+          "text": "Create a CloudWatch alarm on the quota at 80%",
+          "correct": true,
+          "rationale": "Correct. The Service Quotas console can create a CloudWatch alarm for a supported quota at a chosen utilization threshold."
+        },
+        {
+          "id": "c",
+          "text": "Turn on AWS X-Ray active tracing for the workload",
+          "correct": false,
+          "rationale": "Tracing records request paths and latency. It does not measure quota utilization or send email."
+        },
+        {
+          "id": "d",
+          "text": "Add a metric filter for throttling errors in the logs",
+          "correct": false,
+          "rationale": "Throttling errors appear only after a limit is reached, which is too late for an early warning at 80%."
+        },
+        {
+          "id": "e",
+          "text": "Set an SNS topic with email subscribers as the action",
+          "correct": true,
+          "rationale": "Correct. A CloudWatch alarm can notify an Amazon SNS topic when it changes state, and an email subscription delivers the message."
+        }
+      ],
+      "explanation": "Service Quotas integrates with CloudWatch alarms. For quotas that support it, the console shows current utilization and lets you create an alarm at a threshold you choose, which gives warning before requests start to fail and leaves time to request an increase. The alarm itself only changes state. To reach people, give it an action that publishes to an Amazon SNS topic, and subscribe the team's email addresses to that topic. Watching cost or error logs is not a substitute, because cost is not usage and throttling errors arrive only after the limit is hit.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/configure-cloudwatch.html",
+          "title": "Service Quotas and Amazon CloudWatch alarms - Service Quotas"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+          "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A team deploys with AWS CodePipeline. Developers want a message sent to a shared email list whenever a pipeline execution succeeds or fails. The solution must have the LEAST operational overhead. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Schedule a Lambda function that polls GetPipelineExecution",
+          "correct": false,
+          "rationale": "Polling works, but it means writing, scheduling and maintaining code, and it adds delay. An event-driven rule avoids that overhead."
+        },
+        {
+          "id": "b",
+          "text": "Add an EventBridge rule that sends state changes to SNS",
+          "correct": true,
+          "rationale": "Correct. CodePipeline emits Pipeline Execution State Change events. A rule that matches the SUCCEEDED and FAILED states can target an SNS topic that emails the list."
+        },
+        {
+          "id": "c",
+          "text": "Create a CloudTrail trail that logs pipeline API calls",
+          "correct": false,
+          "rationale": "CloudTrail records API activity for auditing. A trail does not send a notification when an execution finishes."
+        },
+        {
+          "id": "d",
+          "text": "Add a CloudWatch dashboard widget for pipeline history",
+          "correct": false,
+          "rationale": "A dashboard shows information to people who open it. It does not push notifications."
+        }
+      ],
+      "explanation": "CodePipeline reports an event to Amazon EventBridge whenever a pipeline, stage or action execution changes state, on an at-least-once basis. An EventBridge rule has an event pattern that names the source and detail type, here CodePipeline Pipeline Execution State Change with states such as SUCCEEDED and FAILED, and one or more targets, such as an Amazon SNS topic or a Lambda function. EventBridge must have permission to invoke the target. This event-driven approach needs no polling code and reacts as soon as the deployment completes.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/detect-state-changes-cloudwatch-events.html",
+          "title": "Monitoring CodePipeline events - AWS CodePipeline"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A team has one CloudWatch alarm on API p95 latency and another on its 5XX error rate. Each alarm sends SNS notifications, and brief latency spikes page the on-call engineer many times a week. The team wants a page only when both alarms are in ALARM at the same time, while keeping the two alarms. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Point both alarms at a single shared SNS topic",
+          "correct": false,
+          "rationale": "A shared topic still sends a message whenever either alarm changes state, so latency spikes alone still page the engineer."
+        },
+        {
+          "id": "b",
+          "text": "Raise the evaluation periods on each of the two alarms",
+          "correct": false,
+          "rationale": "Longer evaluation windows reduce flapping, but each alarm still notifies on its own, not only when both conditions hold."
+        },
+        {
+          "id": "c",
+          "text": "Create a composite alarm that uses an AND rule",
+          "correct": true,
+          "rationale": "Correct. A composite alarm enters ALARM only when its rule is met. Notify only from the composite and remove the actions from the two metric alarms."
+        },
+        {
+          "id": "d",
+          "text": "Add an EventBridge rule for either alarm's state change",
+          "correct": false,
+          "rationale": "A rule that matches either alarm still reacts to each alarm separately, so it does not require both to be in ALARM."
+        }
+      ],
+      "explanation": "A composite alarm watches the states of other alarms through a rule expression, such as latency ALARM AND errors ALARM. It goes into ALARM only when the whole rule is true, so you can keep detailed metric alarms for dashboards and send notifications only from the composite. AWS describes this as a way to reduce alarm noise. Composite alarms can notify SNS topics and create investigations, OpsItems or incidents, but they cannot run EC2 or Auto Scaling actions. Remember also that an alarm runs its actions when its state changes, not on every evaluation.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+          "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A developer publishes a custom metric that counts failed sign-in attempts. The security team must receive an email when the count exceeds 50 in 5 minutes. Which solution meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A CloudWatch alarm that notifies an SNS topic",
+          "correct": true,
+          "rationale": "Correct. A metric alarm compares the metric with a threshold over a period and, when it enters ALARM, can publish to an SNS topic with email subscribers."
+        },
+        {
+          "id": "b",
+          "text": "A CloudWatch dashboard with a line graph widget",
+          "correct": false,
+          "rationale": "A dashboard displays the metric but sends no notification when a threshold is crossed."
+        },
+        {
+          "id": "c",
+          "text": "A metric filter on the application's log group",
+          "correct": false,
+          "rationale": "A metric filter creates a metric from log events. The metric already exists, and a filter cannot send email."
+        },
+        {
+          "id": "d",
+          "text": "An X-Ray sampling rule for sign-in requests",
+          "correct": false,
+          "rationale": "Sampling rules choose which requests X-Ray records. They do not evaluate metric thresholds or notify anyone."
+        }
+      ],
+      "explanation": "CloudWatch alarms are the building block for metric-based alerts. A metric alarm watches one metric, or a math expression over metrics, and compares it with a threshold over a number of periods. When its state changes, it can notify an Amazon SNS topic, take EC2 or Auto Scaling actions, or create a Systems Manager OpsItem or incident. SNS then delivers the message to email or other subscribers. You can even create an alarm for a custom metric before the metric exists, as long as you include its namespace, name and all of its dimensions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+          "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0014",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A photo-sharing app uses an Amazon API Gateway REST API that invokes an AWS Lambda function, which reads and writes an Amazon DynamoDB table. Users report slow uploads. A developer needs one end-to-end view that shows the time spent in API Gateway, in the function, and in each DynamoDB call. Which actions should the developer take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable CloudTrail data events for the DynamoDB table",
+          "correct": false,
+          "rationale": "CloudTrail records who made which API calls, for auditing. It does not build a timed, end-to-end view of a request."
+        },
+        {
+          "id": "b",
+          "text": "Enable X-Ray tracing on the API Gateway stage",
+          "correct": true,
+          "rationale": "Correct. API Gateway tracing is enabled per stage, so API Gateway's own latency appears in the trace."
+        },
+        {
+          "id": "c",
+          "text": "Turn on active tracing for the Lambda function",
+          "correct": true,
+          "rationale": "Correct. With active tracing, Lambda sends segments for the service and the function to X-Ray for sampled requests."
+        },
+        {
+          "id": "d",
+          "text": "Turn on DynamoDB Streams for the table",
+          "correct": false,
+          "rationale": "Streams capture item-level changes for other consumers. They do not measure the latency of the function's calls."
+        },
+        {
+          "id": "e",
+          "text": "Add a metric filter for the function's REPORT lines",
+          "correct": false,
+          "rationale": "A metric filter can chart function duration, but it cannot break one request down across API Gateway, Lambda and DynamoDB."
+        },
+        {
+          "id": "f",
+          "text": "Instrument the function's AWS SDK client for X-Ray",
+          "correct": true,
+          "rationale": "Correct. An instrumented SDK client records a subsegment for each DynamoDB call, which X-Ray shows as an inferred DynamoDB node."
+        }
+      ],
+      "explanation": "AWS X-Ray builds a trace from the segments that each service sends for the same request, linked by the X-Amzn-Trace-Id header. API Gateway contributes when tracing is enabled on the stage, and Lambda sends segments for the service and the function when active tracing is on. DynamoDB does not send its own segments, so the function's instrumented AWS SDK client records a subsegment for each call, and X-Ray uses these to draw an inferred DynamoDB node on the service map. Together they show where the time goes. CloudTrail and logs describe events, not request latency.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-xray.html",
+          "title": "Trace user requests to REST APIs using X-Ray in API Gateway - Amazon API Gateway"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html",
+          "title": "Visualize Lambda Event Function invocations using AWS X-Ray - AWS Lambda"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer instruments a subscription service with the AWS X-Ray SDK. Support engineers want to search the X-Ray console for traces that belong to premium-tier customers. How should the developer record the customer tier?",
+      "options": [
+        {
+          "id": "a",
+          "text": "As metadata on the segment",
+          "correct": false,
+          "rationale": "Metadata can hold values of any type, but it is not indexed, so it cannot be used in filter expressions."
+        },
+        {
+          "id": "b",
+          "text": "As the name of a new subsegment",
+          "correct": false,
+          "rationale": "Subsegment names describe downstream calls or blocks of code. They are not meant to hold searchable business attributes."
+        },
+        {
+          "id": "c",
+          "text": "In the tracing header of each response",
+          "correct": false,
+          "rationale": "The tracing header carries the trace ID, parent ID and sampling decision. It is not a place for custom searchable data."
+        },
+        {
+          "id": "d",
+          "text": "As an annotation on the segment",
+          "correct": true,
+          "rationale": "Correct. Annotations are indexed key-value pairs that filter expressions and the GetTraceSummaries API can search."
+        }
+      ],
+      "explanation": "The X-Ray SDK lets you add your own data to segments and subsegments in two ways. Annotations are simple key-value pairs that X-Ray indexes, so you can use them in filter expressions, in groups and with the GetTraceSummaries API. X-Ray indexes up to 50 annotations per trace. Metadata is key-value data of any type, including objects and lists, that is stored with the trace but not indexed. Use annotations for values you will search on, such as customer tier or tenant, and metadata for extra detail that you only need while inspecting a single trace.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A developer adds TracingConfig with Mode set to Active to an AWS Lambda function in a CloudFormation template. The function's execution role has only basic CloudWatch Logs permissions. After deployment, no traces for the function appear in AWS X-Ray. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the function's tracing mode to PassThrough",
+          "correct": false,
+          "rationale": "PassThrough only propagates the tracing context to downstream services. Lambda would still not record the function's segments."
+        },
+        {
+          "id": "b",
+          "text": "Attach AWSXRayDaemonWriteAccess to the execution role",
+          "correct": true,
+          "rationale": "Correct. The function needs permission to upload trace data. The console adds it automatically, but with a template the developer must attach this managed policy."
+        },
+        {
+          "id": "c",
+          "text": "Add a resource-based policy that lets X-Ray invoke it",
+          "correct": false,
+          "rationale": "X-Ray does not invoke functions. The missing permission is the function's ability to send trace data to X-Ray."
+        },
+        {
+          "id": "d",
+          "text": "Create an X-Ray sampling rule that records every request",
+          "correct": false,
+          "rationale": "You cannot configure the X-Ray sampling rate for Lambda functions, and sampling does not explain why every trace is missing."
+        }
+      ],
+      "explanation": "Lambda supports two X-Ray tracing modes. Active tracing makes Lambda create segments for invocations and send them to X-Ray for sampled requests; PassThrough only passes the tracing context to downstream services. The function's execution role must be allowed to upload trace data. When you turn on tracing in the Lambda console, Lambda adds the permissions for you. When you turn it on through CloudFormation, AWS SAM or the API, attach the AWSXRayDaemonWriteAccess managed policy yourself. Lambda samples one request per second plus 5% of additional requests, and you cannot change that rate for functions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html",
+          "title": "Visualize Lambda Event Function invocations using AWS X-Ray - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A payments API runs in containers and is instrumented with the AWS X-Ray SDK. With default settings, only some payment requests are traced. The team must trace every POST /payments request, while high-volume GET /status polling stays lightly sampled to control cost. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Disable sampling so the SDK records every request",
+          "correct": false,
+          "rationale": "This traces every payment, but it also records every status poll, which raises cost and ignores the need to sample polling lightly."
+        },
+        {
+          "id": "b",
+          "text": "Annotate payment requests and filter on the annotation",
+          "correct": false,
+          "rationale": "Filter expressions search traces that were already recorded. They do not change which requests the SDK samples."
+        },
+        {
+          "id": "c",
+          "text": "Add a sampling rule for POST /payments at a 100% rate",
+          "correct": true,
+          "rationale": "Correct. Custom sampling rules apply to specific request properties, so payment calls are always traced while the default rule keeps polling at a low rate."
+        },
+        {
+          "id": "d",
+          "text": "Create an X-Ray group with a filter for payment traces",
+          "correct": false,
+          "rationale": "Groups organize traces that match a filter expression after they are recorded. They do not raise the sampling rate."
+        }
+      ],
+      "explanation": "X-Ray samples requests to keep tracing efficient. By default the SDK records the first request each second and 5% of any additional requests, which can miss important transactions. You can change the default rule and add custom sampling rules based on properties of the service or request. AWS suggests tracing all calls that modify state or handle transactions, and sampling high-volume read-only traffic, such as polling or health checks, at a low rate. Filter expressions, annotations and groups help you find recorded traces, but only sampling rules decide which requests are recorded.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0018",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A web service runs on Amazon EKS. Occasionally a container deadlocks: the process keeps running but stops answering requests, and it never recovers on its own. The team wants Kubernetes to replace such containers automatically. Which health check should the developer configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A liveness probe on the service port",
+          "correct": true,
+          "rationale": "Correct. When a liveness probe fails continuously, the kubelet terminates the pod so that a healthy replacement starts, which clears the deadlock."
+        },
+        {
+          "id": "b",
+          "text": "A readiness probe on the service port",
+          "correct": false,
+          "rationale": "A failed readiness probe only stops traffic to the pod. It does not restart a container that will never recover."
+        },
+        {
+          "id": "c",
+          "text": "A startup probe with a long time limit",
+          "correct": false,
+          "rationale": "A startup probe runs only until the application has started. It does not detect a deadlock that happens later."
+        },
+        {
+          "id": "d",
+          "text": "A PodDisruptionBudget for the service",
+          "correct": false,
+          "rationale": "A PodDisruptionBudget helps limit disruption when pods are removed, such as during node upgrades. It does not check whether a container is healthy."
+        }
+      ],
+      "explanation": "Kubernetes uses probes, run by the kubelet, to watch application health. A probe can send an HTTP GET request, open a TCP socket or run a command in the container. The liveness probe detects conditions such as deadlocks, where the process is alive but the application is unresponsive; after repeated failures, the kubelet terminates the pod so that a healthy replacement starts. Readiness probes control traffic instead of restarts, and startup probes protect slow-starting apps. Keep liveness checks local to the pod so that an outage in a shared dependency does not restart every replica at once.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+          "title": "Running highly-available applications - Amazon EKS"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0019",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A reporting service on Amazon EKS runs a disk-intensive job every hour. During the job, a pod cannot serve requests for a few minutes, then recovers without help. Restarting the pod would lose the job's progress. How should the team stop client requests from failing during these periods?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a liveness probe on the report endpoint",
+          "correct": false,
+          "rationale": "A failing liveness probe makes the kubelet terminate the pod, which would lose the job's progress."
+        },
+        {
+          "id": "b",
+          "text": "Add a startup probe with a longer failure threshold",
+          "correct": false,
+          "rationale": "A startup probe only runs while the application is starting. It has no effect on a pod that is already running."
+        },
+        {
+          "id": "c",
+          "text": "Raise initialDelaySeconds on the existing probes",
+          "correct": false,
+          "rationale": "This only delays the first probe after the container starts. It does not react to the hourly busy periods."
+        },
+        {
+          "id": "d",
+          "text": "Add a readiness probe on the report endpoint",
+          "correct": true,
+          "rationale": "Correct. When the readiness probe fails, the pod stops receiving traffic from the Kubernetes Service, and traffic returns once the probe succeeds."
+        }
+      ],
+      "explanation": "Readiness and liveness probes answer different questions. Liveness asks whether the container must be restarted; readiness asks whether it should receive traffic right now. AWS recommends readiness probes for temporary unavailability, such as heavy disk I/O, where restarting the pod is not a remedy but sending it requests would fail. While the probe fails, the Service stops routing to the pod; when it passes, traffic resumes. Readiness probes also slow rolling updates slightly, because new replicas get traffic only after they pass. As with liveness probes, avoid checking shared dependencies such as a database.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+          "title": "Running highly-available applications - Amazon EKS"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0020",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A Java service on Amazon EKS loads a large cache at startup, which takes anywhere from 1 to 5 minutes. Its liveness probe often fails during startup, so pods restart before they are ready. Last week a short database outage made every pod restart at once, because the liveness probe queries the database. Which changes should the developer make?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make the readiness probe fail when the database is down",
+          "correct": false,
+          "rationale": "If every replica's readiness probe depends on the same database, an outage removes all pods from traffic at once."
+        },
+        {
+          "id": "b",
+          "text": "Replace the probe with an exec script that runs for minutes",
+          "correct": false,
+          "rationale": "An exec probe must exit before its timeoutSeconds value, or the node can collect defunct processes and fail."
+        },
+        {
+          "id": "c",
+          "text": "Add a startup probe sized to the slowest startup",
+          "correct": true,
+          "rationale": "Correct. Until a startup probe succeeds, the other probes are disabled, so slow, unpredictable startups no longer trigger liveness restarts."
+        },
+        {
+          "id": "d",
+          "text": "Limit the liveness probe to checks inside the pod itself",
+          "correct": true,
+          "rationale": "Correct. A liveness probe that depends on an external database fails on every pod during an outage, so Kubernetes restarts them all."
+        },
+        {
+          "id": "e",
+          "text": "Set initialDelaySeconds to 30 on the liveness probe",
+          "correct": false,
+          "rationale": "A fixed delay suits a known, short startup time. With startup taking up to 5 minutes, the liveness probe would still fail."
+        }
+      ],
+      "explanation": "Probes must match how the application behaves. A startup probe disables liveness and readiness checks until it succeeds, and you set the maximum time to wait; it suits apps whose startup time is unpredictable, while initialDelaySeconds suits a known, short startup. Liveness and readiness probes should check only the pod itself. If they depend on an external resource such as a database, every replica fails at once during an outage: liveness failures restart all pods, and readiness failures stop all traffic. Exec probes must finish within their timeout to avoid defunct processes on the node.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+          "title": "Running highly-available applications - Amazon EKS"
+        }
+      ]
+    }
+  ]
+}

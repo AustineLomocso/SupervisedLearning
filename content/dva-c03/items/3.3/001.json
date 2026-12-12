@@ -1,0 +1,892 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "3.3",
+  "items": [
+    {
+      "id": "dva-c03-3.3-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer packages shared validation libraries for a fleet of Python Lambda functions into a layer and adds the layer to each function. The function code must import files from the layer at runtime. In which directory of the execution environment does Lambda place the layer contents?",
+      "options": [
+        {
+          "id": "a",
+          "text": "/tmp",
+          "correct": false,
+          "rationale": "The /tmp directory is writable scratch storage for the function. Lambda does not extract layer contents there."
+        },
+        {
+          "id": "b",
+          "text": "/var/layers",
+          "correct": false,
+          "rationale": "This is not where Lambda places layers. Layer archives are extracted into the /opt directory."
+        },
+        {
+          "id": "c",
+          "text": "/opt",
+          "correct": true,
+          "rationale": "Correct. Lambda extracts each layer's .zip archive into /opt, and the managed runtimes include paths under /opt so code can load the content."
+        },
+        {
+          "id": "d",
+          "text": "/home/lambda",
+          "correct": false,
+          "rationale": "Lambda does not use a home directory for layers. Layer content is extracted into /opt."
+        }
+      ],
+      "explanation": "A Lambda layer is a .zip file archive that holds supplementary code or data, such as libraries, a custom runtime or configuration files. When a function uses a layer, Lambda extracts the layer contents into the /opt directory of the execution environment. Every natively supported runtime includes specific paths under /opt, so libraries packaged in the expected folder structure can be imported without extra code. Layers reduce the size of each deployment package and let many functions share one copy of a dependency. A function references an exact layer version by its ARN, because each layer version is an immutable snapshot.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
+          "title": "Managing Lambda Event Function dependencies with layers - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0002",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A media company has a Lambda function deployed as a .zip file archive that uses three layers. The team wants to switch the function to a container image so that it can reuse its existing Docker build tooling. Which two statements describe what the team must do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a new function, because an existing function's package type cannot change",
+          "correct": true,
+          "rationale": "Correct. Lambda does not let you convert an existing function between .zip and container image packaging, so a new function is required."
+        },
+        {
+          "id": "b",
+          "text": "Push the image to an Amazon ECR repository in any AWS Region that the account uses",
+          "correct": false,
+          "rationale": "The Amazon ECR repository must be in the same AWS Region as the Lambda function."
+        },
+        {
+          "id": "c",
+          "text": "Attach the three existing layers to the new function by referencing their layer version ARNs",
+          "correct": false,
+          "rationale": "Layers can be used only with functions deployed as .zip file archives, not with container image functions."
+        },
+        {
+          "id": "d",
+          "text": "Build the libraries from the three layers into the container image along with the code",
+          "correct": true,
+          "rationale": "Correct. For image functions, the runtime and all code dependencies are packaged into the image when it is built."
+        },
+        {
+          "id": "e",
+          "text": "Build a multi-architecture image so the function can run on both x86_64 and arm64",
+          "correct": false,
+          "rationale": "Lambda does not support functions that use multi-architecture images. The image must target a single architecture."
+        }
+      ],
+      "explanation": "Lambda supports two deployment package types: .zip file archives and container images. The package type is fixed when the function is created, so moving to an image means creating a new function. Container images are stored in Amazon ECR, in the same Region as the function, and must target one architecture. Layers apply only to .zip functions. With an image, you package your preferred runtime and every dependency inside the image itself, so libraries that used to live in layers must be added during the image build.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
+          "title": "Create a Lambda Event Function using a container image - AWS Lambda"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
+          "title": "Managing Lambda Event Function dependencies with layers - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A logistics company runs a latency-sensitive Lambda function written in Go. To share code with other functions, a developer moved the function's dependencies into a Lambda layer. After the change, cold starts became noticeably slower. Which change will improve cold-start performance?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Split the layer into several smaller layers and attach all of them to the function",
+          "correct": false,
+          "rationale": "More layers still force the function to load extra assemblies during initialization, so cold starts stay slow."
+        },
+        {
+          "id": "b",
+          "text": "Include the dependencies in the compiled executable in the .zip package",
+          "correct": true,
+          "rationale": "Correct. For Go and Rust, AWS recommends including dependencies with the compiled executable instead of in layers to avoid slower initialization."
+        },
+        {
+          "id": "c",
+          "text": "Increase the ephemeral storage available in the /tmp directory of the function",
+          "correct": false,
+          "rationale": "Ephemeral storage size does not affect how dependencies in a layer are loaded during initialization."
+        },
+        {
+          "id": "d",
+          "text": "Publish a new layer version and reference that version's ARN from the function",
+          "correct": false,
+          "rationale": "A new layer version has the same structure, so the function still loads dependencies from the layer at startup."
+        }
+      ],
+      "explanation": "Layers help most for interpreted runtimes, where several functions can share libraries extracted into /opt. Go and Rust functions are different: the deployment package is a compiled executable that already contains the code and its dependencies. Putting dependencies in a layer forces the function to load additional assemblies manually during the initialization phase, which can increase cold-start time. AWS therefore recommends against layers for Go and Rust and advises including dependencies in the deployment package. Splitting or versioning the layer does not remove the extra loading work.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
+          "title": "Managing Lambda Event Function dependencies with layers - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An Amazon ECS service on AWS Fargate runs four tasks behind a load balancer and uses the rolling update deployment type. During each deployment, the service must never run fewer than four healthy tasks, and new tasks may start before old ones stop. Which deployment configuration meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "minimumHealthyPercent 50 and maximumPercent 100",
+          "correct": false,
+          "rationale": "A minimum of 50 percent lets the scheduler stop two of the four tasks before new ones start, which drops below four."
+        },
+        {
+          "id": "b",
+          "text": "minimumHealthyPercent 0 and maximumPercent 100",
+          "correct": false,
+          "rationale": "A minimum of 0 percent allows every running task to stop before replacements start, causing an outage."
+        },
+        {
+          "id": "c",
+          "text": "minimumHealthyPercent 100 and maximumPercent 100",
+          "correct": false,
+          "rationale": "With both values at 100 percent, the scheduler can neither stop nor start a task, so the deployment cannot progress."
+        },
+        {
+          "id": "d",
+          "text": "minimumHealthyPercent 100 and maximumPercent 200",
+          "correct": true,
+          "rationale": "Correct. All four tasks keep running while up to four new tasks start, and old tasks stop only after replacements are healthy."
+        }
+      ],
+      "explanation": "In an Amazon ECS rolling update, the service scheduler replaces running tasks with tasks from the new task definition revision. Two deployment configuration parameters control the pace. minimumHealthyPercent is the lower limit of healthy tasks, as a percentage of the desired count, and maximumPercent is the upper limit of tasks that may run at once. Setting the minimum to 100 keeps full capacity, and a maximum of 200 gives room to start a full set of new tasks first. Both values must still allow at least one task to stop or start, or the deployment becomes stuck.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html",
+          "title": "Deploy Amazon ECS services by replacing tasks - Amazon Elastic Container Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A team updates an Amazon ECS service by registering a new task definition revision and calling UpdateService. A recent revision referenced a container image tag that did not exist, and the deployment kept trying to launch tasks that could not start. Which solution will make such deployments fail quickly and return to the last working revision with the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable the deployment circuit breaker with rollback on the service",
+          "correct": true,
+          "rationale": "Correct. The circuit breaker detects tasks that fail to start, marks the deployment failed and can roll back to the previous service revision."
+        },
+        {
+          "id": "b",
+          "text": "Add a CloudFormation rollback trigger that watches a CPU utilization alarm",
+          "correct": false,
+          "rationale": "The service is not updated through CloudFormation, and a CPU alarm would not detect tasks that never start."
+        },
+        {
+          "id": "c",
+          "text": "Switch the service to a CodeDeploy deployment with CodeDeployDefault.ECSAllAtOnce",
+          "correct": false,
+          "rationale": "This shifts all traffic at once and requires adopting blue/green deployments; it does not address tasks that fail to launch."
+        },
+        {
+          "id": "d",
+          "text": "Raise the maximumPercent value so more replacement tasks can start in parallel",
+          "correct": false,
+          "rationale": "Starting more tasks in parallel does not stop a deployment whose tasks can never start."
+        }
+      ],
+      "explanation": "Amazon ECS rolling deployments offer two ways to detect a failed deployment. The deployment circuit breaker is meant for tasks that cannot start, such as a bad image reference or a crashing container. CloudWatch alarms suit failures that show up in application metrics. Both methods support rolling back to the previous service revision automatically, and they can be combined so that the deployment fails as soon as either one detects a problem. Turning on the circuit breaker is a single service setting, which is less work than building a separate monitoring and redeployment process.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html",
+          "title": "Deploy Amazon ECS services by replacing tasks - Amazon Elastic Container Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A startup is building an order API from Lambda functions, an Amazon API Gateway API and a DynamoDB table. The developers want a declarative YAML template with shorthand serverless resource types, and they want to call the functions and a simulated API endpoint on their laptops before deploying. Which tool meets these needs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS CDK",
+          "correct": false,
+          "rationale": "The AWS CDK defines infrastructure programmatically in languages such as Python or TypeScript, not in a declarative YAML template."
+        },
+        {
+          "id": "b",
+          "text": "AWS SAM",
+          "correct": true,
+          "rationale": "Correct. SAM templates extend CloudFormation with shorthand serverless resources, and the SAM CLI tests functions and simulates API Gateway locally."
+        },
+        {
+          "id": "c",
+          "text": "AWS CloudFormation nested stacks",
+          "correct": false,
+          "rationale": "Nested stacks organize standard CloudFormation templates but do not add serverless shorthand or local testing."
+        },
+        {
+          "id": "d",
+          "text": "AWS Elastic Beanstalk",
+          "correct": false,
+          "rationale": "Elastic Beanstalk deploys web applications to managed environments. It does not define Lambda functions and tables in a template."
+        }
+      ],
+      "explanation": "AWS SAM is an open-source framework for building serverless applications with infrastructure as code. A SAM template is an extension of CloudFormation that offers short syntax for resources such as Lambda functions, API Gateway APIs and DynamoDB tables, and SAM resources can sit beside standard CloudFormation resources in the same template. The SAM CLI covers the development lifecycle: it builds, tests functions locally, simulates API Gateway endpoints and deploys the stack through CloudFormation. Teams that prefer a declarative template choose SAM, while teams that prefer general-purpose programming languages choose the AWS CDK.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html",
+          "title": "What is the AWS Serverless Application Model (AWS SAM)? - AWS Serverless Application Model"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "Several years ago, an analytics team created an S3 bucket, an SQS queue and an IAM role manually in the console. These resources do not belong to any CloudFormation stack. The team now wants to manage them in a new AWS CDK application written in TypeScript without hand-writing a construct for each resource. Which approach requires the LEAST effort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run cdk import and define each existing resource as an L1 construct",
+          "correct": false,
+          "rationale": "cdk import works, but each resource must be defined manually as an L1 construct, which is the effort the team wants to avoid."
+        },
+        {
+          "id": "b",
+          "text": "Run CloudFormation drift detection and export the results as a template",
+          "correct": false,
+          "rationale": "Drift detection compares stack resources with their template. These resources are not in a stack, and it does not create a CDK app."
+        },
+        {
+          "id": "c",
+          "text": "Run cdk migrate on the deployed resources in the account and Region",
+          "correct": true,
+          "rationale": "Correct. cdk migrate can scan deployed resources that are not in a stack and generate a new CDK app with L1 constructs for them."
+        },
+        {
+          "id": "d",
+          "text": "Run sam init and copy the resource settings into the new SAM project",
+          "correct": false,
+          "rationale": "sam init creates a new SAM project. It does not discover existing resources or generate CDK code."
+        }
+      ],
+      "explanation": "The cdk migrate command of the AWS CDK CLI creates a new CDK app from one of three sources: deployed resources that are not managed by a stack, a deployed CloudFormation stack, or a local CloudFormation template. For unmanaged resources, the CLI uses the CloudFormation IaC generator to scan the account and Region and collect resource details. It then generates a single-stack app containing L1 constructs and imports the resources. By contrast, cdk import also brings resources under CDK management, but you must define each resource as an L1 construct yourself.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cdk/v2/guide/migrate.html",
+          "title": "Migrate existing resources and AWS CloudFormation templates to the AWS CDK - AWS Cloud Development Kit (AWS CDK) v2"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer creates an AWS CodeDeploy deployment group for an in-place deployment to a fleet of Amazon EC2 instances and does not choose a deployment configuration. How will CodeDeploy roll out the application revision?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It deploys to one instance at a time",
+          "correct": true,
+          "rationale": "Correct. When no deployment configuration is specified, CodeDeploy uses CodeDeployDefault.OneAtATime."
+        },
+        {
+          "id": "b",
+          "text": "It deploys to half of the instances at a time",
+          "correct": false,
+          "rationale": "This describes CodeDeployDefault.HalfAtATime, which must be selected explicitly."
+        },
+        {
+          "id": "c",
+          "text": "It deploys to every instance at the same time",
+          "correct": false,
+          "rationale": "This describes CodeDeployDefault.AllAtOnce, which is not the default."
+        },
+        {
+          "id": "d",
+          "text": "It deploys to one Availability Zone at a time",
+          "correct": false,
+          "rationale": "Zonal behavior needs a custom deployment configuration. No predefined configuration supports it."
+        }
+      ],
+      "explanation": "A CodeDeploy deployment configuration is a set of rules and success and failure conditions. For the EC2/On-Premises compute platform, it uses a minimum healthy hosts value to decide how many instances must stay available. AWS provides three predefined configurations: AllAtOnce, HalfAtATime and OneAtATime. If you do not specify one, CodeDeploy uses CodeDeployDefault.OneAtATime, which updates a single instance at a time and fails the deployment if any instance except the last one fails. You can also create custom configurations, for example to require a number of healthy hosts in each Availability Zone.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+          "title": "Working with deployment configurations in CodeDeploy - AWS CodeDeploy"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A payments company deploys to an Amazon EC2 fleet spread across three Availability Zones by using AWS CodeDeploy in-place deployments. The deployment configuration itself must enforce a stated minimum number of healthy instances in each Availability Zone, and deployments must update more than one instance at a time. Which approach meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the CodeDeployDefault.HalfAtATime deployment configuration",
+          "correct": false,
+          "rationale": "HalfAtATime counts instances across the whole deployment group and could take most instances in one zone offline."
+        },
+        {
+          "id": "b",
+          "text": "Use the CodeDeployDefault.OneAtATime deployment configuration",
+          "correct": false,
+          "rationale": "OneAtATime updates only one instance at a time and sets no per-zone minimum, so it fails both requirements."
+        },
+        {
+          "id": "c",
+          "text": "Use CodeDeployDefault.AllAtOnce with the blue/green deployment type",
+          "correct": false,
+          "rationale": "AllAtOnce sets no minimum healthy hosts rule, so it does not enforce a per-zone health requirement."
+        },
+        {
+          "id": "d",
+          "text": "Create a custom configuration with minimum healthy hosts per zone",
+          "correct": true,
+          "rationale": "Correct. The minimum healthy hosts per zone setting is available only in custom deployment configurations."
+        }
+      ],
+      "explanation": "For EC2/On-Premises deployments, CodeDeploy configurations define how many instances must remain healthy by using a minimum healthy hosts value, plus an optional minimum healthy hosts per zone value. The predefined configurations, AllAtOnce, HalfAtATime and OneAtATime, apply only to the deployment group as a whole. None of them supports the zonal configuration feature. When a requirement is stated per Availability Zone, you must create your own deployment configuration and set the minimum healthy hosts per zone. This protects capacity in each zone instead of only across the fleet.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+          "title": "Working with deployment configurations in CodeDeploy - AWS CodeDeploy"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A healthcare company's pipeline in AWS CodePipeline builds and deploys to a staging environment automatically. Before any release reaches production, a compliance officer must review it and explicitly allow it to continue. What should the developer add to the pipeline?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A test action that runs an AWS CodeBuild project",
+          "correct": false,
+          "rationale": "A test action runs automated checks. It does not wait for a person to approve the release."
+        },
+        {
+          "id": "b",
+          "text": "An invoke action that calls a Lambda function",
+          "correct": false,
+          "rationale": "An invoke action runs code automatically and does not pause for a human decision."
+        },
+        {
+          "id": "c",
+          "text": "An approval action ahead of the production deploy",
+          "correct": true,
+          "rationale": "Correct. An approval action stops the execution until a reviewer approves or rejects it."
+        },
+        {
+          "id": "d",
+          "text": "A disabled inbound transition to the production stage",
+          "correct": false,
+          "rationale": "A disabled transition holds executions but records no review decision, and someone must re-enable it manually."
+        }
+      ],
+      "explanation": "An AWS CodePipeline pipeline is a series of stages, and each stage contains actions. The valid action types are source, build, test, deploy, approval and invoke. An approval action pauses the pipeline execution at that point until someone approves or rejects it, which makes it the standard way to add a human sign-off between environments such as staging and production. A disabled transition also stops executions from entering a stage, but it is an operational switch rather than a review step, and only the newest waiting execution continues when it is re-enabled.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html",
+          "title": "CodePipeline concepts - AWS CodePipeline"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "During a holiday change freeze, a developer disabled the inbound transition to the Production stage of a pipeline in AWS CodePipeline. While it was disabled, three separate executions finished the Staging stage. The developer now enables the transition. What happens to the three executions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All three run through Production in the order that they finished Staging",
+          "correct": false,
+          "rationale": "Only one execution continues when the transition is enabled. Waiting executions do not queue up behind a disabled transition."
+        },
+        {
+          "id": "b",
+          "text": "Only the most recent execution continues into the Production stage",
+          "correct": true,
+          "rationale": "Correct. Newer executions supersede waiting ones while the transition is disabled, so only the latest one continues."
+        },
+        {
+          "id": "c",
+          "text": "Only the oldest execution continues, and the newer two must be retried",
+          "correct": false,
+          "rationale": "The opposite happens. The newest execution supersedes the older ones that were waiting."
+        },
+        {
+          "id": "d",
+          "text": "All three fail, and the pipeline must be released again manually",
+          "correct": false,
+          "rationale": "Enabling the transition does not fail the executions. The most recent waiting execution proceeds into the stage."
+        }
+      ],
+      "explanation": "A transition is the point where a pipeline execution moves to the next stage. Disabling a stage's inbound transition prevents executions from entering that stage. When more than one execution arrives at a disabled transition, newer executions keep superseding the ones already waiting. After the transition is enabled, only the latest execution continues. This matches the default SUPERSEDED execution mode, which delivers the newest set of changes. Teams use disabled transitions to pause promotion during a freeze, and an approval action when a person must sign off on a specific release.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html",
+          "title": "CodePipeline concepts - AWS CodePipeline"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 5,
+      "stem": "A retail company runs a web application on AWS Elastic Beanstalk behind an Application Load Balancer. For the next release, the team wants to send 10 percent of client traffic to the new version for a set evaluation period. If health checks fail, traffic must return to the old version without manual work. The team does not want to manage a second environment. Which deployment policy should the team use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Traffic splitting",
+          "correct": true,
+          "rationale": "Correct. Traffic splitting sends a set percentage of traffic to new instances for an evaluation time and moves it back if health checks fail."
+        },
+        {
+          "id": "b",
+          "text": "Immutable",
+          "correct": false,
+          "rationale": "Immutable deploys to a fresh group of instances but does not send a chosen percentage of traffic for evaluation first."
+        },
+        {
+          "id": "c",
+          "text": "Rolling with additional batch",
+          "correct": false,
+          "rationale": "This deploys in batches while keeping full capacity, but it offers no traffic percentage or evaluation period."
+        },
+        {
+          "id": "d",
+          "text": "Blue/green with an environment URL swap",
+          "correct": false,
+          "rationale": "A URL swap moves all traffic at once and requires managing a second environment, which the team wants to avoid."
+        }
+      ],
+      "explanation": "Elastic Beanstalk's traffic-splitting deployment policy performs canary testing inside one environment. It launches a full set of new instances in a temporary Auto Scaling group and tells the load balancer to send a configured percentage of incoming traffic to them. During the evaluation time, Elastic Beanstalk watches their health. If all is well, it shifts the rest of the traffic and terminates the old instances. If health checks fail, it moves traffic back and terminates the new ones. This policy requires an Application Load Balancer. Blue/green, by contrast, swaps whole environments.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+          "title": "Deployment policies and settings - AWS Elastic Beanstalk"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A developer uses AWS SAM to release updates to a Lambda function that handles payment callbacks. The developer wants a small share of traffic to reach the new version first, and then all remaining traffic to move in a single step 10 minutes later. Which DeploymentPreference type meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Linear10PercentEvery10Minutes",
+          "correct": false,
+          "rationale": "Linear shifts 10 percent every 10 minutes in equal increments, so the full shift takes much longer than one step."
+        },
+        {
+          "id": "b",
+          "text": "AllAtOnce",
+          "correct": false,
+          "rationale": "AllAtOnce moves all traffic immediately, with no initial small share."
+        },
+        {
+          "id": "c",
+          "text": "Linear10PercentEvery1Minute",
+          "correct": false,
+          "rationale": "This shifts 10 percent each minute in equal increments, not in two steps."
+        },
+        {
+          "id": "d",
+          "text": "Canary10Percent10Minutes",
+          "correct": true,
+          "rationale": "Correct. A canary shifts 10 percent first and the remaining traffic in a second increment after 10 minutes."
+        }
+      ],
+      "explanation": "AWS SAM integrates with CodeDeploy to release Lambda functions gradually. AutoPublishAlias publishes a new version and points an alias at it, and DeploymentPreference chooses how traffic moves between versions. Canary types shift traffic in two increments: a percentage first, then the remainder after a set number of minutes. Linear types shift equal increments with equal intervals between them. AllAtOnce moves everything immediately. You can also list CloudWatch alarms and PreTraffic or PostTraffic hook functions, and CodeDeploy rolls back the release if an alarm fires or a hook reports failure.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/automating-updates-to-serverless-apps.html",
+          "title": "Deploying serverless applications gradually with AWS SAM - AWS Serverless Application Model"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+          "title": "Working with deployment configurations in CodeDeploy - AWS CodeDeploy"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A company runs an Elastic Beanstalk environment on an older platform version. The application must move to a new platform version that is incompatible with the current one. The company wants to test the new version before users reach it and switch back quickly if problems appear. Which approach should a developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Apply an immutable deployment of the application to the current environment",
+          "correct": false,
+          "rationale": "Immutable is an application deployment policy within one environment. It does not move the environment to an incompatible platform version."
+        },
+        {
+          "id": "b",
+          "text": "Launch a new environment on the new platform and swap the environment URLs",
+          "correct": true,
+          "rationale": "Correct. A blue/green deployment with a CNAME swap is required for incompatible platform versions and allows a quick swap back."
+        },
+        {
+          "id": "c",
+          "text": "Switch the current environment to the rolling with additional batch policy",
+          "correct": false,
+          "rationale": "Rolling policies update instances in place within one environment, so old and new platform versions would not be isolated."
+        },
+        {
+          "id": "d",
+          "text": "Use the all-at-once deployment policy during a scheduled maintenance window",
+          "correct": false,
+          "rationale": "All at once causes a short outage and does not provide a separate tested environment to switch back to."
+        }
+      ],
+      "explanation": "Elastic Beanstalk updates application versions in place, which can briefly make the application unavailable. A blue/green deployment avoids this: you clone the environment or launch a new one, deploy and test the new version there, and then use Swap environment URLs to exchange the CNAME records. Elastic Beanstalk states that a blue/green deployment is also required when updating to an incompatible platform version. Because the old environment keeps running, swapping back is quick. Keep the old environment until DNS changes propagate, and keep any production database outside the environments.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html",
+          "title": "Blue/Green deployments with Elastic Beanstalk - AWS Elastic Beanstalk"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 6,
+      "stem": "A developer updates an AWS CloudFormation stack that runs an order service. If a CloudWatch alarm on the service's error rate enters the ALARM state during the update, or within 15 minutes after it completes, CloudFormation must roll back the whole update automatically. Which feature should the developer configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A stack policy that protects the service's resources",
+          "correct": false,
+          "rationale": "A stack policy prevents updates to chosen resources. It does not watch alarms or roll back an update."
+        },
+        {
+          "id": "b",
+          "text": "Drift detection that runs after every stack update",
+          "correct": false,
+          "rationale": "Drift detection reports differences between the template and actual resources. It does not start a rollback."
+        },
+        {
+          "id": "c",
+          "text": "A rollback trigger with a monitoring time of 15 minutes",
+          "correct": true,
+          "rationale": "Correct. Rollback triggers watch CloudWatch alarms during the operation and the monitoring time, and roll back on ALARM."
+        },
+        {
+          "id": "d",
+          "text": "Termination protection enabled on the order service stack",
+          "correct": false,
+          "rationale": "Termination protection stops a stack from being deleted. It does not react to alarms during updates."
+        }
+      ],
+      "explanation": "CloudFormation rollback triggers let a stack operation watch the health of an application. For each trigger you specify a CloudWatch alarm or composite alarm. CloudFormation monitors those alarms during stack creation or update and for a monitoring time you set after all resources are deployed. If any alarm goes to ALARM during that window, CloudFormation rolls back the entire operation. By default an INSUFFICIENT_DATA state does not trigger a rollback, unless the alarm treats missing data as breaching. If the monitoring time passes with no alarms, CloudFormation cleans up old resources as usual.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-rollback-triggers.html",
+          "title": "Roll back your CloudFormation stack on alarm breach with rollback triggers - AWS CloudFormation"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0016",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A platform team is reviewing its release tooling and wants every release path to roll back automatically, without someone redeploying by hand, when a problem is detected. Which three mechanisms provide automatic rollback?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Elastic Beanstalk rolling deployment that fails partway through its batches",
+          "correct": false,
+          "rationale": "Batches that already finished keep the new version. You must redeploy a known good version to roll back."
+        },
+        {
+          "id": "b",
+          "text": "A CloudFormation rollback trigger that watches a CloudWatch alarm",
+          "correct": true,
+          "rationale": "Correct. CloudFormation rolls back the entire stack operation if a monitored alarm enters ALARM."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon ECS deployment circuit breaker with rollback enabled",
+          "correct": true,
+          "rationale": "Correct. The circuit breaker fails deployments whose tasks cannot start and can return to the previous service revision."
+        },
+        {
+          "id": "d",
+          "text": "A manual approval action placed before a CodePipeline deploy stage",
+          "correct": false,
+          "rationale": "An approval action pauses a release for a human decision. It does not undo a deployment that has run."
+        },
+        {
+          "id": "e",
+          "text": "A disabled inbound transition to a CodePipeline production stage",
+          "correct": false,
+          "rationale": "A disabled transition only stops executions from entering a stage. It does not roll back a deployed release."
+        },
+        {
+          "id": "f",
+          "text": "A SAM DeploymentPreference that lists CloudWatch alarms for CodeDeploy",
+          "correct": true,
+          "rationale": "Correct. CodeDeploy rolls back the Lambda traffic shift automatically if a listed alarm is triggered."
+        }
+      ],
+      "explanation": "Several AWS services can reverse a release on their own when health signals go bad. CloudFormation rollback triggers monitor alarms during and after a stack operation. The Amazon ECS deployment circuit breaker, and CloudWatch alarms on the service, can roll an ECS rolling update back to the previous service revision. CodeDeploy, configured through a SAM DeploymentPreference, rolls back a Lambda traffic shift when alarms fire or a hook reports failure. Elastic Beanstalk rolling deployments are different: if a batch fails, completed batches keep the new version, and you roll back by deploying a known good version.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-rollback-triggers.html",
+          "title": "Roll back your CloudFormation stack on alarm breach with rollback triggers - AWS CloudFormation"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html",
+          "title": "Deploy Amazon ECS services by replacing tasks - Amazon Elastic Container Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/automating-updates-to-serverless-apps.html",
+          "title": "Deploying serverless applications gradually with AWS SAM - AWS Serverless Application Model"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 7,
+      "stem": "A team stores its service code in GitHub and uses a V2 pipeline in AWS CodePipeline with a connection as the source. Developers push commits to the main branch many times a day, but the production pipeline must start only when a release tag such as v2.4.0 is pushed. Which solution meets this requirement with the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Configure a push trigger on the pipeline that filters on Git tags",
+          "correct": true,
+          "rationale": "Correct. V2 pipeline triggers can filter push events on Git tags, so only tag pushes start the pipeline."
+        },
+        {
+          "id": "b",
+          "text": "Configure a push trigger on the pipeline that filters on file paths",
+          "correct": false,
+          "rationale": "File path filters react to which files changed, not to whether a release tag was pushed."
+        },
+        {
+          "id": "c",
+          "text": "Start the pipeline manually with a source revision override for each tag",
+          "correct": false,
+          "rationale": "This works but needs a person to start every release, which adds operational overhead."
+        },
+        {
+          "id": "d",
+          "text": "Disable the transition after the source stage until a tag is pushed",
+          "correct": false,
+          "rationale": "Executions would still start on every commit, and someone would have to enable the transition manually."
+        }
+      ],
+      "explanation": "Triggers are the events that start a pipeline. For third-party source providers such as GitHub, GitLab and Bitbucket Cloud, webhook-based triggers in V2 pipelines can filter events. Push events can be filtered on Git tags, branches or file paths, and pull request events on the event type, branches or file paths. Filtering on tags lets a team use tags as release labels, so ordinary commits do not start the production pipeline but pushing a version tag does. You can also start an execution with a source revision override, but that is a manual step.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html",
+          "title": "CodePipeline concepts - AWS CodePipeline"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0018",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 7,
+      "stem": "A company keeps several services in one Git repository connected to a V2 pipeline in AWS CodePipeline. The infrastructure pipeline must start only when a push lands on the release branch and the change modifies files under the infra/ folder. Which two trigger filter settings should the developer configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A push filter on Git tags that matches release version labels",
+          "correct": false,
+          "rationale": "Tag filters start the pipeline when tags are pushed. The requirement is about a branch and changed files."
+        },
+        {
+          "id": "b",
+          "text": "A push filter on branches that includes only the release branch",
+          "correct": true,
+          "rationale": "Correct. A branch filter limits push events to the release branch."
+        },
+        {
+          "id": "c",
+          "text": "A pull request filter on the closed event for the release branch",
+          "correct": false,
+          "rationale": "This reacts to pull request events, not to pushes, so it does not match the stated trigger."
+        },
+        {
+          "id": "d",
+          "text": "An entry condition with a CloudWatchAlarm rule on the first stage",
+          "correct": false,
+          "rationale": "Conditions gate stages after an execution starts. They do not decide which pushes start the pipeline."
+        },
+        {
+          "id": "e",
+          "text": "A push filter on file paths that includes the infra/ folder",
+          "correct": true,
+          "rationale": "Correct. A file path filter starts the pipeline only when the push changes matching files."
+        }
+      ],
+      "explanation": "Pipeline triggers decide which source events start an execution. In a V2 pipeline with a third-party Git provider, a push trigger can combine filters on Git tags, branches and file paths, and a pull request trigger can filter on the event type, branches and file paths. Combining a branch filter with a file path filter is a common monorepo pattern: each pipeline starts only for changes to its own folder on its own branch. Stage conditions are a different feature. They run rules, such as checking alarms or deployment windows, when an execution enters or leaves a stage.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/concepts.html",
+          "title": "CodePipeline concepts - AWS CodePipeline"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0019",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 8,
+      "stem": "An engineering team wants an AWS AI capability that automatically reviews pull requests in its GitHub repositories before deployment. The review should check changes against the team's standards and cross-repository dependencies and recommend an action such as BLOCK or Deploy with Caution. Which option meets these needs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Inspector scans of the container images",
+          "correct": false,
+          "rationale": "Amazon Inspector finds software vulnerabilities in workloads. It does not review pull requests against team standards."
+        },
+        {
+          "id": "b",
+          "text": "AWS Config rules evaluated on every pull request",
+          "correct": false,
+          "rationale": "AWS Config evaluates the configuration of deployed resources, not code changes in pull requests."
+        },
+        {
+          "id": "c",
+          "text": "AWS Trusted Advisor checks on the account",
+          "correct": false,
+          "rationale": "Trusted Advisor gives account-level best practice checks. It does not review code changes before release."
+        },
+        {
+          "id": "d",
+          "text": "AWS Ops Agent Code Change Risk Analysis",
+          "correct": true,
+          "rationale": "Correct. It reviews code changes for production risks in GitHub and GitLab pull requests and recommends an action."
+        }
+      ],
+      "explanation": "Code Change Risk Analysis is a capability of AWS Ops Agent, formerly AWS DevOps Agent. It reviews code changes for production risks before they are deployed. Checks include evaluating the change against standards written as natural-language skills, analyzing dependencies across connected repositories, and using what the agent knows about production, such as alarms and IAM policies. Each review returns a report with a recommended action, such as BLOCK, Deploy with Caution or Standard Deployment, plus findings and fixes. It runs automatically on GitHub and GitLab pull requests, on demand through chat, and in tools such as Kiro.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/devopsagent/latest/userguide/working-with-devops-agent-code-change-risk-analysis-index.html",
+          "title": "Code Change Risk Analysis - AWS Ops Agent (formerly DevOps Agent)"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0020",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 8,
+      "stem": "A company uses AWS Ops Agent Code Change Risk Analysis on its repositories. Reviews of pull requests into the main branch produce too many false positives, but the company wants to keep review costs low for feature branches. Every branch must still be reviewed. Which two configuration choices meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add verification testing to reviews of pull requests into main",
+          "correct": true,
+          "rationale": "Correct. Verification testing builds, runs and tests the change, which produces fewer false positives."
+        },
+        {
+          "id": "b",
+          "text": "Add verification testing to reviews on every branch in the repository",
+          "correct": false,
+          "rationale": "Verification testing on all branches would raise cost and review time for feature branches."
+        },
+        {
+          "id": "c",
+          "text": "Use static code analysis only for reviews of the feature branches",
+          "correct": true,
+          "rationale": "Correct. Static-only reviews take less time and cost less, which suits lower-risk branches."
+        },
+        {
+          "id": "d",
+          "text": "Turn off Code Change Risk Analysis for all feature branches",
+          "correct": false,
+          "rationale": "This stops reviews on feature branches, but the company requires every branch to be reviewed."
+        },
+        {
+          "id": "e",
+          "text": "Rewrite the company standards as policy-as-code rules for each review",
+          "correct": false,
+          "rationale": "Standards are defined as natural-language skills, and this change does not reduce false positives on main."
+        }
+      ],
+      "explanation": "Code Change Risk Analysis lets you choose a review depth for each branch. Static code analysis reviews a change without building or running it; it is faster and cheaper but produces more false positives. Static code analysis with verification testing also builds, runs and tests the change in a verification environment that AWS Ops Agent manages, which reduces false positives at a higher cost. A common pattern is to run verification testing on pull requests into the main branch and static analysis everywhere else, so risky merges get the deepest review.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/devopsagent/latest/userguide/working-with-devops-agent-code-change-risk-analysis-index.html",
+          "title": "Code Change Risk Analysis - AWS Ops Agent (formerly DevOps Agent)"
+        }
+      ]
+    }
+  ]
+}
