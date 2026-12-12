@@ -907,6 +907,222 @@
           "title": "Help protect sensitive log data with masking - Amazon CloudWatch Logs"
         }
       ]
+    },
+    {
+      "id": "dva-c03-2.3-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A security team attaches an IAM policy that denies bedrock:InvokeModel on one foundation model ARN to a developer role. A developer suggests switching the application from InvokeModel to the Converse API to keep using that model. What will happen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Converse calls succeed because Converse is a separate action",
+          "correct": false,
+          "rationale": "Amazon Bedrock blocks Converse automatically when InvokeModel is denied on the model, so switching APIs does not bypass the deny."
+        },
+        {
+          "id": "b",
+          "text": "Converse calls succeed only for streaming responses",
+          "correct": false,
+          "rationale": "Streaming does not bypass the deny. ConverseStream and InvokeModelWithResponseStream are also inference actions on the same model."
+        },
+        {
+          "id": "c",
+          "text": "Converse calls to that model are also denied",
+          "correct": true,
+          "rationale": "Denying bedrock:InvokeModel also blocks Converse and StartAsyncInvoke for the model, so the deny still applies."
+        },
+        {
+          "id": "d",
+          "text": "Converse calls succeed until the role session expires",
+          "correct": false,
+          "rationale": "Policy evaluation happens on every request. The deny applies immediately, regardless of session age."
+        }
+      ],
+      "explanation": "Amazon Bedrock authorizes inference against the bedrock:InvokeModel family of permissions. When an identity-based policy or an SCP denies bedrock:InvokeModel on a model ARN, other inference actions such as Converse and StartAsyncInvoke are blocked automatically. To be explicit, a policy can use the bedrock:InvokeModel* wildcard or list bedrock:Converse and bedrock:ConverseStream as well. This means developers cannot work around a model restriction by changing which runtime API their code calls; the restriction is enforced by IAM, not by the application.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/security_iam_id-based-policy-examples.html",
+          "title": "Identity-based policy examples for Amazon Bedrock - Amazon Bedrock"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.3-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A retailer runs a shopping assistant on Amazon Bedrock. The assistant must never output the exact names of three competing stores, but users must still be able to ask general questions about prices and the wider market. Which guardrail policy should a developer configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A word filter that lists the three store names",
+          "correct": true,
+          "rationale": "Word filters block specific words or phrases with case-insensitive whole-word matching, which fits a short list of exact names such as competitors."
+        },
+        {
+          "id": "b",
+          "text": "A denied topic that describes competitor comparisons",
+          "correct": false,
+          "rationale": "A denied topic blocks a whole subject described in natural language, which would also block the general market questions that must stay allowed."
+        },
+        {
+          "id": "c",
+          "text": "A contextual grounding check on model responses",
+          "correct": false,
+          "rationale": "Grounding checks detect responses that are not supported by source material. They do not block particular names."
+        },
+        {
+          "id": "d",
+          "text": "A prompt attack filter set to the HIGH strength",
+          "correct": false,
+          "rationale": "The prompt attack filter detects jailbreaks and instruction overrides, not mentions of specific business names."
+        }
+      ],
+      "explanation": "Amazon Bedrock Guardrails offers several policies with different scopes. Word filters match a custom list of words or phrases, case-insensitively and as whole words or phrases, so they suit exact terms such as competitor names or profanity. Denied topics work at the level of a subject that you describe in natural language, so they block any discussion of that subject however it is phrased. When the requirement is to suppress specific terms while keeping the broader conversation open, a word filter is the precise tool.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+          "title": "Detect and filter harmful content by using Amazon Bedrock Guardrails - Amazon Bedrock"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.3-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A bank has enabled user confirmation on a transfer action in an Amazon Bedrock agent. The InvokeAgent response returns a returnControl object with an invocationId, and the customer then clicks Confirm in the web app. How should the application send the customer’s decision to the agent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Call the action group’s Lambda function directly with the transfer details",
+          "correct": false,
+          "rationale": "Calling the function directly bypasses the agent’s confirmation flow, and the agent never receives the customer’s decision."
+        },
+        {
+          "id": "b",
+          "text": "Send the word CONFIRM as the inputText of a new InvokeAgent request",
+          "correct": false,
+          "rationale": "Free text is treated as a new user message. The decision belongs in the structured confirmationState field."
+        },
+        {
+          "id": "c",
+          "text": "Store an approved flag in promptSessionAttributes on the next request",
+          "correct": false,
+          "rationale": "Prompt session attributes add context to the prompt; they are not the field the agent reads for a confirmation decision."
+        },
+        {
+          "id": "d",
+          "text": "Send InvokeAgent with confirmationState in returnControlInvocationResults",
+          "correct": true,
+          "rationale": "The application returns the result in sessionState.returnControlInvocationResults, and the confirmationState field carries CONFIRM or DENY."
+        }
+      ],
+      "explanation": "User confirmation protects sensitive agent actions from injected instructions. When the agent decides to call an action that has confirmation enabled, InvokeAgent returns a returnControl object with the invocation inputs and an invocationId. The application shows the user a choice to CONFIRM or DENY. It then calls InvokeAgent again and places the result in sessionState.returnControlInvocationResults, where each apiResult or functionResult carries a confirmationState. If the answer is CONFIRM, the action is carried out; if it is DENY, it is not.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html",
+          "title": "Get user confirmation before invoking action group function - Amazon Bedrock"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.3-0024",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A team logs Amazon Bedrock prompts to a CloudWatch Logs log group and adds a data protection policy that masks PII. Analysts without the logs:Unmask permission run CloudWatch Logs Insights queries, and a subscription filter streams new events to an analytics system. Which outcomes should the team expect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Logs Insights query results show the matched PII masked",
+          "correct": true,
+          "rationale": "Masking applies at all egress points, including Logs Insights, so analysts without logs:Unmask see masked values."
+        },
+        {
+          "id": "b",
+          "text": "Events logged before the policy existed are masked retroactively",
+          "correct": false,
+          "rationale": "Data is detected and masked at ingestion. Events ingested before the policy was set are not masked."
+        },
+        {
+          "id": "c",
+          "text": "The subscription filter delivers events with the PII masked",
+          "correct": true,
+          "rationale": "Subscription filters are an egress point, so the events they deliver carry masked values."
+        },
+        {
+          "id": "d",
+          "text": "Masking applies only in the console, not through the API",
+          "correct": false,
+          "rationale": "Masking is not limited to the console view; it applies at every egress point unless the caller has logs:Unmask."
+        },
+        {
+          "id": "e",
+          "text": "Masking is unavailable for log groups in the Essentials class",
+          "correct": false,
+          "rationale": "Data protection masking is supported for both the Standard and Essentials log classes."
+        }
+      ],
+      "explanation": "A CloudWatch Logs data protection policy detects sensitive data that matches selected data identifiers when events are ingested. By default, the matches are masked at all egress points, including CloudWatch Logs Insights, metric filters and subscription filters. Only principals with the logs:Unmask permission can view the original values. Because detection happens at ingestion, events that arrived before the policy existed stay unmasked. Masking works for log groups in both the Standard and Essentials log classes.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html",
+          "title": "Help protect sensitive log data with masking - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.3-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "An internal help desk application runs in private subnets without internet access. It calls InvokeAgent to talk to an Amazon Bedrock agent. Which interface VPC endpoint service must the team create for these calls?",
+      "options": [
+        {
+          "id": "a",
+          "text": "com.amazonaws.region.bedrock-agent with private DNS",
+          "correct": false,
+          "rationale": "Private DNS does not change which APIs an endpoint serves. bedrock-agent serves the build-time Agents APIs, not InvokeAgent."
+        },
+        {
+          "id": "b",
+          "text": "com.amazonaws.region.bedrock-agent-runtime",
+          "correct": true,
+          "rationale": "InvokeAgent is an Agents runtime action, which is served by the bedrock-agent-runtime endpoint."
+        },
+        {
+          "id": "c",
+          "text": "com.amazonaws.region.bedrock-runtime",
+          "correct": false,
+          "rationale": "The bedrock-runtime endpoint serves model inference APIs such as InvokeModel and Converse, not agent invocation."
+        },
+        {
+          "id": "d",
+          "text": "com.amazonaws.region.bedrock",
+          "correct": false,
+          "rationale": "The bedrock endpoint serves control plane actions such as managing models and guardrails."
+        }
+      ],
+      "explanation": "Amazon Bedrock exposes separate API categories, and each has its own interface VPC endpoint service powered by AWS PrivateLink. The control plane uses bedrock, model inference uses bedrock-runtime, the Agents build-time APIs use bedrock-agent, and the Agents runtime APIs, including InvokeAgent, use bedrock-agent-runtime. A private application needs an endpoint for each category it calls. Creating the wrong one leaves the real calls without a private path, so they fail when there is no internet route.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html",
+          "title": "Use interface VPC endpoints (AWS PrivateLink) to create a private connection between your VPC and Amazon Bedrock - Amazon Bedrock"
+        }
+      ]
     }
   ]
 }

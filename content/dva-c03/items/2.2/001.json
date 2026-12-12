@@ -895,6 +895,226 @@
           "title": "AWS Systems Manager Parameter Store - AWS Systems Manager"
         }
       ]
+    },
+    {
+      "id": "dva-c03-2.2-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A financial services company stores trade records in Amazon S3. A new compliance rule requires two independent layers of encryption at rest, applied on the server side, so that existing AWS analytics tools can still read the data. Which encryption option should the developer configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SSE-KMS with a customer managed key",
+          "correct": false,
+          "rationale": "SSE-KMS applies a single layer of AES-256 encryption, so it does not satisfy a multilayer requirement."
+        },
+        {
+          "id": "b",
+          "text": "DSSE-KMS with an AWS KMS key",
+          "correct": true,
+          "rationale": "Correct. DSSE-KMS applies two independent layers of AES-256 encryption on the server side."
+        },
+        {
+          "id": "c",
+          "text": "SSE-S3 with S3 Versioning turned on",
+          "correct": false,
+          "rationale": "SSE-S3 applies one layer of encryption, and versioning keeps object versions rather than adding encryption."
+        },
+        {
+          "id": "d",
+          "text": "SSE-C with a new key for each object",
+          "correct": false,
+          "rationale": "SSE-C applies one layer with a customer-provided key, and AWS managed services cannot natively decrypt SSE-C objects."
+        }
+      ],
+      "explanation": "Amazon S3 offers four mutually exclusive server-side encryption options. Dual-layer server-side encryption with AWS KMS keys (DSSE-KMS) is similar to SSE-KMS but applies two independent layers of AES-256 encryption: first with an AWS KMS data encryption key, then with a separate Amazon S3 managed key. Because both layers are applied on the server side, a wide range of AWS services and tools can still analyze the data, while the method can satisfy compliance requirements for multilayer encryption. SSE-S3, SSE-KMS and SSE-C each apply a single layer.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html",
+          "title": "Protecting data with server-side encryption - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A developer runs a public website on a single Amazon EC2 instance with no load balancer, and the instance does not use Nitro Enclaves. The developer wants a publicly trusted certificate from AWS Certificate Manager (ACM), with issuance and renewal automated on the instance itself. Which approach meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Associate an ACM-managed certificate with the instance",
+          "correct": false,
+          "rationale": "Associating an ACM-managed certificate directly with an EC2 instance requires a Nitro Enclave, which this instance does not use."
+        },
+        {
+          "id": "b",
+          "text": "Issue a certificate for the site from AWS Private CA",
+          "correct": false,
+          "rationale": "AWS Private CA issues certificates from a private hierarchy, which public browsers do not trust."
+        },
+        {
+          "id": "c",
+          "text": "Run an ACME client that uses ACM certificate automation",
+          "correct": true,
+          "rationale": "Correct. ACM recommends the ACME protocol to automate public certificate issuance and renewal directly on EC2 hosts."
+        },
+        {
+          "id": "d",
+          "text": "Use the public key of an EC2 key pair as the certificate",
+          "correct": false,
+          "rationale": "An EC2 key pair is for SSH or RDP access. It is not an X.509 certificate signed by a trusted authority."
+        }
+      ],
+      "explanation": "ACM manages certificates automatically for integrated services such as Elastic Load Balancing, Amazon CloudFront and Amazon API Gateway. A stand-alone EC2 web server is different. Associating an ACM-managed certificate directly with an instance requires AWS Nitro Enclaves. For publicly trusted certificates on EC2 instances, ACM recommends the ACME protocol, which automates certificate issuance and renewal directly on the host, including instances that are not connected to a Nitro Enclave. AWS Private CA is the choice for internal trust, not for public websites.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-services.html",
+          "title": "Managed automation with integrated services - AWS Certificate Manager"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+          "title": "What is AWS Certificate Manager? - AWS Certificate Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer called the AWS KMS GenerateDataKey operation and received a plaintext data key and its encrypted copy. The developer now needs to encrypt a large file with that data key and wants an AWS library designed to use data keys securely. What should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The KMS Encrypt operation with the data key ID",
+          "correct": false,
+          "rationale": "AWS KMS cannot use a data key to encrypt data, and it does not store or track data keys."
+        },
+        {
+          "id": "b",
+          "text": "AWS Private CA to sign the file with the key",
+          "correct": false,
+          "rationale": "AWS Private CA issues X.509 certificates. It does not encrypt files with data keys."
+        },
+        {
+          "id": "c",
+          "text": "AWS Secrets Manager to hold and encrypt the file",
+          "correct": false,
+          "rationale": "Secrets Manager protects secret values such as credentials, not large files encrypted by an application."
+        },
+        {
+          "id": "d",
+          "text": "The AWS Encryption SDK in the application",
+          "correct": true,
+          "rationale": "Correct. The AWS Encryption SDK is a client-side library that helps you use data keys securely outside AWS KMS."
+        }
+      ],
+      "explanation": "Data keys are symmetric keys that AWS KMS generates and returns to you for use outside AWS KMS. AWS KMS generates, encrypts and decrypts data keys, but it does not store, manage or track them, and it cannot perform cryptographic operations with them. You encrypt data with the plaintext data key in your own code, by using a library such as the AWS Encryption SDK or a tool such as OpenSSL. Then you remove the plaintext key from memory as soon as possible and store the encrypted copy of the data key with the encrypted data.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html",
+          "title": "Generate data keys - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0024",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "An AWS account has hundreds of Amazon CloudWatch Logs log groups, and teams create new log groups every week. Personally identifiable information (PII) must be masked in every log group, including future ones, and the security team must be notified when sensitive data is detected. Which two actions meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create an account-wide CloudWatch Logs data protection policy",
+          "correct": true,
+          "rationale": "Correct. An account-level policy applies to existing log groups and to log groups created in the future."
+        },
+        {
+          "id": "b",
+          "text": "Add a data protection policy to each existing log group",
+          "correct": false,
+          "rationale": "Policies added one log group at a time do not cover log groups that teams create later."
+        },
+        {
+          "id": "c",
+          "text": "Turn on Amazon Macie sensitive data discovery for the log groups",
+          "correct": false,
+          "rationale": "Macie discovers sensitive data in Amazon S3. It does not mask data in CloudWatch Logs log groups."
+        },
+        {
+          "id": "d",
+          "text": "Create a CloudWatch alarm on the LogEventsWithFindings metric",
+          "correct": true,
+          "rationale": "Correct. Data protection emits LogEventsWithFindings in the AWS/Logs namespace when it detects sensitive data, and alarms can notify on it."
+        },
+        {
+          "id": "e",
+          "text": "Grant the logs:Unmask permission to the security team role",
+          "correct": false,
+          "rationale": "logs:Unmask lets a principal view unmasked data. It does not send notifications when sensitive data is found."
+        }
+      ],
+      "explanation": "CloudWatch Logs data protection policies audit and mask sensitive data as log events are ingested. You can create a policy for a single log group or one for the whole account; an account-level policy applies to existing log groups and to those created in the future. When sensitive data matching the selected data identifiers is detected, CloudWatch Logs emits the LogEventsWithFindings metric in the AWS/Logs namespace. You can create CloudWatch alarms on this metric or show it on dashboards. Only principals with the logs:Unmask permission can view the original values.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html",
+          "title": "Help protect sensitive log data with masking - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 6,
+      "stem": "A team has many AWS Lambda functions that read configuration from Parameter Store and credentials from AWS Secrets Manager. The team wants to use an AWS-provided Lambda extension for this instead of writing custom retrieval code in each function. What should the team add to the functions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Parameters and Secrets Lambda Extension",
+          "correct": true,
+          "rationale": "Correct. This extension lets Lambda functions retrieve Parameter Store parameters and Secrets Manager secrets."
+        },
+        {
+          "id": "b",
+          "text": "The CloudWatch Lambda Insights extension",
+          "correct": false,
+          "rationale": "Lambda Insights collects performance monitoring data. It does not retrieve parameters or secrets."
+        },
+        {
+          "id": "c",
+          "text": "The AWS Encryption SDK as a function library",
+          "correct": false,
+          "rationale": "The AWS Encryption SDK encrypts and decrypts data with data keys. It does not fetch parameters or secrets."
+        },
+        {
+          "id": "d",
+          "text": "Environment variables encrypted with a KMS key",
+          "correct": false,
+          "rationale": "Encrypted environment variables are static values set on the function, not an extension that retrieves values from these services."
+        }
+      ],
+      "explanation": "Parameter Store values can be referenced from other AWS services. For Lambda, AWS provides the Parameters and Secrets Lambda Extension, which lets functions retrieve both Parameter Store parameters and Secrets Manager secrets without custom retrieval code in every function. Keeping values in these services instead of hardcoding them centralizes configuration and lets IAM policies control which functions can read which values. Secrets Manager remains the recommended store for credentials such as database passwords and API keys, while Parameter Store suits configuration data.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+          "title": "AWS Systems Manager Parameter Store - AWS Systems Manager"
+        }
+      ]
     }
   ]
 }

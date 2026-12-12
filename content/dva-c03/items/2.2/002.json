@@ -1,0 +1,1108 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "2.2",
+  "items": [
+    {
+      "id": "dva-c03-2.2-0026",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer uploads objects to an Amazon S3 general purpose bucket without any encryption headers. Nobody has changed the bucket’s encryption settings since it was created. What happens to the uploaded objects?",
+      "options": [
+        {
+          "id": "a",
+          "text": "S3 stores them unencrypted until default encryption is set",
+          "correct": false,
+          "rationale": "Every S3 bucket has default encryption configured, so new uploads are never stored unencrypted."
+        },
+        {
+          "id": "b",
+          "text": "S3 rejects the uploads because they lack encryption headers",
+          "correct": false,
+          "rationale": "Uploads without encryption headers succeed. S3 applies the bucket’s default encryption to them."
+        },
+        {
+          "id": "c",
+          "text": "S3 encrypts them at rest with SSE-S3 automatically",
+          "correct": true,
+          "rationale": "Correct. SSE-S3 is the default encryption configuration for every bucket, and new uploads are encrypted automatically."
+        },
+        {
+          "id": "d",
+          "text": "S3 encrypts them with the AWS managed key aws/s3 (SSE-KMS)",
+          "correct": false,
+          "rationale": "SSE-KMS is used only when it is requested on the upload or set as the bucket default, which did not happen here."
+        }
+      ],
+      "explanation": "Amazon S3 applies server-side encryption with Amazon S3 managed keys (SSE-S3) as the base level of encryption for every bucket. All new object uploads are automatically encrypted at rest, at no additional cost and with no impact on performance. With SSE-S3, each object is encrypted with a unique key that is itself encrypted with a regularly rotated root key, using AES-256. To use a different option, you specify SSE-KMS, DSSE-KMS or SSE-C on the request, or change the bucket default to SSE-KMS or DSSE-KMS.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html",
+          "title": "Protecting data with server-side encryption - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "An Amazon S3 bucket policy already denies every request where aws:SecureTransport is false. The security team now wants an alert whenever someone attempts to access the bucket over plain HTTP. Which solution meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A CloudWatch alarm on CloudTrail events without tlsDetails.tlsVersion",
+          "correct": true,
+          "rationale": "Correct. AWS recommends alarms on tlsDetails.tlsVersion NOT EXISTS to alert on HTTP access attempts."
+        },
+        {
+          "id": "b",
+          "text": "The AWS Config managed rule s3-bucket-ssl-requests-only on the bucket",
+          "correct": false,
+          "rationale": "This rule evaluates whether the bucket policy requires TLS. The policy already does, so the rule cannot alert on attempts."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Macie automated sensitive data discovery for the bucket",
+          "correct": false,
+          "rationale": "Macie finds sensitive data such as PII in objects. It does not alert on the protocol used by requests."
+        },
+        {
+          "id": "d",
+          "text": "IAM Access Analyzer for S3 findings reviewed for the bucket each day",
+          "correct": false,
+          "rationale": "IAM Access Analyzer reports buckets shared publicly or with other accounts, not individual HTTP requests."
+        }
+      ],
+      "explanation": "Amazon S3 security best practices recommend allowing only HTTPS (TLS) connections by denying requests where the aws:SecureTransport condition is false. Denying HTTP prevents the access, but it does not tell anyone that an attempt was made. For that, AWS recommends Amazon CloudWatch alarms on CloudTrail events where tlsDetails.tlsVersion does not exist, which identifies requests made without TLS. The AWS Config rule s3-bucket-ssl-requests-only is a detective control for the bucket policy itself: it flags buckets whose policies do not require TLS.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "title": "Security best practices for Amazon S3 - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0028",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A mobile app pins the public key of the Amazon S3 TLS certificate it receives when downloading assets. After working for months, the app suddenly cannot connect to Amazon S3 even though the bucket is unchanged. What is the best long-term fix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Request an ACM certificate for the S3 endpoint",
+          "correct": false,
+          "rationale": "You cannot replace the certificate that Amazon S3 presents on its endpoints with your own ACM certificate."
+        },
+        {
+          "id": "b",
+          "text": "Allow plain HTTP requests in the bucket policy",
+          "correct": false,
+          "rationale": "Allowing HTTP removes encryption in transit, which weakens security instead of fixing the trust problem."
+        },
+        {
+          "id": "c",
+          "text": "Ship an app update that pins the new public key",
+          "correct": false,
+          "rationale": "S3 can renew its certificates at any time, so a newly pinned key would break again at the next renewal."
+        },
+        {
+          "id": "d",
+          "text": "Stop pinning the S3 certificate in the app",
+          "correct": true,
+          "rationale": "Correct. AWS does not support pinning publicly trusted certificates, because S3 renews them with new key pairs."
+        }
+      ],
+      "explanation": "Amazon S3 automatically renews the TLS certificates on its endpoints, and renewal can happen at any time before expiry. Each renewal generates a new public-private key pair. An application that pins an S3 certificate or its public key stops connecting as soon as S3 presents a renewed certificate. AWS therefore recommends that applications not pin Amazon S3 TLS certificates, because it does not support pinning of publicly trusted certificates. Applications should rely on standard certificate chain validation while still using HTTPS for encryption in transit.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "title": "Security best practices for Amazon S3 - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0029",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "An auditor asks a development team for a report showing the encryption status of every object in several large Amazon S3 buckets. The team wants a managed S3 feature that produces this report on a schedule. Which feature should the team use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "S3 server access logging for each bucket",
+          "correct": false,
+          "rationale": "Server access logs record requests made to a bucket. They do not list the encryption status of every stored object."
+        },
+        {
+          "id": "b",
+          "text": "S3 Inventory reports for each bucket",
+          "correct": true,
+          "rationale": "Correct. S3 Inventory can audit and report on the replication and encryption status of objects."
+        },
+        {
+          "id": "c",
+          "text": "IAM Access Analyzer for S3 findings",
+          "correct": false,
+          "rationale": "IAM Access Analyzer reports buckets that are shared publicly or with other accounts, not object encryption status."
+        },
+        {
+          "id": "d",
+          "text": "The s3-bucket-ssl-requests-only Config rule",
+          "correct": false,
+          "rationale": "This rule checks whether bucket policies require HTTPS. It does not report how each object is encrypted at rest."
+        }
+      ],
+      "explanation": "Knowing how your data is protected is part of auditing S3 resources. Amazon S3 security best practices recommend S3 Inventory to audit and report on the replication and encryption status of objects for business, compliance and regulatory needs. Inventory delivers scheduled reports listing objects and their metadata, which answers questions such as which objects still use an older encryption type. Server access logs, IAM Access Analyzer and AWS Config rules answer different questions: who made requests, who has access and whether bucket settings comply.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "title": "Security best practices for Amazon S3 - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0030",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A developer needs TLS for two public custom domains and does not want to install or renew certificate files on any host. Which two resources can use an AWS Certificate Manager (ACM) certificate directly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Amazon EC2 instance without Nitro Enclaves",
+          "correct": false,
+          "rationale": "Associating an ACM-managed certificate directly with an EC2 instance requires a Nitro Enclave."
+        },
+        {
+          "id": "b",
+          "text": "An Application Load Balancer HTTPS listener",
+          "correct": true,
+          "rationale": "Correct. Elastic Load Balancing is integrated with ACM, which deploys certificates on the load balancer."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon S3 bucket static website endpoint",
+          "correct": false,
+          "rationale": "Amazon S3 is not one of the services that ACM lists as able to use its certificates directly."
+        },
+        {
+          "id": "d",
+          "text": "An Amazon SQS queue with a custom endpoint",
+          "correct": false,
+          "rationale": "Amazon SQS is not an ACM integrated service, so you cannot attach an ACM certificate to a queue."
+        },
+        {
+          "id": "e",
+          "text": "An Amazon API Gateway custom domain name",
+          "correct": true,
+          "rationale": "Correct. An API Gateway custom domain name needs a TLS certificate, and ACM can provide it."
+        }
+      ],
+      "explanation": "AWS Certificate Manager provides TLS certificates to integrated services, which use them directly so that you never handle certificate files. Integrated services include Elastic Load Balancing, Amazon CloudFront, Amazon API Gateway custom domain names, AWS Elastic Beanstalk (through its load balancer), AWS App Runner and AWS Amplify. ACM renews these certificates as part of the managed service. For EC2 instances, attaching an ACM-managed certificate requires Nitro Enclaves, so a common pattern is to terminate TLS on a load balancer in front of the instances.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-services.html",
+          "title": "Managed automation with integrated services - AWS Certificate Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0031",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A software-as-a-service company gives every customer a subdomain such as acme.example.com, and new subdomains are added daily. The company wants one AWS Certificate Manager (ACM) certificate that covers all current and future customer subdomains without being reissued. Which certificate should the company request?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A separate certificate for each new subdomain",
+          "correct": false,
+          "rationale": "Separate certificates require a new request for every customer, which does not meet the one-certificate requirement."
+        },
+        {
+          "id": "b",
+          "text": "A certificate from AWS Private CA for the domain",
+          "correct": false,
+          "rationale": "Private CA certificates are not publicly trusted, so customer browsers would reject them."
+        },
+        {
+          "id": "c",
+          "text": "A certificate listing every current subdomain",
+          "correct": false,
+          "rationale": "A certificate with specific names must be reissued each time a new customer subdomain is added."
+        },
+        {
+          "id": "d",
+          "text": "A wildcard certificate for *.example.com",
+          "correct": true,
+          "rationale": "Correct. ACM wildcard certificates can protect an unlimited number of subdomains."
+        }
+      ],
+      "explanation": "ACM certificates can secure a single domain name, multiple specific domain names, wildcard domains or combinations of these. A wildcard certificate such as *.example.com protects an unlimited number of subdomains at that level, so new customer subdomains are covered without requesting or reissuing anything. A certificate that lists specific names must change whenever the list changes. AWS Private CA serves a different purpose: it builds private certificate hierarchies for internal resources, and its certificates are not trusted by public browsers.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+          "title": "What is AWS Certificate Manager? - AWS Certificate Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0032",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An application uses Application Load Balancers in eu-west-1 and ap-southeast-2 for the same domain name, app.example.com. An AWS Certificate Manager (ACM) certificate for the name already works on the ALB in eu-west-1. What must the developer do to add HTTPS to the ALB in ap-southeast-2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy the eu-west-1 certificate into ap-southeast-2",
+          "correct": false,
+          "rationale": "ACM certificates are Regional resources, and you cannot copy a certificate between Regions."
+        },
+        {
+          "id": "b",
+          "text": "Request a certificate in US East (N. Virginia)",
+          "correct": false,
+          "rationale": "US East (N. Virginia) is required for CloudFront distributions, not for a load balancer in another Region."
+        },
+        {
+          "id": "c",
+          "text": "Request or import a certificate in ap-southeast-2",
+          "correct": true,
+          "rationale": "Correct. To use the same name with Elastic Load Balancing in another Region, request or import a certificate in that Region."
+        },
+        {
+          "id": "d",
+          "text": "Reference the eu-west-1 certificate ARN on the ALB",
+          "correct": false,
+          "rationale": "A load balancer can use only certificates from its own Region, so a certificate ARN from another Region does not work."
+        }
+      ],
+      "explanation": "Certificates in ACM are Regional resources. To use a certificate with Elastic Load Balancing for the same fully qualified domain name in more than one AWS Region, you must request or import a certificate in each Region. For certificates provided by ACM, this means you must validate each domain name again in each Region. Certificates cannot be copied between Regions. Amazon CloudFront is the special case: it uses certificates that are requested or imported in the US East (N. Virginia) Region.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+          "title": "What is AWS Certificate Manager? - AWS Certificate Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0033",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "In 2026 a team created a new Amazon S3 general purpose bucket for an application that, by a documented requirement, encrypts uploads with SSE-C. Every PutObject call that includes SSE-C headers now fails with an HTTP 403 AccessDenied error, although the IAM role allows s3:PutObject. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable SSE-C on the bucket with PutBucketEncryption",
+          "correct": true,
+          "rationale": "Correct. New general purpose buckets have SSE-C disabled, so the application must deliberately enable it with PutBucketEncryption."
+        },
+        {
+          "id": "b",
+          "text": "Grant kms:GenerateDataKey on the bucket’s default KMS key",
+          "correct": false,
+          "rationale": "SSE-C uses keys that the customer provides on each request. It does not use AWS KMS keys."
+        },
+        {
+          "id": "c",
+          "text": "Add a bucket policy that allows s3:PutObject for the role",
+          "correct": false,
+          "rationale": "The role already has permission. The requests are rejected because SSE-C is blocked on the bucket."
+        },
+        {
+          "id": "d",
+          "text": "Turn off S3 Block Public Access settings for the bucket",
+          "correct": false,
+          "rationale": "Block Public Access controls public access. It does not cause SSE-C uploads to fail."
+        }
+      ],
+      "explanation": "Since April 2026, Amazon S3 disables server-side encryption with customer-provided keys (SSE-C) for all new general purpose buckets, and for existing buckets in accounts that hold no SSE-C objects. When SSE-C is blocked, PutObject, CopyObject, PostObject, multipart upload or replication requests that specify SSE-C are rejected with HTTP 403 AccessDenied. Applications that genuinely need SSE-C must enable it with the PutBucketEncryption API after creating the bucket. AWS recommends keeping SSE-C disabled unless a workload requires it, because SSE-S3 or SSE-KMS usually offers equivalent protection with more flexibility.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "title": "Security best practices for Amazon S3 - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html",
+          "title": "Protecting data with server-side encryption - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0034",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A team stores research data in Amazon S3 with SSE-C. The team now wants AWS analytics services to read the objects directly, and the security team wants to control key permissions through key policies and audit each use of the key in AWS CloudTrail. Which change meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy the objects in place by using SSE-S3 encryption",
+          "correct": false,
+          "rationale": "SSE-S3 keys are managed by Amazon S3, so the security team cannot set key policies or audit key use in CloudTrail."
+        },
+        {
+          "id": "b",
+          "text": "Keep SSE-C and give each analytics service the key",
+          "correct": false,
+          "rationale": "SSE-C needs the key on every request, and AWS managed services cannot natively decrypt SSE-C objects."
+        },
+        {
+          "id": "c",
+          "text": "Copy the objects in place with SSE-KMS encryption",
+          "correct": true,
+          "rationale": "Correct. SSE-KMS lets AWS services read the data while KMS key policies control access and CloudTrail records key use."
+        },
+        {
+          "id": "d",
+          "text": "Encrypt the objects client-side with a KMS data key",
+          "correct": false,
+          "rationale": "Client-side encrypted objects are ciphertext to Amazon S3, so analytics services cannot read them directly."
+        }
+      ],
+      "explanation": "SSE-C requires the encryption key with every read or write request. That makes it impractical to share access with other roles or with AWS services, and AWS managed services cannot natively decrypt SSE-C objects. SSE-KMS is integrated with AWS KMS: you can view separate keys, edit their key policies and follow key usage in AWS CloudTrail, while authorized services read objects transparently. To change the encryption of existing objects, copy them in place, for example with an S3 Batch Operations Copy job.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "title": "Security best practices for Amazon S3 - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html",
+          "title": "Protecting data with server-side encryption - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0035",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A platform team defines the default encryption for new Amazon S3 buckets in an infrastructure template. Which three encryption types can be set as a bucket’s default encryption configuration?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SSE-C with customer-provided keys",
+          "correct": false,
+          "rationale": "SSE-C needs the customer key on every request, so it can be specified on individual requests but not as the bucket default."
+        },
+        {
+          "id": "b",
+          "text": "SSE-S3 with Amazon S3 managed keys",
+          "correct": true,
+          "rationale": "Correct. SSE-S3 is the default encryption configuration for every bucket."
+        },
+        {
+          "id": "c",
+          "text": "Client-side encryption with the AWS Encryption SDK",
+          "correct": false,
+          "rationale": "Client-side encryption happens in the application before upload. It is not a bucket setting."
+        },
+        {
+          "id": "d",
+          "text": "SSE-KMS with an AWS KMS key",
+          "correct": true,
+          "rationale": "Correct. SSE-KMS can be set as the bucket’s default encryption configuration."
+        },
+        {
+          "id": "e",
+          "text": "DSSE-KMS with an AWS KMS key",
+          "correct": true,
+          "rationale": "Correct. DSSE-KMS can also be set as the bucket’s default encryption configuration."
+        },
+        {
+          "id": "f",
+          "text": "SSE-KMS with an asymmetric RSA KMS key",
+          "correct": false,
+          "rationale": "AWS services integrated with KMS, including Amazon S3, use only symmetric encryption KMS keys."
+        }
+      ],
+      "explanation": "Every S3 bucket has default encryption, and SSE-S3 is the starting configuration. You can change the bucket default to SSE-KMS or DSSE-KMS. SSE-C can be requested only on individual PUT requests, because the customer must supply the key with each request, and new buckets have SSE-C disabled unless it is deliberately enabled. Client-side encryption is performed by the application before upload, so it is not a bucket setting. KMS-based options need symmetric encryption KMS keys, because integrated AWS services do not support asymmetric keys for encrypting data.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html",
+          "title": "Protecting data with server-side encryption - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symmetric-asymmetric.html",
+          "title": "Asymmetric keys in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0036",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A team decides to encrypt files on the client side before uploading them to Amazon S3, instead of relying on server-side encryption. Which responsibility does the team take on with this choice?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon S3 generates and rotates the encryption keys",
+          "correct": false,
+          "rationale": "With client-side encryption, S3 does not manage the keys. The team chooses and manages them."
+        },
+        {
+          "id": "b",
+          "text": "The team manages the encryption process and keys",
+          "correct": true,
+          "rationale": "Correct. With client-side encryption you manage the encryption process, the encryption keys and related tools."
+        },
+        {
+          "id": "c",
+          "text": "AWS KMS stores and tracks every data key the team uses",
+          "correct": false,
+          "rationale": "AWS KMS does not store, manage or track data keys. The team must keep track of them."
+        },
+        {
+          "id": "d",
+          "text": "Amazon S3 decrypts the files for authorized downloads",
+          "correct": false,
+          "rationale": "S3 receives ciphertext from the client, so authorized downloads still return data that the team must decrypt."
+        }
+      ],
+      "explanation": "Amazon S3 offers two broad ways to protect data at rest. With server-side encryption, S3 encrypts data as it writes it to disk and decrypts it when an authorized request reads it. With client-side encryption, you encrypt data before uploading it, so you manage the encryption process, the encryption keys and the related tools. Both approaches reduce risk by keeping the key in a different mechanism from the data. Client-side encryption fits requirements that data be encrypted before it leaves your environment.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "title": "Security best practices for Amazon S3 - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0037",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A team uses an RSA AWS KMS key with the SIGN_VERIFY key usage to sign release manifests. External partners with no AWS access must now encrypt files that only the team can decrypt. The developer’s attempt to encrypt with the existing key’s public key fails. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the existing key’s usage to encrypt and decrypt",
+          "correct": false,
+          "rationale": "An RSA KMS key is used for encryption or for signing, but not both, so the signing key cannot also serve for encryption."
+        },
+        {
+          "id": "b",
+          "text": "Create a new RSA KMS key with ENCRYPT_DECRYPT usage",
+          "correct": true,
+          "rationale": "Correct. A separate RSA key for encryption gives partners a public key to encrypt with, while the private key stays in KMS."
+        },
+        {
+          "id": "c",
+          "text": "Create an elliptic curve (ECC) KMS key for encryption",
+          "correct": false,
+          "rationale": "ECC KMS keys are for signing and verification or deriving shared secrets, not for encryption."
+        },
+        {
+          "id": "d",
+          "text": "Create a symmetric KMS key and share its key ID",
+          "correct": false,
+          "rationale": "Partners would need to call AWS KMS to use a symmetric key, and they have no AWS access."
+        }
+      ],
+      "explanation": "An asymmetric KMS key is a public and private key pair. The private key never leaves AWS KMS unencrypted, but you can download the public key and give it to anyone, which suits users who cannot call AWS KMS. Each asymmetric key has one key usage. RSA KMS keys support encryption and decryption or signing and verification, but not both. ECC keys support signing or deriving shared secrets. A team that both signs and receives encrypted data therefore needs two RSA keys, one for each usage.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symmetric-asymmetric.html",
+          "title": "Asymmetric keys in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0038",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A build pipeline must sign release archives of about 200 MB with an asymmetric AWS KMS key. The KMS Sign call fails because the message is larger than AWS KMS accepts. Which approach should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Generate a data key and sign the archive with it",
+          "correct": false,
+          "rationale": "Data keys are symmetric keys for encryption. They do not produce asymmetric digital signatures."
+        },
+        {
+          "id": "b",
+          "text": "Call Sign with MessageType RAW and send the whole archive in parts",
+          "correct": false,
+          "rationale": "RAW means AWS KMS hashes the message itself, and messages over 4 KB must be hashed outside KMS instead."
+        },
+        {
+          "id": "c",
+          "text": "Switch to a symmetric encryption KMS key for signing",
+          "correct": false,
+          "rationale": "Symmetric encryption KMS keys encrypt and decrypt data. Digital signatures need an asymmetric signing key."
+        },
+        {
+          "id": "d",
+          "text": "Hash the archive locally and Sign with MessageType DIGEST",
+          "correct": true,
+          "rationale": "Correct. For messages larger than 4 KB, hash outside KMS and pass the digest with MessageType DIGEST."
+        }
+      ],
+      "explanation": "AWS KMS signs messages with the private key of an asymmetric KMS key, which never leaves KMS unencrypted. The Sign and Verify operations accept a MessageType. With RAW, you send the message and AWS KMS hashes it. With DIGEST, you send a hash that you computed yourself, and KMS skips the hashing step. Messages larger than 4 KB must be hashed outside AWS KMS and sent with MessageType DIGEST (or EXTERNAL_MU for ML-DSA keys). Verifiers can check the signature with the downloaded public key.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symmetric-asymmetric.html",
+          "title": "Asymmetric keys in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0039",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A company that signs firmware images with RSA KMS keys is planning its transition to post-quantum cryptography for digital signatures. Which type of AWS KMS key does AWS recommend for this purpose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ML-DSA KMS keys",
+          "correct": true,
+          "rationale": "Correct. AWS recommends ML-DSA as the signature algorithm for moving from RSA or ECC signatures to post-quantum cryptography."
+        },
+        {
+          "id": "b",
+          "text": "ML-KEM KMS keys",
+          "correct": false,
+          "rationale": "ML-KEM keys encapsulate and decapsulate shared secrets for key establishment. They do not create signatures."
+        },
+        {
+          "id": "c",
+          "text": "ECC KMS keys",
+          "correct": false,
+          "rationale": "Elliptic curve keys are classical algorithms, so they are not a post-quantum signature choice."
+        },
+        {
+          "id": "d",
+          "text": "RSA-4096 KMS keys",
+          "correct": false,
+          "rationale": "RSA is the classical signature algorithm that the company is moving away from, whatever the key length."
+        }
+      ],
+      "explanation": "AWS KMS supports several asymmetric key types. RSA keys support encryption or signing, ECC keys support signing or deriving shared secrets, and two post-quantum types are standardized by NIST. ML-DSA keys sign and verify, and AWS recommends ML-DSA for organizations moving from RSA or elliptic curve signature algorithms to post-quantum cryptography. ML-KEM keys encapsulate and decapsulate shared secrets, and AWS recommends them for moving away from classical key establishment methods. Choose the key type by the operation you need.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/symmetric-asymmetric.html",
+          "title": "Asymmetric keys in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0040",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "An application stores each encrypted file together with the encrypted data key that AWS KMS GenerateDataKey returned for it. A developer must now write the decryption path. Which two steps should the code perform?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pass the stored encrypted data key to KMS Decrypt",
+          "correct": true,
+          "rationale": "Correct. AWS KMS uses the KMS key to decrypt the data key and returns the plaintext data key."
+        },
+        {
+          "id": "b",
+          "text": "Ask AWS KMS to decrypt the file by using the data key ID",
+          "correct": false,
+          "rationale": "AWS KMS does not track data keys and cannot use them to decrypt data."
+        },
+        {
+          "id": "c",
+          "text": "Decrypt the file locally, then erase the plaintext data key",
+          "correct": true,
+          "rationale": "Correct. Use the plaintext data key outside KMS, then remove it from memory as soon as possible."
+        },
+        {
+          "id": "d",
+          "text": "Download the symmetric KMS key material to decrypt locally",
+          "correct": false,
+          "rationale": "Symmetric KMS keys cannot be downloaded. They never leave AWS KMS unencrypted."
+        },
+        {
+          "id": "e",
+          "text": "Call GenerateDataKey again to recover the original data key",
+          "correct": false,
+          "rationale": "GenerateDataKey creates a new, different data key, so it cannot decrypt data protected by the old one."
+        }
+      ],
+      "explanation": "Envelope encryption with AWS KMS stores the encrypted copy of a data key alongside the data it protects. To decrypt, pass the encrypted data key to the KMS Decrypt operation. AWS KMS uses the KMS key to decrypt the data key and returns the plaintext copy. The application then decrypts the data locally, because AWS KMS cannot perform cryptographic operations with data keys, and removes the plaintext key from memory as soon as possible. AWS KMS does not store or track data keys, and symmetric KMS keys cannot be downloaded.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html",
+          "title": "Generate data keys - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0041",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A developer is creating an Amazon EC2 key pair for a new Windows Server instance used in a test environment. Which key pair type should the developer choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ED25519",
+          "correct": false,
+          "rationale": "ED25519 keys are supported for Linux instances only, not for Windows instances."
+        },
+        {
+          "id": "b",
+          "text": "DSA",
+          "correct": false,
+          "rationale": "Amazon EC2 does not accept DSA keys for key pairs."
+        },
+        {
+          "id": "c",
+          "text": "ED25519 or RSA",
+          "correct": false,
+          "rationale": "Only one of these types works for Windows. ED25519 is not supported for Windows instances."
+        },
+        {
+          "id": "d",
+          "text": "RSA",
+          "correct": true,
+          "rationale": "Correct. Amazon EC2 supports RSA keys for both Linux and Windows instances."
+        }
+      ],
+      "explanation": "Amazon EC2 key pairs consist of a public key that EC2 stores and a private key that you keep. EC2 supports 2048-bit SSH-2 RSA keys for Linux and Windows instances, and ED25519 keys for Linux instances only. When you import your own key, RSA and ED25519 are accepted, but DSA keys are not. Choose the private key file format by your client: .pem for OpenSSH or .ppk for PuTTY. For a Windows instance, RSA is the only supported key pair type.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html",
+          "title": "Create a key pair for your Amazon EC2 instance - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0042",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A company policy says that SSH private keys must be generated on developer laptops and never created by AWS. A developer has an old DSA key and needs access to a new Amazon Linux development instance. Which two steps should the developer take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Import the existing DSA public key into Amazon EC2",
+          "correct": false,
+          "rationale": "Amazon EC2 does not accept DSA keys, so this import fails."
+        },
+        {
+          "id": "b",
+          "text": "Upload the private key to EC2 with import-key-pair",
+          "correct": false,
+          "rationale": "You import only the public key. The private key stays with the developer."
+        },
+        {
+          "id": "c",
+          "text": "Generate a new ED25519 key pair locally with ssh-keygen",
+          "correct": true,
+          "rationale": "Correct. EC2 accepts ED25519 keys for Linux instances, and ssh-keygen creates the pair on the laptop."
+        },
+        {
+          "id": "d",
+          "text": "Create a key pair in the EC2 console and download it",
+          "correct": false,
+          "rationale": "When EC2 creates the key pair, AWS generates the private key, which breaks the company policy."
+        },
+        {
+          "id": "e",
+          "text": "Import the new public key into EC2 with import-key-pair",
+          "correct": true,
+          "rationale": "Correct. Importing the public key lets instances launch with it while the private key never leaves the laptop."
+        }
+      ],
+      "explanation": "You can let Amazon EC2 create a key pair, or create one with a third-party tool such as ssh-keygen and import only the public key. When EC2 creates the pair, it stores the public key and gives you the private key once. When you import, the private key never leaves your machine. Imported keys must be RSA (Linux and Windows) or ED25519 (Linux only); DSA keys are not accepted. The private key must be in PEM or PPK format, for example by using ssh-keygen -m PEM.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html",
+          "title": "Create a key pair for your Amazon EC2 instance - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0043",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A developer on macOS downloads a new .pem private key for an Amazon EC2 key pair. When the developer connects to a Linux instance with SSH, the client refuses the key with an \"Unprotected private key file\" error. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Convert the key file to the .ppk format",
+          "correct": false,
+          "rationale": "The .ppk format is for PuTTY. The OpenSSH client on macOS uses the .pem file."
+        },
+        {
+          "id": "b",
+          "text": "Create a new key pair in the EC2 console",
+          "correct": false,
+          "rationale": "The key itself is valid. The error comes from the file permissions on the laptop."
+        },
+        {
+          "id": "c",
+          "text": "Run chmod 400 on the .pem file",
+          "correct": true,
+          "rationale": "Correct. Setting permissions so that only the owner can read the file resolves the unprotected key error."
+        },
+        {
+          "id": "d",
+          "text": "Import the public key into EC2 again",
+          "correct": false,
+          "rationale": "The public key is already registered. Reimporting it does not change local file permissions."
+        }
+      ],
+      "explanation": "When you create a key pair with Amazon EC2, the private key file is downloaded once, and you must keep it safe. If you use an SSH client on macOS or Linux, set the file permissions so that only you can read the key, for example with chmod 400 key-pair-name.pem. If the permissions are too open, the SSH client refuses the key and reports an unprotected private key file. Choose .pem for OpenSSH clients and .ppk for PuTTY when you create the key pair.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html",
+          "title": "Create a key pair for your Amazon EC2 instance - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0044",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A development team runs an internal test web server in its own data center. The server needs a TLS certificate that chains to the company’s private certificate authority in AWS Private CA, and the server is not an AWS service integrated with ACM. How can the team obtain a usable certificate and private key?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Request a public ACM certificate and attach it to the server",
+          "correct": false,
+          "rationale": "A public certificate does not chain to the company’s private CA, which is the stated requirement."
+        },
+        {
+          "id": "b",
+          "text": "Request a private certificate in ACM and export it",
+          "correct": true,
+          "rationale": "Correct. Certificates signed by AWS Private CA can be exported from ACM and installed anywhere, including on-premises hosts."
+        },
+        {
+          "id": "c",
+          "text": "Create an EC2 key pair and use its public key as the certificate",
+          "correct": false,
+          "rationale": "An EC2 key pair is an SSH key, not an X.509 certificate signed by the company’s CA."
+        },
+        {
+          "id": "d",
+          "text": "Create an asymmetric KMS key and use its public key as the certificate",
+          "correct": false,
+          "rationale": "A KMS public key is not a signed X.509 certificate, and its private key never leaves KMS for the server to use."
+        }
+      ],
+      "explanation": "AWS Private CA lets a company run private root and subordinate certificate authorities without operating its own CA servers. Private certificates requested through ACM can be associated with integrated services such as Elastic Load Balancing. For other targets, such as on-premises servers, containers or EC2 instances, you can export certificates signed by AWS Private CA from ACM, or issue certificates through the AWS Private CA API or CLI, and then install them anywhere. Exported certificates come with their private key for the server to use.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+          "title": "What is AWS Certificate Manager? - AWS Certificate Manager"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html",
+          "title": "What is AWS Private CA? - AWS Private Certificate Authority"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0045",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "An application writes internal employee badge numbers, which follow a company-specific format, into an Amazon CloudWatch Logs log group. The managed data identifiers do not recognize this format. The badge numbers must be masked in the log group. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a custom data identifier in Amazon Macie for the format",
+          "correct": false,
+          "rationale": "Macie discovers sensitive data in Amazon S3 objects. It does not mask data in CloudWatch Logs."
+        },
+        {
+          "id": "b",
+          "text": "Create a metric filter that matches the badge number pattern",
+          "correct": false,
+          "rationale": "A metric filter turns log data into metrics. It does not mask values in the log events."
+        },
+        {
+          "id": "c",
+          "text": "Add a custom data identifier to the log group’s policy",
+          "correct": true,
+          "rationale": "Correct. Custom data identifiers let a data protection policy detect and mask data types specific to your use case."
+        },
+        {
+          "id": "d",
+          "text": "Associate a customer managed KMS key with the log group",
+          "correct": false,
+          "rationale": "A KMS key encrypts the log data at rest, but readers with access still see the badge numbers."
+        }
+      ],
+      "explanation": "CloudWatch Logs data protection policies detect sensitive data with managed data identifiers, which cover common types such as credentials, financial data, PII, PHI and device identifiers. When your data uses a format that no managed identifier recognizes, such as an internal badge number, you can define a custom data identifier tailored to your use case and add it to the data protection policy. Matching data is then masked at egress points such as CloudWatch Logs Insights, metric filters and subscription filters for anyone without the logs:Unmask permission.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html",
+          "title": "Help protect sensitive log data with masking - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0046",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A developer added a CloudWatch Logs data protection policy that masks credit card numbers in a log group this morning. An analyst without the logs:Unmask permission sees card numbers in log events from yesterday, while today’s events are masked. What explains this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Masking applies at ingestion, so earlier events stay unmasked",
+          "correct": true,
+          "rationale": "Correct. Sensitive data is detected and masked as events are ingested, and events ingested before the policy are not masked."
+        },
+        {
+          "id": "b",
+          "text": "The analyst’s role was granted logs:Unmask yesterday by mistake",
+          "correct": false,
+          "rationale": "The analyst does not have logs:Unmask, and that permission would also reveal today’s events."
+        },
+        {
+          "id": "c",
+          "text": "Card numbers need a custom data identifier to be masked",
+          "correct": false,
+          "rationale": "Today’s card numbers are masked, which shows that the managed identifier detects them."
+        },
+        {
+          "id": "d",
+          "text": "The new policy takes 24 hours to cover the whole log group",
+          "correct": false,
+          "rationale": "There is no such delay. The difference comes from when each event was ingested."
+        }
+      ],
+      "explanation": "CloudWatch Logs data protection policies audit and mask sensitive data when log events are ingested into the log group. When you set a data protection policy, log events that were ingested before that time are not masked. New events are masked at all egress points, such as CloudWatch Logs Insights, metric filters and subscription filters, for principals without the logs:Unmask permission. To limit exposure, apply data protection policies before sensitive data starts flowing, for example with an account-level policy that also covers new log groups.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html",
+          "title": "Help protect sensitive log data with masking - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0047",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 5,
+      "stem": "A hospital group keeps millions of CSV exports in Amazon S3. Some files contain internal patient record numbers in a company-specific format. The security team needs a managed service to find which objects contain these numbers and report each affected object. Which solution meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A CloudWatch Logs data protection policy with a custom identifier",
+          "correct": false,
+          "rationale": "CloudWatch Logs data protection works on log events in log groups, not on objects stored in Amazon S3."
+        },
+        {
+          "id": "b",
+          "text": "The AWS Config rule s3-bucket-public-read-prohibited",
+          "correct": false,
+          "rationale": "This rule checks bucket access settings. It does not inspect object contents for sensitive data."
+        },
+        {
+          "id": "c",
+          "text": "A KMS key policy that restricts who can decrypt the objects",
+          "correct": false,
+          "rationale": "A key policy limits access but does not identify which objects contain patient record numbers."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Macie with a custom data identifier for the format",
+          "correct": true,
+          "rationale": "Correct. Macie discovers sensitive data in S3 and supports custom criteria such as regular expressions."
+        }
+      ],
+      "explanation": "Amazon Macie discovers sensitive data in Amazon S3 by using machine learning and pattern matching. Its built-in criteria detect many types of PII, financial data and credentials. For data in a company-specific format, you define custom criteria: regular expressions that describe the text pattern, optionally refined with character sequences and proximity rules. When Macie finds sensitive data in an object, it generates a finding that identifies the affected bucket and object, the data types and the number of occurrences. CloudWatch Logs data protection covers log groups, not S3 objects.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "title": "Security best practices for Amazon S3 - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0048",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 6,
+      "stem": "A secret in AWS Secrets Manager was encrypted with KMS key A. A developer switched the secret to KMS key B. The security team requires that the AWSCURRENT version can now be decrypted only with key B. What should the developer do next?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing, because the key change already re-encrypts every version",
+          "correct": false,
+          "rationale": "Secrets Manager keeps existing versions decryptable with the previous key to avoid locking you out."
+        },
+        {
+          "id": "b",
+          "text": "Create a new secret version now that key B is in use",
+          "correct": true,
+          "rationale": "Correct. A new version created with key B makes AWSCURRENT decryptable only with key B."
+        },
+        {
+          "id": "c",
+          "text": "Replicate the secret to another Region that uses key B there",
+          "correct": false,
+          "rationale": "Replication creates a replica secret in another Region. It does not change how the primary AWSCURRENT is protected."
+        },
+        {
+          "id": "d",
+          "text": "Add a kms:ViaService condition to the key policy of key B",
+          "correct": false,
+          "rationale": "kms:ViaService limits key B to requests through Secrets Manager. It does not stop key A from decrypting the versions."
+        }
+      ],
+      "explanation": "When you change the KMS key for a secret, Secrets Manager re-encrypts the AWSCURRENT, AWSPENDING and AWSPREVIOUS versions with the new key. To avoid locking you out, it also keeps the existing versions encrypted with the previous key, so those versions can be decrypted with either key. To make AWSCURRENT decryptable only with the new key, create a new version of the secret with the new key. Callers then need permission on the new key to decrypt the current value.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html",
+          "title": "Secret encryption and decryption in AWS Secrets Manager - AWS Secrets Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0049",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A developer must replicate an AWS Secrets Manager secret from a production account into a separate disaster recovery account. Which two actions are required for the replica secret’s encryption?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Encrypt the replica with the aws/secretsmanager key there",
+          "correct": false,
+          "rationale": "AWS managed keys do not support cross-account access, so a cross-account replica cannot use aws/secretsmanager."
+        },
+        {
+          "id": "b",
+          "text": "Encrypt the replica with a customer managed key there",
+          "correct": true,
+          "rationale": "Correct. A cross-account replica must be encrypted with a customer managed KMS key in the replica account."
+        },
+        {
+          "id": "c",
+          "text": "Encrypt the replica with an asymmetric RSA KMS key there",
+          "correct": false,
+          "rationale": "Secrets Manager supports only symmetric encryption KMS keys."
+        },
+        {
+          "id": "d",
+          "text": "Let the production account call kms:Encrypt on that key",
+          "correct": true,
+          "rationale": "Correct. The replica key policy must let the primary account call kms:Encrypt so Secrets Manager can re-encrypt the value."
+        },
+        {
+          "id": "e",
+          "text": "Copy the value into a SecureString parameter in that account",
+          "correct": false,
+          "rationale": "A Parameter Store copy is not a Secrets Manager replica and would need to be kept in sync manually."
+        }
+      ],
+      "explanation": "Secrets Manager can replicate a secret to another AWS account. The replica must be encrypted with a customer managed KMS key in the replica account, because AWS managed keys such as aws/secretsmanager do not support cross-account access. Secrets Manager decrypts the value with the primary secret’s key and re-encrypts it with the replica key, so the replica key’s key policy must allow the primary account to call kms:Encrypt. You can scope that permission with the SecretARN encryption context so it covers only the replica secret.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html",
+          "title": "Secret encryption and decryption in AWS Secrets Manager - AWS Secrets Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.2-0050",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "For convenience, a developer put a database host name and a backup administrator password in the description and tags of an AWS Secrets Manager secret. A security review flags this. What is the reason?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Descriptions are encrypted only with aws/secretsmanager",
+          "correct": false,
+          "rationale": "Descriptions are not encrypted with any KMS key, AWS managed or customer managed."
+        },
+        {
+          "id": "b",
+          "text": "Tags are limited in size and truncate long passwords",
+          "correct": false,
+          "rationale": "The problem is protection, not size. Tags are stored without encryption."
+        },
+        {
+          "id": "c",
+          "text": "Secrets Manager encrypts only the secret value",
+          "correct": true,
+          "rationale": "Correct. The secret name, description, rotation settings, KMS key ARN and tags are not encrypted."
+        },
+        {
+          "id": "d",
+          "text": "Tags are shared with every account in the organization",
+          "correct": false,
+          "rationale": "Tags are not shared automatically. The concern is that they are stored unencrypted."
+        }
+      ],
+      "explanation": "AWS Secrets Manager uses envelope encryption with AWS KMS to protect the secret value. For each new secret value, it requests a data key from AWS KMS, encrypts the value with it and stores the encrypted data key in the secret’s metadata. Secrets Manager does not encrypt the secret name and description, the rotation settings, the ARN of the KMS key or any attached tags. Sensitive data such as passwords therefore belongs only in the secret value, never in names, descriptions or tags.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html",
+          "title": "Secret encryption and decryption in AWS Secrets Manager - AWS Secrets Manager"
+        }
+      ]
+    }
+  ]
+}

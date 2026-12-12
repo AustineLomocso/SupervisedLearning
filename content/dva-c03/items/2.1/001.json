@@ -887,6 +887,226 @@
           "title": "AssumeRole - AWS Security Token Service"
         }
       ]
+    },
+    {
+      "id": "dva-c03-2.1-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 6,
+      "stem": "A developer writes a script that calls the AWS STS AssumeRole API and then uses the result to call Amazon S3. Which credentials does a successful AssumeRole call return?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An access key ID and a secret access key with no expiry",
+          "correct": false,
+          "rationale": "AssumeRole credentials are temporary and always include an expiration time and a session token."
+        },
+        {
+          "id": "b",
+          "text": "A signed JSON web token that the SDK exchanges for keys",
+          "correct": false,
+          "rationale": "A JWT is what an OIDC provider issues for AssumeRoleWithWebIdentity; AssumeRole returns AWS credentials directly."
+        },
+        {
+          "id": "c",
+          "text": "An access key ID, a secret access key and a session token",
+          "correct": true,
+          "rationale": "AssumeRole returns temporary security credentials made of an access key ID, a secret access key and a security (session) token."
+        },
+        {
+          "id": "d",
+          "text": "A session token alone, signed with the role's private key",
+          "correct": false,
+          "rationale": "A session token alone cannot sign requests; the access key ID and secret access key are also returned."
+        }
+      ],
+      "explanation": "AWS STS AssumeRole returns temporary security credentials: an access key ID, a secret access key and a security token, usually called the session token, plus an expiration time. The response also includes AssumedRoleUser, whose ARN contains the RoleSessionName. The caller must use all three values together: SDKs and the AWS CLI put the session token in each signed request. Because the credentials expire, applications should refresh them rather than store them. Temporary credentials from a role are the recommended way for workloads to access AWS instead of long-term IAM user access keys.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
+          "title": "AssumeRole - AWS Security Token Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A news app stores free articles in Amazon S3. The mobile app must read them with the AWS SDK using temporary AWS credentials, even before a visitor signs in. Visitors who never sign in must get only read access to that bucket. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A Cognito user pool that lets visitors sign up as guests",
+          "correct": false,
+          "rationale": "A user pool issues JWTs for authentication; it never returns AWS credentials, and a visitor who has not signed in has no user pool tokens."
+        },
+        {
+          "id": "b",
+          "text": "A Cognito identity pool with unauthenticated identities",
+          "correct": true,
+          "rationale": "An identity pool can issue limited-privilege temporary AWS credentials to guest users without a token, through a narrowly scoped unauthenticated role."
+        },
+        {
+          "id": "c",
+          "text": "An IAM Identity Center permission set for public visitors",
+          "correct": false,
+          "rationale": "IAM Identity Center is for workforce users who sign in to AWS accounts, not anonymous app visitors."
+        },
+        {
+          "id": "d",
+          "text": "An IAM Roles Anywhere profile with a public certificate",
+          "correct": false,
+          "rationale": "IAM Roles Anywhere is for workloads outside AWS that hold X.509 certificates from your PKI, not for mobile app visitors."
+        }
+      ],
+      "explanation": "Amazon Cognito identity pools answer the question \"which AWS resources may this user reach?\". Besides exchanging trusted tokens for temporary AWS credentials, an identity pool can issue limited-privilege credentials to guest users who have not signed in, with no token at all. These unauthenticated identities assume a separate role whose trust policy checks amr = unauthenticated, and its permissions should be more restrictive than the authenticated role. User pools only authenticate users and issue JWTs; they do not hand out AWS credentials.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html",
+          "title": "What is Amazon Cognito? - Amazon Cognito"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
+          "title": "IAM roles - Amazon Cognito"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A backend service gives a partner an Amazon S3 presigned GET URL that expires in 2 hours. The partner downloads the object once, then downloads it again 30 minutes later with the same URL. What happens on the second download?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It fails, because a presigned URL is valid for a single use",
+          "correct": false,
+          "rationale": "Presigned URLs are not single-use; S3 accepts them repeatedly until they expire."
+        },
+        {
+          "id": "b",
+          "text": "It fails, because S3 revokes the URL after its first request",
+          "correct": false,
+          "rationale": "S3 does not revoke a presigned URL after use; it ends only at expiry or when the signing credentials become invalid."
+        },
+        {
+          "id": "c",
+          "text": "It succeeds, but only if the partner signs the request again",
+          "correct": false,
+          "rationale": "The partner holds no AWS credentials and does not need any; the signature is already in the URL."
+        },
+        {
+          "id": "d",
+          "text": "It succeeds, because the URL can be reused until it expires",
+          "correct": true,
+          "rationale": "A presigned URL can be used multiple times up to its expiration date and time."
+        }
+      ],
+      "explanation": "An Amazon S3 presigned URL carries a signature made with the credentials of the IAM principal that generated it. Anyone holding the URL can use it, as many times as they like, until its expiration time, so presigned URLs behave like bearer tokens and should be protected. The URL also stops working early if the signing credentials expire or are revoked. To limit exposure, choose a short expiration time and, if needed, add bucket policy conditions such as s3:signatureAge or a network restriction.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+          "title": "Download and upload objects with presigned URLs - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0024",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "In one AWS account, a Lambda function's execution role has no identity-based policy statements for Amazon S3. The bucket policy of a bucket in the same account allows s3:GetObject for that role's ARN. No policy contains a Deny. What happens when the function calls GetObject on the bucket?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The call succeeds, because the bucket policy's Allow is enough",
+          "correct": true,
+          "rationale": "Within a single account, an Allow in either the identity-based or the resource-based policy is enough when nothing denies the request."
+        },
+        {
+          "id": "b",
+          "text": "The call fails, because the role's own policy must also allow it",
+          "correct": false,
+          "rationale": "Both policies must allow the action only for cross-account requests, not within one account."
+        },
+        {
+          "id": "c",
+          "text": "The call fails until a permissions boundary that allows S3 is set",
+          "correct": false,
+          "rationale": "A permissions boundary only limits permissions; it is not required and grants nothing."
+        },
+        {
+          "id": "d",
+          "text": "The call succeeds only if an object ACL also grants the role read",
+          "correct": false,
+          "rationale": "ACLs are a separate, optional mechanism; the bucket policy already grants access."
+        }
+      ],
+      "explanation": "Identity-based policies attach to users, groups and roles; resource-based policies, such as S3 bucket policies, attach to the resource and name the principals they allow. For a request within one AWS account, AWS first looks for an explicit Deny, then for any Allow. It does not matter whether the Allow is in the identity-based policy or the resource-based policy. Cross-account requests are different: the requester's account must allow the action in an identity-based policy and the resource's policy must allow the requester, otherwise the request fails.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html",
+          "title": "Identity-based policies and resource-based policies - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0025",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "Each user of a game reads their own items from a shared Amazon DynamoDB table through an IAM role. The role allows GetItem, Query and Scan with a ForAllValues:StringEquals condition on dynamodb:LeadingKeys set to the user's identity ID variable. Testers find that Scan returns other users' items. Which changes would each, on its own, stop this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add an aws:SecureTransport condition requiring HTTPS",
+          "correct": false,
+          "rationale": "Requiring HTTPS protects requests in transit but places no limit on which partition keys a request can read."
+        },
+        {
+          "id": "b",
+          "text": "Remove dynamodb:Scan from the allowed actions",
+          "correct": true,
+          "rationale": "Scan reads across all partitions regardless of leading keys, so the DynamoDB guide leaves it out of per-user policies."
+        },
+        {
+          "id": "c",
+          "text": "Require dynamodb:Select to equal SPECIFIC_ATTRIBUTES",
+          "correct": false,
+          "rationale": "This limits which attributes are returned, not which items, so other users' items would still come back."
+        },
+        {
+          "id": "d",
+          "text": "Add a Null condition requiring LeadingKeys to exist",
+          "correct": true,
+          "rationale": "A Null condition of false on dynamodb:LeadingKeys denies requests that carry no partition key value, such as Scan."
+        },
+        {
+          "id": "e",
+          "text": "Limit dynamodb:ReturnConsumedCapacity to NONE",
+          "correct": false,
+          "rationale": "ReturnConsumedCapacity controls capacity reporting only and has no effect on which items are returned."
+        }
+      ],
+      "explanation": "dynamodb:LeadingKeys holds the partition key values in a request and must be used with the ForAllValues modifier. A ForAllValues condition evaluates to true when the key is absent from the request. Scan does not operate on a single partition key value, so it carries no LeadingKeys value, the condition passes, and Scan returns every user's items. The fixes are to leave Scan out of the allowed actions, as the DynamoDB examples do, or to add a Null condition with dynamodb:LeadingKeys set to \"false\" so the statement applies only when a partition key value is present.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/specifying-conditions.html",
+          "title": "Using IAM policy conditions for fine-grained access control - Amazon DynamoDB"
+        }
+      ]
     }
   ]
 }
