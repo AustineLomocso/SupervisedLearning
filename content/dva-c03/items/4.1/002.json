@@ -1,0 +1,1096 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "4.1",
+  "items": [
+    {
+      "id": "dva-c03-4.1-0026",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "An Application Load Balancer has cross-zone load balancing turned off. Availability Zone A has one registered target and zone B has four. Monitoring shows the single target in zone A receives far more requests than each target in zone B. What explains this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Zone A is not enabled on the load balancer",
+          "correct": false,
+          "rationale": "Targets in a disabled zone stay registered but receive no requests, so the zone A target would get no traffic at all."
+        },
+        {
+          "id": "b",
+          "text": "Each zone routes requests only to its own targets",
+          "correct": true,
+          "rationale": "Correct. With cross-zone load balancing off, the load balancer routes requests only to targets in the same zone, so one target carries zone A's whole share."
+        },
+        {
+          "id": "c",
+          "text": "The zone A target is failing health checks",
+          "correct": false,
+          "rationale": "An unhealthy target would receive fewer requests, not more than the healthy targets in zone B."
+        },
+        {
+          "id": "d",
+          "text": "The zone B targets were deregistered from the group",
+          "correct": false,
+          "rationale": "Deregistered targets receive no requests, but the zone B targets are still receiving traffic."
+        }
+      ],
+      "explanation": "Application Load Balancers turn on cross-zone load balancing by default, so requests are spread across all registered targets in every enabled Availability Zone. When cross-zone load balancing is off, the load balancer routes requests only to targets in the same zone. Each zone then serves its share of traffic with whatever targets it has, so a zone with a single target concentrates that share on one instance. Balance the number of targets per zone or turn cross-zone load balancing back on. AWS recommends at least one registered target in each enabled zone.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-subnets.html",
+          "title": "Update the Availability Zones for your Application Load Balancer - Elastic Load Balancing"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer copies an encoded authorization message from a terminal window in which long lines wrapped, then runs aws sts decode-authorization-message. The call fails with InvalidAuthorizationMessage. The developer's policy already allows sts:DecodeAuthorizationMessage. What is the most likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The developer also needs the kms:Decrypt permission",
+          "correct": false,
+          "rationale": "Decoding needs only sts:DecodeAuthorizationMessage. A missing permission would cause an access error, not an invalid message error."
+        },
+        {
+          "id": "b",
+          "text": "The original call was blocked by an explicit deny",
+          "correct": false,
+          "rationale": "An explicit deny is one of the facts the decoded message reports. It does not stop the message from being decoded."
+        },
+        {
+          "id": "c",
+          "text": "The pasted message text contains line breaks",
+          "correct": true,
+          "rationale": "Correct. InvalidAuthorizationMessage is returned when the token contains invalid characters, such as line breaks, or has expired."
+        },
+        {
+          "id": "d",
+          "text": "The developer lacks permission for the EC2 action",
+          "correct": false,
+          "rationale": "That missing permission caused the original failure. It does not affect whether STS can decode the message."
+        }
+      ],
+      "explanation": "DecodeAuthorizationMessage takes the encoded message returned with an authorization failure and returns a readable JSON document. Two different errors are common when calling it. An access denied error means the caller lacks the sts:DecodeAuthorizationMessage permission. InvalidAuthorizationMessage (HTTP 400) means the message itself is not valid, for example because it contains invalid characters such as line breaks or because it has expired. Copying the message from a wrapped terminal often adds line breaks, so pass the message exactly as returned, ideally from a variable or file.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_DecodeAuthorizationMessage.html",
+          "title": "DecodeAuthorizationMessage - AWS Security Token Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0028",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer gives an AWS Lambda function a custom execution role whose inline policy allows logs:CreateLogGroup and logs:CreateLogStream. After invocations, the /aws/lambda log group and new log streams appear, but every stream stays empty. Which permission is missing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "logs:PutLogEvents",
+          "correct": true,
+          "rationale": "Correct. Lambda needs logs:PutLogEvents, together with the create actions, to upload log events to its streams."
+        },
+        {
+          "id": "b",
+          "text": "logs:GetLogEvents",
+          "correct": false,
+          "rationale": "This action reads events from a log stream. The function needs to write events, not read them."
+        },
+        {
+          "id": "c",
+          "text": "logs:DescribeLogStreams",
+          "correct": false,
+          "rationale": "This action lists log streams. It does not let the function upload log events."
+        },
+        {
+          "id": "d",
+          "text": "logs:StartLiveTail",
+          "correct": false,
+          "rationale": "Live Tail streams incoming log events to a viewer. It does not let the function write events."
+        }
+      ],
+      "explanation": "Lambda captures function output and sends it to CloudWatch Logs only when the execution role allows three actions: logs:CreateLogGroup, logs:CreateLogStream and logs:PutLogEvents. The symptoms show which one is missing. No log group at all suggests the role cannot create groups; groups and streams that exist but stay empty mean events cannot be written. The AWSLambdaBasicExecutionRole managed policy grants all three actions, which is the simplest way to avoid partial permissions. Logs can take several minutes to appear after an invocation.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs.html",
+          "title": "Sending Lambda Event Function logs to CloudWatch Logs - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0029",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "On the AWS X-Ray trace map, the node for a payments API shows a high percentage of errors but no faults or throttles. Which kind of responses is the API mostly returning?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4xx responses such as 400 and 404",
+          "correct": true,
+          "rationale": "Correct. X-Ray classifies client errors in the 400 series, other than 429, as errors."
+        },
+        {
+          "id": "b",
+          "text": "5xx responses such as 500 and 503",
+          "correct": false,
+          "rationale": "X-Ray classifies 500-series server errors as faults, and the node shows no faults."
+        },
+        {
+          "id": "c",
+          "text": "429 Too Many Requests responses",
+          "correct": false,
+          "rationale": "X-Ray classifies 429 responses as throttles, and the node shows no throttles."
+        },
+        {
+          "id": "d",
+          "text": "3xx responses such as 301 and 302",
+          "correct": false,
+          "rationale": "Redirects are not one of the X-Ray error categories. X-Ray tracks errors, faults and throttles."
+        }
+      ],
+      "explanation": "X-Ray sorts failed responses into three categories so you can see where a problem lies. Errors are client errors in the 400 series, faults are server faults in the 500 series, and throttles are 429 Too Many Requests responses. A node with many errors but no faults usually points to bad requests from callers, such as invalid input or missing resources, rather than a failure inside the service. When an exception occurs while serving an instrumented request, the X-Ray SDK also records exception details, including the stack trace when available.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0030",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A developer logs the X-Amzn-Trace-Id header of incoming requests, for example Root=1-5759e988-bd862e3fe1be46a994272793;Parent=53995c3f42cd8ad8;Sampled=1. Which part of the header holds the trace ID that links all segments of the request?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Root",
+          "correct": true,
+          "rationale": "Correct. The Root field carries the trace ID that every segment for this request shares."
+        },
+        {
+          "id": "b",
+          "text": "Parent",
+          "correct": false,
+          "rationale": "Parent holds the segment ID of the calling instrumented service, which links the two requests."
+        },
+        {
+          "id": "c",
+          "text": "Sampled",
+          "correct": false,
+          "rationale": "Sampled carries the sampling decision, which says whether this request is traced."
+        },
+        {
+          "id": "d",
+          "text": "Lineage",
+          "correct": false,
+          "rationale": "Lambda and other AWS services may append Lineage while processing. It should not be used directly."
+        }
+      ],
+      "explanation": "X-Ray propagates tracing data in the X-Amzn-Trace-Id HTTP header. The first X-Ray-integrated service a request hits adds the header, and downstream services read it so that their segments join the same trace. Root holds the trace ID, Parent holds the parent segment ID when the request came from an instrumented application, and Sampled holds the sampling decision. Logging the Root value next to application log lines lets you jump from a log entry to the matching trace. Lineage may be added by AWS services and is not meant for direct use.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0031",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A developer load tests an API instrumented with the AWS X-Ray SDK using default settings. The test sends 200 requests every second, but the console shows traces for only a small fraction of them. The X-Ray daemon reports no errors. What explains this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "X-Ray deletes trace data after one hour",
+          "correct": false,
+          "rationale": "X-Ray retains trace data for 30 days, so the traces would not disappear during a load test."
+        },
+        {
+          "id": "b",
+          "text": "Default sampling traces only some requests",
+          "correct": true,
+          "rationale": "Correct. By default the SDK records the first request each second and five percent of any additional requests."
+        },
+        {
+          "id": "c",
+          "text": "Segments without annotations are discarded",
+          "correct": false,
+          "rationale": "Annotations are optional indexed data. X-Ray stores segments whether or not they carry annotations."
+        },
+        {
+          "id": "d",
+          "text": "X-Ray keeps only traces that contain faults",
+          "correct": false,
+          "rationale": "X-Ray records sampled requests whatever their outcome, including successful ones."
+        }
+      ],
+      "explanation": "X-Ray uses sampling to keep tracing efficient and to avoid unnecessary cost. With the default rule, the X-Ray SDK records the first request each second and five percent of any additional requests, so at 200 requests per second only about one in ten requests is traced. This is expected and still gives a representative sample. When more coverage is needed, for example for calls that change state or handle transactions, change the default rule or add sampling rules based on properties of the service or request.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0032",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "Service A calls service B, and both are instrumented with the AWS X-Ray SDK. On the trace map, the edge from A to B shows an average latency of 900 ms, while the node for B shows 200 ms. What best explains the difference?",
+      "options": [
+        {
+          "id": "a",
+          "text": "B's segment omits the time spent in its subsegments",
+          "correct": false,
+          "rationale": "Subsegments break down work inside the segment. Their time is part of the segment, not excluded from it."
+        },
+        {
+          "id": "b",
+          "text": "X-Ray samples edges at a lower rate than nodes",
+          "correct": false,
+          "rationale": "Sampling decides whether a whole request is traced. It does not apply different rates to nodes and edges."
+        },
+        {
+          "id": "c",
+          "text": "B's node shows only the requests that faulted",
+          "correct": false,
+          "rationale": "A node summarizes all traced requests for that service, not only the ones that returned faults."
+        },
+        {
+          "id": "d",
+          "text": "The edge uses A's view, which includes transit time",
+          "correct": true,
+          "rationale": "Correct. The edge comes from A's subsegment, which records the round trip, including time travelling between the services."
+        }
+      ],
+      "explanation": "When an instrumented service calls another instrumented service, both record the same call from different viewpoints. The downstream service sends its own segment, and its node on the trace map uses that segment's timing. The edge between the two nodes uses the upstream service's subsegment, which measures the full round trip, including the time the request spent travelling between the services. A large gap between edge latency and node latency therefore points to time outside the downstream service's own work, not to slow code inside it.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0033",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A developer wants each AWS X-Ray trace for a checkout request to carry the full shopping cart object, including its list of items, to help with debugging. Nobody will search or filter traces by the cart. How should the developer record the cart?",
+      "options": [
+        {
+          "id": "a",
+          "text": "As an annotation on the segment",
+          "correct": false,
+          "rationale": "Annotations are simple indexed key-value pairs meant for filtering. They are not designed to hold objects and lists."
+        },
+        {
+          "id": "b",
+          "text": "As metadata on the segment",
+          "correct": true,
+          "rationale": "Correct. Metadata values can be of any type, including objects and lists, and are stored but not indexed."
+        },
+        {
+          "id": "c",
+          "text": "In the filter expression of an X-Ray group",
+          "correct": false,
+          "rationale": "A group filter expression selects traces to include. It does not store data with a trace."
+        },
+        {
+          "id": "d",
+          "text": "In the X-Amzn-Trace-Id tracing header",
+          "correct": false,
+          "rationale": "The tracing header carries the trace ID, parent ID and sampling decision, not application data."
+        }
+      ],
+      "explanation": "X-Ray lets you add your own data to segments and subsegments in two forms. Annotations are simple key-value pairs that X-Ray indexes, so you can use them in filter expressions and to group traces. Metadata are key-value pairs whose values can be of any type, including objects and lists, but they are not indexed. Use metadata for data you want to see in the trace details but will never search, such as a full request payload. Both appear in the segment or subsegment details when you view a trace.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0034",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A team creates an AWS X-Ray group with a filter expression that matches traces from its premium-tier customers. What does the group provide?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A separate service graph for the matching traces",
+          "correct": true,
+          "rationale": "Correct. A group can be called by name or ARN to generate its own service graph and trace summaries."
+        },
+        {
+          "id": "b",
+          "text": "Matching for traces recorded before the group existed",
+          "correct": false,
+          "rationale": "Incoming traces are checked against the filter as they are stored, so earlier traces are not added."
+        },
+        {
+          "id": "c",
+          "text": "Longer retention for the traces that match the filter",
+          "correct": false,
+          "rationale": "Groups do not change retention. Trace data is kept for 30 days whether or not it matches a group."
+        },
+        {
+          "id": "d",
+          "text": "CloudWatch metrics for the number of matching traces",
+          "correct": true,
+          "rationale": "Correct. X-Ray publishes metrics for the number of traces that match each group to CloudWatch every minute."
+        },
+        {
+          "id": "e",
+          "text": "Indexing of metadata so that filters can search it",
+          "correct": false,
+          "rationale": "Metadata is never indexed. Only annotations are indexed for use in filter expressions."
+        }
+      ],
+      "explanation": "An X-Ray group is defined by a filter expression. As traces are stored, X-Ray checks them against each group's expression. A group, called by name or ARN, generates its own service graph, trace summaries and CloudWatch metrics, and the metrics for matching traces are published every minute. Groups are useful for watching a slice of traffic, such as one customer tier, without the noise of everything else. Changing a group's filter applies only to later traces, so delete and recreate the group to avoid a merged graph.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0035",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A developer reviews application logs and finds a ProvisionedThroughputExceededException from an Amazon DynamoDB call. The ThrottlingReason in the error is IndexWriteProvisionedThroughputExceeded, followed by a resource ARN. What does this tell the developer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The account's throughput quota was exceeded",
+          "correct": false,
+          "rationale": "Account-level limits are reported through RequestLimitExceeded with an account limit reason, not a provisioned throughput reason."
+        },
+        {
+          "id": "b",
+          "text": "The base table exceeded its provisioned read capacity",
+          "correct": false,
+          "rationale": "A base table read reason would start with TableRead. This reason names an index and a write operation."
+        },
+        {
+          "id": "c",
+          "text": "An index on the table exceeded its write capacity",
+          "correct": true,
+          "rationale": "Correct. The reason follows ResourceType+OperationType+LimitType: an index, a write operation and provisioned throughput."
+        },
+        {
+          "id": "d",
+          "text": "Control plane calls were made too rapidly",
+          "correct": false,
+          "rationale": "Rapid control plane calls return ThrottlingException, not a provisioned throughput error for writes."
+        }
+      ],
+      "explanation": "DynamoDB throttling errors include ThrottlingReason fields in the format ResourceType+OperationType+LimitType, plus the ARN of the affected resource. Reading the reason tells you whether a table or an index was throttled, whether reads or writes triggered it, and which limit was hit. IndexWriteProvisionedThroughputExceeded means writes exceeded the provisioned capacity of a secondary index, which can throttle table writes even when the base table has spare capacity. ProvisionedThroughputExceededException is retryable; SDKs retry it with exponential backoff while you address the capacity of the named resource.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html",
+          "title": "Error handling with DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0036",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A developer runs one CloudWatch Logs Insights query across the log groups of three microservices. Which system field shows the account and log group that each result came from?",
+      "options": [
+        {
+          "id": "a",
+          "text": "@logStream",
+          "correct": false,
+          "rationale": "This field holds the log stream name. Stream names alone do not identify the account and log group."
+        },
+        {
+          "id": "b",
+          "text": "@ingestionTime",
+          "correct": false,
+          "rationale": "This field records when CloudWatch Logs received the event, not where it came from."
+        },
+        {
+          "id": "c",
+          "text": "@entity",
+          "correct": false,
+          "rationale": "This field holds flattened entity JSON for the Explore related telemetry feature."
+        },
+        {
+          "id": "d",
+          "text": "@log",
+          "correct": true,
+          "rationale": "Correct. @log is a log group identifier in the form account-id:log-group-name."
+        }
+      ],
+      "explanation": "For every log event sent to a Standard class log group, CloudWatch Logs Insights generates system fields that start with @. @message holds the raw event, @timestamp the event time, @ingestionTime the time CloudWatch Logs received it, @logStream the stream name and @log the log group identifier in the form account-id:log-group-name. When one query spans several log groups, include @log in the fields or stats clause so you can tell which service produced each result. Generated fields are available without any parsing.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-discoverable-fields.html",
+          "title": "Supported logs and discovered fields - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0037",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A developer suspects that an AWS Lambda function is running close to its memory limit. Which fields that CloudWatch Logs Insights discovers in Lambda logs should the developer compare in a query?",
+      "options": [
+        {
+          "id": "a",
+          "text": "@duration",
+          "correct": false,
+          "rationale": "This field shows how long the invocation ran. It says nothing about memory use."
+        },
+        {
+          "id": "b",
+          "text": "@maxMemoryUsed",
+          "correct": true,
+          "rationale": "Correct. This field shows the most memory the invocation used."
+        },
+        {
+          "id": "c",
+          "text": "@billedDuration",
+          "correct": false,
+          "rationale": "This field shows the duration that is billed, not memory use."
+        },
+        {
+          "id": "d",
+          "text": "@memorySize",
+          "correct": true,
+          "rationale": "Correct. This field shows the memory configured for the function, the limit to compare against."
+        },
+        {
+          "id": "e",
+          "text": "@ingestionTime",
+          "correct": false,
+          "rationale": "This field records when CloudWatch Logs received the event. It is unrelated to memory."
+        }
+      ],
+      "explanation": "CloudWatch Logs Insights automatically discovers fields in Lambda logs, including @requestId, @duration, @billedDuration, @type, @maxMemoryUsed and @memorySize. Comparing @maxMemoryUsed with @memorySize shows how close each invocation came to the configured limit; a query can compute the ratio and sort by it to find the worst cases. The duration fields help with latency questions instead. When a Lambda log line carries an X-Ray trace ID, Logs Insights also discovers @xrayTraceId and @xraySegmentId for linking logs to traces.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-discoverable-fields.html",
+          "title": "Supported logs and discovered fields - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0038",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "An application writes JSON log events to Amazon CloudWatch Logs. Each event contains an orders array, and each element in the array has a sku field. A developer wants a Logs Insights query that filters on the sku of the first element. Which field name should the filter use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "orders[0].sku",
+          "correct": false,
+          "rationale": "Logs Insights does not use bracket indexes for JSON arrays. Array positions are written as numbers in dot notation."
+        },
+        {
+          "id": "b",
+          "text": "orders.sku.0",
+          "correct": false,
+          "rationale": "The position number belongs after the array name and before the field name, not at the end."
+        },
+        {
+          "id": "c",
+          "text": "orders.first.sku",
+          "correct": false,
+          "rationale": "There is no first keyword. Array elements are addressed by their numeric position."
+        },
+        {
+          "id": "d",
+          "text": "orders.0.sku",
+          "correct": true,
+          "rationale": "Correct. Arrays flatten to dot notation with the element position, starting at 0, before the nested field name."
+        }
+      ],
+      "explanation": "CloudWatch Logs Insights discovers fields in JSON logs and represents nested fields with dot notation, such as userIdentity.type. Arrays flatten into lists of field names that include the element position, starting at 0. For example, the instanceId of the first item in requestParameters.instancesSet.items is written requestParameters.instancesSet.items.0.instanceId. The same rule gives orders.0.sku here. Logs Insights extracts up to 200 fields from a JSON event; use parse on @message for any fields beyond that.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-discoverable-fields.html",
+          "title": "Supported logs and discovered fields - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0039",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A log pipeline serializes a variable payload as a string before ingestion, so each event has a payload field whose value is text such as {\"status\":\"FAILED\"}. A Logs Insights filter on payload.status returns no results. How should the developer reach status as a sub-field?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use jsonParse(payload).status in the query",
+          "correct": true,
+          "rationale": "Correct. jsonParse converts the JSON-encoded string into a map that dot notation can traverse."
+        },
+        {
+          "id": "b",
+          "text": "Create a field index on the payload field",
+          "correct": false,
+          "rationale": "Field indexes reduce the data a query scans. They do not change how a string value is interpreted."
+        },
+        {
+          "id": "c",
+          "text": "Apply the unnest command to the payload field",
+          "correct": false,
+          "rationale": "unnest flattens a list into one record per element. The payload is a string, not a list."
+        },
+        {
+          "id": "d",
+          "text": "Query @entity.payload.status instead",
+          "correct": false,
+          "rationale": "@entity holds entity data for the Explore related telemetry feature, not the application payload."
+        }
+      ],
+      "explanation": "Dot notation in CloudWatch Logs Insights traverses only fields that were structurally nested JSON objects when the event was ingested. If a field holds a JSON-encoded string, Logs Insights treats the whole string as one leaf value, so payload.status finds nothing. This often happens when a pipeline serializes variable-structure payloads as strings. The jsonParse function turns the string into a traversable map, so jsonParse(payload).status returns the nested value. Recognizing this pattern saves time when a filter on an obviously present field returns no results.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-discoverable-fields.html",
+          "title": "Supported logs and discovered fields - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0040",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A developer's Logs Insights query uses the pattern command. It works on the orders log group, but the command is not supported on the audit log group. Both groups are in the same account and Region. What is the most likely reason?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The audit group has no field indexes defined",
+          "correct": false,
+          "rationale": "Field indexes only reduce scanned data. The pattern command does not require them."
+        },
+        {
+          "id": "b",
+          "text": "The audit group is encrypted with a KMS key",
+          "correct": false,
+          "rationale": "Command support depends on the log class, not on how the log group is encrypted."
+        },
+        {
+          "id": "c",
+          "text": "The audit group is in the Essentials class",
+          "correct": true,
+          "rationale": "Correct. Essentials class log groups support all Logs Insights QL commands except pattern, diff and unmask."
+        },
+        {
+          "id": "d",
+          "text": "The audit group's retention is set to one day",
+          "correct": false,
+          "rationale": "Retention controls how long events are kept. It does not limit which query commands are supported."
+        }
+      ],
+      "explanation": "CloudWatch Logs offers log classes with different features. Log groups in the Standard class support every Logs Insights QL command. Log groups in the Essentials class, formerly Infrequent Access, support all commands except pattern, diff and unmask. Field discovery is also supported only for Standard class log groups, and filterIndex is not supported for Essentials. When the same query works on one log group and not another, check the log class before rewriting the query. Choose Standard for log groups you expect to troubleshoot interactively.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html",
+          "title": "CloudWatch Logs Insights language query syntax - Amazon CloudWatch Logs"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_AnalyzeLogData-discoverable-fields.html",
+          "title": "Supported logs and discovered fields - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0041",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A developer writes a Logs Insights query over plain-text logs. The query must extract an orderId value from each line, drop repeated results that share the same orderId, and return no more than 20 rows. Which commands does the query need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "parse",
+          "correct": true,
+          "rationale": "Correct. parse extracts data from a log field into a new field, using glob wildcards or regular expressions."
+        },
+        {
+          "id": "b",
+          "text": "unmask",
+          "correct": false,
+          "rationale": "unmask shows content hidden by a data protection policy. It does not extract or deduplicate fields."
+        },
+        {
+          "id": "c",
+          "text": "dedup",
+          "correct": true,
+          "rationale": "Correct. dedup removes duplicate results based on the values of the fields you specify."
+        },
+        {
+          "id": "d",
+          "text": "diff",
+          "correct": false,
+          "rationale": "diff compares the period with a previous period of equal length. It does not remove duplicates."
+        },
+        {
+          "id": "e",
+          "text": "filterIndex",
+          "correct": false,
+          "rationale": "filterIndex limits scanning to log groups indexed on a field. It does not extract values from text."
+        },
+        {
+          "id": "f",
+          "text": "limit",
+          "correct": true,
+          "rationale": "Correct. limit sets the maximum number of log events the query returns."
+        }
+      ],
+      "explanation": "Logs Insights queries chain commands with the pipe character. For plain-text logs, parse creates extracted fields from @message using glob or regular expression patterns; those fields can then be used by later commands. dedup removes duplicate results based on the fields you name, and limit caps the number of results, often combined with sort for \"top N\" queries. Other commands solve different problems: unmask reveals masked data, diff compares two periods, and filterIndex reduces scanned volume for indexed fields.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html",
+          "title": "CloudWatch Logs Insights language query syntax - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0042",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "An AWS CodeDeploy deployment to a Windows Server instance fails during the ApplicationStart lifecycle event. Where on the instance should the developer look for the output of the hook script?",
+      "options": [
+        {
+          "id": "a",
+          "text": "C:\\ProgramData\\Amazon\\CodeDeploy\\log\\codedeploy-agent.log",
+          "correct": false,
+          "rationale": "This is the CodeDeploy agent log. It records agent activity, while hook script output goes to scripts.log."
+        },
+        {
+          "id": "b",
+          "text": "...\\<group-id>\\<deployment-id>\\logs\\scripts.log",
+          "correct": true,
+          "rationale": "Correct. Each deployment writes its hook script output to scripts.log under the deployment group and deployment IDs."
+        },
+        {
+          "id": "c",
+          "text": "The cfn logs folder at C:\\cfn\\log",
+          "correct": false,
+          "rationale": "This folder holds CloudFormation helper script logs, not CodeDeploy hook output."
+        },
+        {
+          "id": "d",
+          "text": "%ProgramData%\\Amazon\\EC2Launch\\log",
+          "correct": false,
+          "rationale": "This folder holds EC2Launch v2 logs about instance launch, not deployment scripts."
+        }
+      ],
+      "explanation": "CodeDeploy on EC2 and on-premises instances keeps two kinds of logs. The agent log records what the CodeDeploy agent itself did; on Windows Server it is C:\\ProgramData\\Amazon\\CodeDeploy\\log\\codedeploy-agent.log. The scripts log records the output of lifecycle hook scripts for one deployment; on Windows it is C:\\ProgramData\\Amazon\\CodeDeploy\\<deployment-group-id>\\<deployment-id>\\logs\\scripts.log. Search it for stderr to find the failing command. Installing the CloudWatch agent lets you view these logs centrally instead of signing in to each instance.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-view-logs.html",
+          "title": "View log data for CodeDeploy EC2/On-Premises deployments - AWS CodeDeploy"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0043",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "While freeing disk space, a developer accidentally deletes the CodeDeploy deployment log file on an Amazon Linux instance. Later deployments run, but no new log file appears. What should the developer do to get a new log file?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Redeploy the last successful application revision",
+          "correct": false,
+          "rationale": "CodeDeploy does not create a replacement log file on its own, so another deployment does not bring it back."
+        },
+        {
+          "id": "b",
+          "text": "Recreate the deployment group for the instance",
+          "correct": false,
+          "rationale": "The deployment group defines targets and settings. Recreating it does not affect the agent's log file."
+        },
+        {
+          "id": "c",
+          "text": "Install the Amazon CloudWatch agent on the instance",
+          "correct": false,
+          "rationale": "The CloudWatch agent sends existing logs to CloudWatch. It does not make the CodeDeploy agent create its log file."
+        },
+        {
+          "id": "d",
+          "text": "Stop and then start the CodeDeploy agent",
+          "correct": true,
+          "rationale": "Correct. Running systemctl stop codedeploy-agent and then systemctl start codedeploy-agent creates a new log file."
+        }
+      ],
+      "explanation": "If a deployment log file on an instance is deleted, CodeDeploy does not create a replacement. On Amazon Linux, Ubuntu Server or RHEL, sign in and run systemctl stop codedeploy-agent followed by systemctl start codedeploy-agent; on Windows Server, restart the codedeployagent service. Logs matter for root cause analysis because the agent log and the per-deployment scripts.log are where lifecycle event failures are explained. To avoid depending on files on individual instances, send the CodeDeploy agent logs to CloudWatch with the CloudWatch agent.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/troubleshooting-ec2-instances.html",
+          "title": "Troubleshoot instance issues - AWS CodeDeploy"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0044",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A developer adds a deployment group's tag to a new Amazon EC2 instance and immediately starts an AWS CodeDeploy deployment. The deployment succeeds, but the new instance never receives the revision. Which actions help diagnose and prevent this problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Confirm membership with list-deployment-instances",
+          "correct": true,
+          "rationale": "Correct. This command lists the instances in the deployment, which shows whether the new instance was included."
+        },
+        {
+          "id": "b",
+          "text": "Delete and recreate the CodeDeploy agent log file",
+          "correct": false,
+          "rationale": "The log file records deployments on an instance. It has no effect on which instances CodeDeploy selects."
+        },
+        {
+          "id": "c",
+          "text": "Wait at least five minutes after tagging to deploy",
+          "correct": true,
+          "rationale": "Correct. CodeDeploy can take several minutes to read new tags, so AWS recommends waiting at least five minutes."
+        },
+        {
+          "id": "d",
+          "text": "Correct the instance clock with a time service",
+          "correct": false,
+          "rationale": "A wrong clock causes InvalidSignatureException failures. It does not exclude an instance from a deployment."
+        },
+        {
+          "id": "e",
+          "text": "Raise the timeout values in the AppSpec hooks section",
+          "correct": false,
+          "rationale": "Hook timeouts affect scripts on instances in the deployment. This instance was never part of it."
+        }
+      ],
+      "explanation": "CodeDeploy chooses EC2 instances for a deployment group by their tags. If an instance is tagged and a deployment starts right away, CodeDeploy might not have read the new tags yet, so the instance is left out even though the deployment succeeds on the others. Use the list-deployment-instances command to check which instances a deployment included, and confirm the tags in the EC2 console if one is missing. AWS recommends waiting at least five minutes between tagging an instance and deploying to it.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/troubleshooting-ec2-instances.html",
+          "title": "Troubleshoot instance issues - AWS CodeDeploy"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0045",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "During an AWS CodeDeploy EC2/On-Premises deployment, an Auto Scaling scale-in terminates an instance after one lifecycle event finishes and before the next one starts. About how long does CodeDeploy take to report that instance as failed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "After about one minute",
+          "correct": false,
+          "rationale": "CodeDeploy does not detect the termination this quickly. The documented timeout between events is five minutes."
+        },
+        {
+          "id": "b",
+          "text": "After up to one hour",
+          "correct": false,
+          "rationale": "The one-hour window applies when an instance is terminated while a lifecycle event is in progress."
+        },
+        {
+          "id": "c",
+          "text": "After about five minutes",
+          "correct": true,
+          "rationale": "Correct. If an instance is terminated between lifecycle events, the timeout occurs after just five minutes."
+        },
+        {
+          "id": "d",
+          "text": "After up to twenty-four hours",
+          "correct": false,
+          "rationale": "No CodeDeploy lifecycle timeout is this long. Each lifecycle event has at most a one-hour window."
+        }
+      ],
+      "explanation": "CodeDeploy gives each lifecycle event a one-hour window to finish, which leaves time for long-running scripts. If an instance is terminated or the agent stops while an event is in progress, the deployment can take up to an hour to show as Failed, even when the script timeout is shorter, because the agent can no longer report. If the instance is terminated between lifecycle events, or before the first event starts, the timeout occurs after only five minutes. Knowing these windows helps explain deployments that seem stuck after a scale-in.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/troubleshooting-ec2-instances.html",
+          "title": "Troubleshoot instance issues - AWS CodeDeploy"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0046",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "An AWS CloudFormation stack update fails, and the stack ends in UPDATE_ROLLBACK_FAILED. The rollback cannot restore an Amazon RDS DB instance because someone deleted it outside CloudFormation. Which actions can return the stack to a working state?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Delete the stack with the RetainResources parameter",
+          "correct": false,
+          "rationale": "RetainResources is used to finish deleting a stack in DELETE_FAILED. It removes the stack rather than recovering it."
+        },
+        {
+          "id": "b",
+          "text": "Recreate the DB instance, then continue rollback",
+          "correct": true,
+          "rationale": "Correct. Recreating the resource with its original name and properties lets the continued rollback succeed."
+        },
+        {
+          "id": "c",
+          "text": "Run drift detection to restore the instance",
+          "correct": false,
+          "rationale": "Drift detection reports differences from the template. It does not recreate deleted resources."
+        },
+        {
+          "id": "d",
+          "text": "Add a DependsOn attribute, then update again",
+          "correct": false,
+          "rationale": "DependsOn fixes resource ordering errors. The stack must first finish its rollback before another update."
+        },
+        {
+          "id": "e",
+          "text": "Continue the rollback, skipping that resource",
+          "correct": true,
+          "rationale": "Correct. ContinueUpdateRollback with ResourcesToSkip lets CloudFormation skip resources it cannot roll back."
+        }
+      ],
+      "explanation": "UPDATE_ROLLBACK_FAILED means a resource could not return to its original state, for example because it was changed or deleted outside CloudFormation. You can manually sync the resource with the original template, such as recreating it with the same name and properties, and then continue the rollback. If that is not possible, continue the rollback while skipping the resource with ResourcesToSkip. Either path brings the stack to UPDATE_ROLLBACK_COMPLETE so it can be updated again. Skipped resources are then inconsistent with the template and must be reconciled before the next update.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/troubleshooting.html",
+          "title": "Troubleshooting CloudFormation - AWS CloudFormation"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0047",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A developer can create a CloudWatch Logs anomaly detector on only one log group and wants it to surface application issues. Which log group is the best candidate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Application logs with INFO and ERROR levels",
+          "correct": true,
+          "rationale": "Correct. Application logs where most entries fit typical patterns, with log level keywords, suit anomaly detection best."
+        },
+        {
+          "id": "b",
+          "text": "CloudTrail logs with long JSON events",
+          "correct": false,
+          "rationale": "Very long JSON events suit detection poorly because pattern analysis reads only the first 1,500 characters of a line."
+        },
+        {
+          "id": "c",
+          "text": "VPC flow logs for network traffic",
+          "correct": false,
+          "rationale": "Audit and access logs such as VPC flow logs have less success, because detection targets application issues."
+        },
+        {
+          "id": "d",
+          "text": "Logs where most content is masked as sensitive",
+          "correct": false,
+          "rationale": "Masked parts of log events are not scanned for anomalies, which leaves little for the detector to learn from."
+        }
+      ],
+      "explanation": "A log anomaly detector uses machine learning and pattern recognition to learn the typical content of a log group, then flags unusual patterns and token values. It works best on application logs in which most entries fit regular patterns, especially events that include severity keywords such as INFO, ERROR and DEBUG. It is less suited to logs with extremely long JSON structures, such as CloudTrail, because pattern analysis reads only the first 1,500 characters of a line, and to audit or access logs such as VPC flow logs. Masked data is not scanned.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/LogsAnomalyDetection.html",
+          "title": "Log anomaly detection - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0048",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A log anomaly detector flagged a new error pattern in a service log group. The team never suppressed it, yet several weeks later the detector stopped flagging the pattern even though matching events still occur. What is the most likely reason?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Its pattern severity was reset to NONE",
+          "correct": false,
+          "rationale": "Severity comes from keywords such as ERROR in the pattern. It does not decide whether an anomaly keeps being flagged."
+        },
+        {
+          "id": "b",
+          "text": "Its anomaly visibility period elapsed",
+          "correct": true,
+          "rationale": "Correct. After the visibility period, an anomaly that continues is accepted as regular behavior and no longer flagged."
+        },
+        {
+          "id": "c",
+          "text": "The events grew past 1,500 characters",
+          "correct": false,
+          "rationale": "Pattern analysis reads the first 1,500 characters of a line, so longer events are still analyzed."
+        },
+        {
+          "id": "d",
+          "text": "The two-week training window ended",
+          "correct": false,
+          "rationale": "Training on two weeks of past events happens when the detector is created. Afterward it keeps analyzing new logs."
+        }
+      ],
+      "explanation": "When you create a log anomaly detector, you set a maximum anomaly visibility period; if you don't, it is 21 days. That period is how long an anomaly is shown in the console and returned by the ListAnomalies API. If the anomaly keeps happening after the period ends, the detector treats it as regular behavior and stops flagging it. Suppression is the manual alternative: it stops flagging an anomaly, or all anomalies in its pattern, for a time you choose. Fix recurring errors rather than relying on the detector to keep reporting them.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/LogsAnomalyDetection.html",
+          "title": "Log anomaly detection - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0049",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A log anomaly detector reports a HIGH priority anomaly for a pattern whose lines contain only INFO messages, so the pattern's severity is NONE. The count of one token value in the pattern jumped sharply. Why is the anomaly rated HIGH priority?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Priority is set by the log group's retention",
+          "correct": false,
+          "rationale": "Retention controls how long log events are kept. It plays no part in anomaly priority."
+        },
+        {
+          "id": "b",
+          "text": "INFO patterns are always ranked as HIGH",
+          "correct": false,
+          "rationale": "INFO is not a severity keyword. Patterns without keywords such as ERROR or WARN have severity NONE."
+        },
+        {
+          "id": "c",
+          "text": "Priority copies the group's top pattern severity",
+          "correct": false,
+          "rationale": "Priority is computed for each anomaly. It is not copied from the most severe pattern in the log group."
+        },
+        {
+          "id": "d",
+          "text": "Priority also weighs how far values deviate",
+          "correct": true,
+          "rationale": "Correct. Priority combines the pattern severity with the amount of deviation from expected values."
+        }
+      ],
+      "explanation": "Log anomaly detection uses two different ratings. Each pattern has a severity based only on keywords in the pattern, such as FATAL, ERROR and WARN; with none of these, severity is NONE. Each anomaly has a priority that is computed automatically from both the severity of the pattern and how far the observation deviates from expected values. A token value that suddenly rises by several hundred percent can therefore be HIGH priority even in an INFO-only pattern. Not every anomaly is a problem, and noisy ones can be suppressed.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/LogsAnomalyDetection.html",
+          "title": "Log anomaly detection - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0050",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A developer uses CloudWatch investigations in an account that has no configuration for it. Each investigation runs once and then completes, and the developer cannot accept or discard individual suggestions. What should the developer do to get these capabilities?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Turn on CloudWatch Application Signals",
+          "correct": false,
+          "rationale": "Application Signals can be added as a telemetry source after configuration. It does not enable accepting suggestions."
+        },
+        {
+          "id": "b",
+          "text": "Create a log anomaly detector for each group",
+          "correct": false,
+          "rationale": "Anomaly detectors monitor log groups for unusual patterns. They do not change how investigations behave."
+        },
+        {
+          "id": "c",
+          "text": "Configure CloudWatch investigations",
+          "correct": true,
+          "rationale": "Correct. Configuring the feature creates an investigation group, which adds accepting suggestions and ongoing investigations."
+        },
+        {
+          "id": "d",
+          "text": "Enable AWS X-Ray active tracing on services",
+          "correct": false,
+          "rationale": "X-Ray data improves topology mapping, but tracing alone does not add investigation features."
+        }
+      ],
+      "explanation": "CloudWatch investigations is a generative AI assistant that analyzes telemetry such as metrics, logs, deployment events, AWS Health events, CloudTrail change events and X-Ray traces to suggest root-cause hypotheses. It works without setup, but such investigations are tied to the signed-in user and run once. Configuring CloudWatch investigations creates an investigation group in the account. That adds the ability to accept or discard suggestions, keep investigations open until resolved, archive or reopen them, share them, run suggested runbooks and generate incident reports.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Investigations.html",
+          "title": "CloudWatch investigations - Amazon CloudWatch"
+        }
+      ]
+    }
+  ]
+}

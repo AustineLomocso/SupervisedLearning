@@ -875,6 +875,222 @@
           "title": "CloudWatch investigations - Amazon CloudWatch"
         }
       ]
+    },
+    {
+      "id": "dva-c03-4.1-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer's code calls PutItem on an Amazon DynamoDB table whose partition key is a number. The call fails with ValidationException, and the message says the key's data type does not match the table's key schema. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Retry the same request with exponential backoff",
+          "correct": false,
+          "rationale": "DynamoDB marks ValidationException as not OK to retry. Resending the unchanged request fails again with the same error."
+        },
+        {
+          "id": "b",
+          "text": "Correct the key's data type in the request",
+          "correct": true,
+          "rationale": "Correct. ValidationException covers missing parameters, out-of-range values and mismatched data types, so the request itself must be fixed."
+        },
+        {
+          "id": "c",
+          "text": "Increase the table's provisioned write capacity",
+          "correct": false,
+          "rationale": "Capacity problems appear as ProvisionedThroughputExceededException. More capacity does not fix a data type mismatch."
+        },
+        {
+          "id": "d",
+          "text": "Request an account throughput quota increase",
+          "correct": false,
+          "rationale": "Account-level throughput limits appear as RequestLimitExceeded. A quota increase does not change an invalid request."
+        }
+      ],
+      "explanation": "Every DynamoDB error has three parts: an HTTP status code, an exception name and a message. ValidationException is a 400 error returned when a required parameter is missing, a value is out of range or data types do not match, and its message names the part of the request at fault. DynamoDB lists it as not OK to retry, so the client must fix the request before sending it again. Throughput-related 400 errors such as ProvisionedThroughputExceededException differ: the request is valid, so it can be retried with backoff.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html",
+          "title": "Error handling with DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A script that runs outside AWS calls Amazon DynamoDB using credentials stored in a configuration file. Every request fails with UnrecognizedClientException and the message \"The Access Key ID or security token is invalid.\" What is the most likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The table is still in the CREATING state",
+          "correct": false,
+          "rationale": "A table that is too early in the CREATING state returns ResourceNotFoundException, not a credentials error."
+        },
+        {
+          "id": "b",
+          "text": "The request rate exceeds the table's capacity",
+          "correct": false,
+          "rationale": "Request rates that are too high return ProvisionedThroughputExceededException or ThrottlingException."
+        },
+        {
+          "id": "c",
+          "text": "A condition expression evaluated to false",
+          "correct": false,
+          "rationale": "A false condition returns ConditionalCheckFailedException. It has nothing to do with the access key."
+        },
+        {
+          "id": "d",
+          "text": "The access key ID or secret key is invalid",
+          "correct": true,
+          "rationale": "Correct. DynamoDB documents an invalid AWS access key ID or secret key as the most likely cause of UnrecognizedClientException."
+        }
+      ],
+      "explanation": "UnrecognizedClientException is a DynamoDB 400 error meaning the request signature is incorrect. The documentation names an invalid access key ID or secret access key as the most likely cause, for example a deleted or mistyped key in a configuration file. Matching the exception name to its cause is the fastest way to debug: ResourceNotFoundException points to a missing or still-creating table, ConditionalCheckFailedException to a false condition, and throttling exceptions to request rates. Check which credentials the client actually loads, then correct or rotate the key.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html",
+          "title": "Error handling with DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "An order service calls UpdateItem to decrement stock in an Amazon DynamoDB table. Occasionally the call returns InternalServerError (HTTP 500). The team must never decrement stock twice for one order. What should the service do before it retries the update?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Retry at once, since a 500 error means nothing was written",
+          "correct": false,
+          "rationale": "A 500 error on a write does not prove the write failed. Retrying blindly could apply the decrement twice."
+        },
+        {
+          "id": "b",
+          "text": "Assume the update was applied and skip the retry for the order",
+          "correct": false,
+          "rationale": "The write may also have failed. Skipping the retry could leave stock unchanged for a real order."
+        },
+        {
+          "id": "c",
+          "text": "Check the item's state or use a condition expression on retry",
+          "correct": true,
+          "rationale": "Correct. DynamoDB recommends reading the item before retrying a single-item write, or using a condition so the item stays correct either way."
+        },
+        {
+          "id": "d",
+          "text": "Switch the table to on-demand capacity, then resend the update",
+          "correct": false,
+          "rationale": "A 500 error is not a capacity problem, and changing capacity mode does not tell the service whether the first write applied."
+        }
+      ],
+      "explanation": "InternalServerError (HTTP 500) means DynamoDB could not process the request, and it is retryable. For a write, though, the operation may have succeeded or failed. For single-item writes such as PutItem, UpdateItem and DeleteItem, DynamoDB recommends reading the item state before retrying, or adding a condition expression so the item stays correct whether or not the first attempt applied. A condition on an expected value prevents a double decrement. TransactWriteItems is different: it supports a client request token, which makes retries idempotent.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html",
+          "title": "Error handling with DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0024",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A deployment script creates an Amazon DynamoDB table and immediately writes seed data to it. The first PutItem calls fail with ResourceNotFoundException, but the same writes succeed when the script runs them a few minutes later. What explains the failures?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The table was still being created",
+          "correct": true,
+          "rationale": "Correct. DynamoDB returns ResourceNotFoundException when a table does not exist or is too early in the CREATING state."
+        },
+        {
+          "id": "b",
+          "text": "The table's write capacity was exhausted",
+          "correct": false,
+          "rationale": "Exhausted capacity returns ProvisionedThroughputExceededException, not a resource-not-found error."
+        },
+        {
+          "id": "c",
+          "text": "The request signature was incomplete",
+          "correct": false,
+          "rationale": "An incomplete signature returns IncompleteSignatureException, and it would not fix itself a few minutes later."
+        },
+        {
+          "id": "d",
+          "text": "The item collection exceeded its size limit",
+          "correct": false,
+          "rationale": "ItemCollectionSizeLimitExceededException applies to tables with a local secondary index whose item collection passed 10 GB."
+        }
+      ],
+      "explanation": "ResourceNotFoundException is a 400 error with the message \"Requested resource not found.\" DynamoDB returns it when the requested table does not exist or is too early in the CREATING state. Creating a table is a control plane operation that finishes asynchronously, so code that writes right after CreateTable can hit this error even when the table name is correct. The fix is to wait until the table has finished creating before writing data. DynamoDB lists this error as not OK to retry unchanged, because the cause is the order of the client calls.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html",
+          "title": "Error handling with DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.1-0025",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer uses AWS STS to decode an encoded authorization failure message that an Amazon EC2 API call returned. Which information can the developer expect to find in the decoded message?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The caller's temporary security credentials",
+          "correct": false,
+          "rationale": "The decoded message does not include credentials. It describes the request and the reason it was denied."
+        },
+        {
+          "id": "b",
+          "text": "Whether an explicit deny caused the failure",
+          "correct": true,
+          "rationale": "Correct. The decoded message states whether the request was denied by an explicit deny or by the absence of an explicit allow."
+        },
+        {
+          "id": "c",
+          "text": "A policy statement that would allow the call",
+          "correct": false,
+          "rationale": "The message explains the failure but does not generate a policy fix. The developer decides what to change."
+        },
+        {
+          "id": "d",
+          "text": "The AWS CloudTrail event ID for the request",
+          "correct": false,
+          "rationale": "CloudTrail event IDs are not part of the decoded message. It lists the principal, action, resource and conditions."
+        },
+        {
+          "id": "e",
+          "text": "The condition key values from the request",
+          "correct": true,
+          "rationale": "Correct. The decoded message includes the values of condition keys in the context of the request."
+        }
+      ],
+      "explanation": "Some AWS operations, such as many Amazon EC2 actions, return an encoded message along with a Client.UnauthorizedOperation (HTTP 403) error. The message is encoded because it can contain privileged details the caller should not see. A principal that is allowed sts:DecodeAuthorizationMessage can decode it. The result shows whether the request was denied by an explicit deny or by the absence of an explicit allow, the principal, the requested action and resource, and the condition key values in the request context. These details point to the policy or condition that needs to change.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_DecodeAuthorizationMessage.html",
+          "title": "DecodeAuthorizationMessage - AWS Security Token Service"
+        }
+      ]
     }
   ]
 }

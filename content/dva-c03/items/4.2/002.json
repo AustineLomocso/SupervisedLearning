@@ -1,0 +1,1104 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "4.2",
+  "items": [
+    {
+      "id": "dva-c03-4.2-0026",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A Python AWS Lambda function logs with the standard logging library and uses the default log settings. In plain text format, its logger.info messages never appeared in CloudWatch Logs. A developer changed only the log format to JSON. Now the logger.info messages appear, but logger.debug messages still do not. What explains this change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The JSON format set the application log level to INFO",
+          "correct": true,
+          "rationale": "Switching to JSON without choosing a level makes Lambda set the application and system log levels to INFO, replacing the Python plain-text default of WARN."
+        },
+        {
+          "id": "b",
+          "text": "The JSON format set the application log level to DEBUG",
+          "correct": false,
+          "rationale": "If the level were DEBUG, the logger.debug messages would also appear, but they still do not."
+        },
+        {
+          "id": "c",
+          "text": "The JSON format turned off log-level filtering entirely",
+          "correct": false,
+          "rationale": "Filtering is still active, because DEBUG messages are filtered out at the INFO level."
+        },
+        {
+          "id": "d",
+          "text": "The JSON format records INFO entries as WARN entries",
+          "correct": false,
+          "rationale": "Lambda does not rewrite the level of a message. Each JSON entry keeps the level that the code assigned."
+        }
+      ],
+      "explanation": "For Python runtimes with the plain text log format, the default log-level setting is WARN, so INFO and DEBUG output is not sent to CloudWatch Logs. When you change a function to the JSON log format and do not set a log level, Lambda sets both the application log level and the system log level to INFO. Lambda then sends INFO and more severe entries, which is why logger.info messages appear while logger.debug messages are still filtered out. To see debug output, set the application log level to DEBUG.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-logformat.html",
+          "title": "Configuring JSON and plain text log formats - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer switched an AWS Lambda function from plain text to the JSON log format. New entries in the function's log group are JSON objects, but entries written last week are still plain text. A teammate asks how to convert the older entries. Which statement is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lambda rewrites older entries in the background within a day",
+          "correct": false,
+          "rationale": "Lambda does not rewrite stored log events. Existing entries keep the format they were written in."
+        },
+        {
+          "id": "b",
+          "text": "Older entries convert once the function is invoked again",
+          "correct": false,
+          "rationale": "Invoking the function only produces new log events. It does not change events that are already stored."
+        },
+        {
+          "id": "c",
+          "text": "Older entries convert when log group retention is changed",
+          "correct": false,
+          "rationale": "Retention controls how long log events are kept. It does not change the format of any entry."
+        },
+        {
+          "id": "d",
+          "text": "The format change affects only logs written after the change",
+          "correct": true,
+          "rationale": "Changing the log format does not affect logs already stored in CloudWatch Logs; only new logs use it."
+        }
+      ],
+      "explanation": "An AWS Lambda function's log format is a configuration setting that controls how Lambda writes new system and application log entries to CloudWatch Logs. It is not a migration tool. Changing the format from plain text to JSON does not affect logs already stored in CloudWatch Logs; only logs written after the change use the new format. Queries that span the change must therefore handle both formats, or the team must accept that older entries stay unstructured.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-logformat.html",
+          "title": "Configuring JSON and plain text log formats - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0028",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A Node.js AWS Lambda function uses the JSON log format and writes with console.log. Support engineers want to group the application log entries by function invocation in CloudWatch Logs Insights. Which key in each JSON entry should they group by?",
+      "options": [
+        {
+          "id": "a",
+          "text": "invocationId",
+          "correct": false,
+          "rationale": "Lambda JSON application logs do not contain an invocationId key."
+        },
+        {
+          "id": "b",
+          "text": "executionId",
+          "correct": false,
+          "rationale": "executionId is not one of the keys that Lambda adds to JSON application log entries."
+        },
+        {
+          "id": "c",
+          "text": "requestId",
+          "correct": true,
+          "rationale": "For Node.js, Python and .NET, each JSON application log entry carries requestId, the unique request ID of the invocation."
+        },
+        {
+          "id": "d",
+          "text": "record",
+          "correct": false,
+          "rationale": "The record key holds the contents of system log events (platform events), not an invocation identifier for application logs."
+        }
+      ],
+      "explanation": "When a Lambda function uses the JSON log format with a supported logging method, each application log entry is a JSON object with the keys timestamp, level, message and requestId (AWSrequestId for Java). The request ID is unique for each invocation, so grouping or filtering on it gathers every line one invocation wrote. System log entries use a different shape, with the keys time, type and record. Structured keys such as these are what make Logs Insights queries simple.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-logformat.html",
+          "title": "Configuring JSON and plain text log formats - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0029",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A Node.js AWS Lambda function uses the JSON log format with the application log level set to INFO. Frequent console.info messages make the log group expensive and noisy. In production, the team wants only warnings and errors from the function code to reach CloudWatch Logs, without changing code. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set only the function's system log level to WARN",
+          "correct": false,
+          "rationale": "The system log level filters the platform events that Lambda generates, not the messages that the function code writes."
+        },
+        {
+          "id": "b",
+          "text": "Set the function's application log level to WARN",
+          "correct": true,
+          "rationale": "With the JSON format, Lambda sends only application entries at WARN and more severe levels, so INFO messages are filtered out."
+        },
+        {
+          "id": "c",
+          "text": "Switch the function's log format to plain text",
+          "correct": false,
+          "rationale": "Plain text changes how entries look, not which ones are sent, and the team loses the structured JSON fields."
+        },
+        {
+          "id": "d",
+          "text": "Add a metric filter that matches WARN and ERROR",
+          "correct": false,
+          "rationale": "A metric filter turns matching events into a metric. It does not stop INFO events from being ingested and stored."
+        }
+      ],
+      "explanation": "Lambda log-level filtering lets you control which entries reach CloudWatch Logs without editing code. With the JSON log format, the function has two settings. The application log level filters the entries that your code writes, and the system log level filters the platform events that Lambda generates. Lambda sends only entries at the chosen level and more severe ones. Raising the application level to WARN in production cuts INFO noise and ingestion volume, while lowering it to DEBUG during troubleshooting adds detail.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-logformat.html",
+          "title": "Configuring JSON and plain text log formats - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0030",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "An application on Amazon EKS writes its logs to standard output. When pods are replaced, their logs are lost, and engineers cannot investigate past failures. The security team also requires audit logs of calls to the Kubernetes API server in CloudWatch Logs. Which actions meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run Fluent Bit as a DaemonSet to ship logs to CloudWatch",
+          "correct": true,
+          "rationale": "Kubernetes does not retain logs on its own; a log aggregator such as Fluent Bit runs as a DaemonSet and sends container logs to CloudWatch Logs."
+        },
+        {
+          "id": "b",
+          "text": "Install the Kubernetes Metrics Server in the EKS cluster",
+          "correct": false,
+          "rationale": "Metrics Server keeps CPU and memory usage in memory for autoscaling. It does not collect or store logs."
+        },
+        {
+          "id": "c",
+          "text": "Add liveness probes so that pods restart less frequently",
+          "correct": false,
+          "rationale": "Probes control restarts and traffic. They do not keep logs from pods that are replaced."
+        },
+        {
+          "id": "d",
+          "text": "Turn on EKS control plane logging for the audit log type",
+          "correct": true,
+          "rationale": "EKS control plane logs are not sent to CloudWatch Logs by default; enabling the audit log type delivers API server audit logs there."
+        },
+        {
+          "id": "e",
+          "text": "Turn on VPC Flow Logs for the subnets of the worker nodes",
+          "correct": false,
+          "rationale": "VPC Flow Logs record network traffic metadata, not application output or Kubernetes API audit records."
+        }
+      ],
+      "explanation": "Logging on Amazon EKS falls into two categories. Application logs come from pods; Kubernetes does not retain them automatically, so you run a log aggregator such as Fluent Bit, Fluentd or CloudWatch Container Insights as a DaemonSet to ship container logs from each node to a central store such as CloudWatch Logs. Control plane logs come from EKS itself in five types: API server, audit, authenticator, controller manager and scheduler. They are off by default, and you choose which types to send to CloudWatch Logs for each cluster.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+          "title": "Running highly-available applications - Amazon EKS"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0031",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A developer publishes a new custom metric with PutMetricData and immediately runs aws cloudwatch list-metrics, but the metric is not listed. A few minutes later, get-metric-statistics returns the data points that were published. What is the most likely explanation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A new metric can take some time to appear in list-metrics",
+          "correct": true,
+          "rationale": "CloudWatch can take up to 15 minutes to show a new metric in list-metrics, even after its statistics can be retrieved."
+        },
+        {
+          "id": "b",
+          "text": "A custom namespace must be created before metrics appear",
+          "correct": false,
+          "rationale": "CloudWatch creates a metric when PutMetricData is called with a new name; there is no separate namespace creation step."
+        },
+        {
+          "id": "c",
+          "text": "The list-metrics command returns only AWS service metrics",
+          "correct": false,
+          "rationale": "The list-metrics command also returns custom metrics. It simply takes longer to include a newly created one."
+        },
+        {
+          "id": "d",
+          "text": "A metric must have at least one dimension to be listed",
+          "correct": false,
+          "rationale": "Dimensions are optional. A metric without dimensions is listed once CloudWatch has processed it."
+        }
+      ],
+      "explanation": "When PutMetricData is called with a metric name that does not exist yet, CloudWatch creates the metric automatically. Data becomes available at different speeds for different calls. Statistics for a new metric can usually be retrieved with get-metric-statistics within about 2 minutes, but it can take up to 15 minutes before the metric appears in the results of list-metrics. A missing entry in list-metrics right after the first publish is therefore expected behavior, not a sign that the data was lost.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html",
+          "title": "Publish custom metrics (PutMetricData / EMF) - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0032",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A service publishes a custom metric named Latency with two dimensions, Service and Stage. A developer runs get-metric-statistics for the metric and specifies only the dimension Service=checkout. The command returns no data points, even though the service published data during that period. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Publish the metric again as a high-resolution metric",
+          "correct": false,
+          "rationale": "Resolution affects granularity, not how dimensions are matched. The query would still return nothing."
+        },
+        {
+          "id": "b",
+          "text": "Omit the namespace so that all namespaces are searched",
+          "correct": false,
+          "rationale": "The namespace is required to identify a metric. Removing it does not help match the dimensions."
+        },
+        {
+          "id": "c",
+          "text": "Specify values for both the Service and Stage dimensions",
+          "correct": true,
+          "rationale": "When a metric has several dimensions, get-metric-statistics needs a value for every defined dimension."
+        },
+        {
+          "id": "d",
+          "text": "Wait until the metric appears in the list-metrics output",
+          "correct": false,
+          "rationale": "The data was already published in the period, so waiting does not fix the missing Stage dimension."
+        }
+      ],
+      "explanation": "In CloudWatch, a metric is identified by its namespace, name and full set of dimensions. Each unique combination of dimension values is a separate metric. Because of this, get-metric-statistics requires a value for every dimension that the metric defines. A query with Service alone does not match data published with both Service and Stage. Use list-metrics to see which dimensions a metric has, then include all of them. The same exact match applies when alarms reference dimensioned metrics.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html",
+          "title": "Publish custom metrics (PutMetricData / EMF) - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0033",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A Java application on Amazon EC2 already emits application metrics in StatsD format to a local UDP port. The team wants these metrics in Amazon CloudWatch so that it can graph them and create alarms. The application code must not change. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run the AWS X-Ray daemon to forward the StatsD data",
+          "correct": false,
+          "rationale": "The X-Ray daemon relays trace segments to X-Ray. It does not collect StatsD metrics for CloudWatch."
+        },
+        {
+          "id": "b",
+          "text": "Create a CloudWatch Logs metric filter for the data",
+          "correct": false,
+          "rationale": "Metric filters read log events, but these metrics are sent to a UDP port, not to a log group."
+        },
+        {
+          "id": "c",
+          "text": "Create an EventBridge rule that forwards the metrics",
+          "correct": false,
+          "rationale": "EventBridge routes events between services. It cannot receive StatsD metrics from an instance."
+        },
+        {
+          "id": "d",
+          "text": "Install the CloudWatch agent with StatsD collection",
+          "correct": true,
+          "rationale": "The CloudWatch agent can receive StatsD metrics and publish them to CloudWatch, which needs no code changes."
+        }
+      ],
+      "explanation": "The CloudWatch agent collects metrics, logs and traces from Amazon EC2 instances, on-premises servers and containers. Beyond system metrics, its Classic configuration can receive custom metrics from StatsD and collectd and publish them to CloudWatch, by default in the CWAgent namespace, where they are billed as custom metrics. Applications that already emit StatsD can therefore reach CloudWatch with configuration only. The agent can also send OpenTelemetry data to the CloudWatch OTLP endpoints.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html",
+          "title": "Collect metrics, logs, and traces using the CloudWatch agent - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0034",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A Node.js AWS Lambda function emits custom metrics in embedded metric format through an older version of an open-source EMF client library. After the developer switched the function's log format from plain text to JSON, the log lines still reach CloudWatch Logs, but the custom metrics stopped updating. The team wants to keep the JSON format. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add cloudwatch:PutMetricData to the execution role",
+          "correct": false,
+          "rationale": "EMF metrics are extracted from logs and need only logs:PutLogEvents, so this permission does not fix parsing."
+        },
+        {
+          "id": "b",
+          "text": "Update the EMF client library to its latest version",
+          "correct": true,
+          "rationale": "Lambda guidance is to update Powertools and EMF libraries to the latest version so that CloudWatch can parse EMF logs in JSON format."
+        },
+        {
+          "id": "c",
+          "text": "Set the function's application log level to DEBUG",
+          "correct": false,
+          "rationale": "The log lines already arrive, so the log level is not what stops CloudWatch from recognizing the metrics."
+        },
+        {
+          "id": "d",
+          "text": "Publish the custom metrics as high-resolution metrics",
+          "correct": false,
+          "rationale": "Storage resolution does not affect whether CloudWatch can recognize the EMF entries in the logs."
+        }
+      ],
+      "explanation": "For Node.js functions that emit embedded metric format (EMF) logs, changing the Lambda log format to JSON can stop CloudWatch from recognizing the metrics, because the JSON format changes how log output is encoded. Lambda documentation tells teams that use Powertools for AWS Lambda (TypeScript) or the open-source EMF client libraries to update to the latest versions, which handle structured JSON logs, and to test metric compatibility after switching. Permissions and log levels are unrelated here, because the log events still arrive.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-logformat.html",
+          "title": "Configuring JSON and plain text log formats - AWS Lambda"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html",
+          "title": "Embedding metrics within logs - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0035",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A developer creates a metric filter on an existing log group to count PAYMENT_DECLINED events. The new metric shows no data for declines that happened last week. It also has gaps in minutes when logs arrive but no declines occur, which makes alarms unreliable. Which statements explain or fix these problems?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Metric filters skip events from before their creation",
+          "correct": true,
+          "rationale": "Filters do not retroactively filter data, so last week's declines never become data points."
+        },
+        {
+          "id": "b",
+          "text": "Set the metric filter's default value to 0",
+          "correct": true,
+          "rationale": "The default value is reported when logs arrive but nothing matches, so 0 fills the gaps."
+        },
+        {
+          "id": "c",
+          "text": "Assign a dimension to the metric so that gaps are filled",
+          "correct": false,
+          "rationale": "Dimensions split the metric into variations. A filter that has dimensions cannot have a default value."
+        },
+        {
+          "id": "d",
+          "text": "Store the metric as a high-resolution metric instead",
+          "correct": false,
+          "rationale": "Finer granularity does not add data for periods with no match, and it cannot reach past events."
+        },
+        {
+          "id": "e",
+          "text": "Turn on AWS X-Ray active tracing for the payment service",
+          "correct": false,
+          "rationale": "Tracing records request paths. It neither backfills the metric nor fills its gaps."
+        }
+      ],
+      "explanation": "A CloudWatch Logs metric filter turns matching log events into a numeric metric as the events are ingested. Filters do not retroactively filter data: only events that arrive after the filter is created produce data points. The default value is reported for periods when logs are ingested but no event matches; setting it to 0 prevents spotty metrics. If no logs at all arrive in a period, nothing is reported. Assigning dimensions to the metric prevents you from setting a default value.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html",
+          "title": "Creating metrics from log events using filters - Amazon CloudWatch Logs"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0036",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An AWS Lambda function emits a metric in embedded metric format with the dimensions Route and RequestId. The account's custom metric count has grown sharply, and costs have risen. The team needs latency per route and still wants to look up each request's details in CloudWatch Logs Insights. Which actions should the developer take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Remove RequestId from the dimensions in the metric definition",
+          "correct": true,
+          "rationale": "Each unique dimension combination creates a separate custom metric, so a per-request ID creates one metric per request."
+        },
+        {
+          "id": "b",
+          "text": "Call PutMetricData for each request with a RequestId dimension",
+          "correct": false,
+          "rationale": "This keeps the high-cardinality dimension and adds synchronous API calls, so the metric count stays high."
+        },
+        {
+          "id": "c",
+          "text": "Keep RequestId as a field in the log event, not as a dimension",
+          "correct": true,
+          "rationale": "The log event remains queryable in Logs Insights, so request details stay available without creating metrics."
+        },
+        {
+          "id": "d",
+          "text": "Aggregate the latency values into statistic sets every minute",
+          "correct": false,
+          "rationale": "Statistic sets reduce calls but do not change the dimensions, and they prevent percentile statistics."
+        },
+        {
+          "id": "e",
+          "text": "Publish the latency metric as a high-resolution metric",
+          "correct": false,
+          "rationale": "Resolution does not affect how many dimension combinations exist, so the metric count stays the same."
+        }
+      ],
+      "explanation": "Embedded metric format creates a custom metric for every unique combination of dimension values. Using a high-cardinality value such as a request ID as a dimension therefore creates one metric per request, which raises custom metric usage and cost. Keep dimensions to low-cardinality values such as route or status code. High-cardinality context still belongs in the log event itself: EMF keeps the full log entry in CloudWatch Logs, where Logs Insights can query it alongside the extracted metric.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html",
+          "title": "Embedding metrics within logs - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0037",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "An operations team uses AWS Systems Manager OpsCenter to track issues. It wants an OpsItem created automatically whenever an existing CloudWatch metric alarm on API error rate goes into the ALARM state, with the least custom work. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a Systems Manager OpsItem action to the alarm",
+          "correct": true,
+          "rationale": "A metric alarm can create an OpsItem in Systems Manager as one of its actions, so no custom code is needed."
+        },
+        {
+          "id": "b",
+          "text": "Create an AWS CloudTrail trail for the API calls",
+          "correct": false,
+          "rationale": "CloudTrail records API activity for auditing. It does not react to alarm state changes by creating OpsItems."
+        },
+        {
+          "id": "c",
+          "text": "Create an AWS X-Ray group for failing API requests",
+          "correct": false,
+          "rationale": "An X-Ray group filters traces and publishes trace metrics. It does not create OpsItems."
+        },
+        {
+          "id": "d",
+          "text": "Add a metric filter to the API access log group",
+          "correct": false,
+          "rationale": "A metric filter creates metrics from logs. It cannot respond to the alarm by creating an OpsItem."
+        }
+      ],
+      "explanation": "When a CloudWatch metric alarm changes state, it can run actions without any custom code. Supported actions include sending a notification to an Amazon SNS topic, performing an Amazon EC2 action or an EC2 Auto Scaling action, starting an investigation in CloudWatch, and creating an OpsItem or incident in AWS Systems Manager. Choosing the built-in OpsItem action is the least-effort way to open tracked operational work items whenever the alarm goes into ALARM.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+          "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0038",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A CloudWatch alarm on queue depth sends an email through Amazon SNS. During an incident, the alarm stays in the ALARM state for three hours, but the on-call engineer receives only one email. The engineer expected an email every few minutes. Why did only one email arrive?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The alarm invokes its actions only when its state changes",
+          "correct": true,
+          "rationale": "Alarm actions run on state transitions, so an alarm that stays in ALARM does not notify again."
+        },
+        {
+          "id": "b",
+          "text": "SNS drops repeated messages sent to an email subscription",
+          "correct": false,
+          "rationale": "SNS does not drop messages because they repeat. The alarm sent only one message."
+        },
+        {
+          "id": "c",
+          "text": "The alarm disables its own actions after the first send",
+          "correct": false,
+          "rationale": "Alarm actions stay enabled until someone calls DisableAlarmActions; they are not switched off by sending."
+        },
+        {
+          "id": "d",
+          "text": "The alarm stops evaluating the metric while in ALARM",
+          "correct": false,
+          "rationale": "The alarm keeps evaluating its metric. It just does not repeat actions while the state is unchanged."
+        }
+      ],
+      "explanation": "A CloudWatch alarm invokes its actions only when it changes state, for example from OK to ALARM. While the alarm stays in the same state, it keeps evaluating the metric but does not repeat its SNS notification. The exception is Auto Scaling actions, which the alarm keeps invoking once per minute while it remains in the new state. Teams that want reminders during a long incident need a separate mechanism, but most designs rely on the transition notifications to ALARM and back to OK.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+          "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0039",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A developer has created a CloudWatch alarm whose action publishes to an SNS topic that pages the on-call engineer. Before go-live, the team wants to confirm the paging path works end to end. It must not change the alarm's configuration or publish fake metric data. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Call DisableAlarmActions and then EnableAlarmActions",
+          "correct": false,
+          "rationale": "These calls only turn the alarm's actions off and on. They do not trigger a state change or a notification."
+        },
+        {
+          "id": "b",
+          "text": "Lower the alarm threshold until the alarm is triggered",
+          "correct": false,
+          "rationale": "Lowering the threshold changes the alarm configuration, which the team wants to avoid."
+        },
+        {
+          "id": "c",
+          "text": "Call SetAlarmState to set the alarm to the ALARM state",
+          "correct": true,
+          "rationale": "SetAlarmState temporarily changes the alarm state, which runs its actions and tests the SNS path."
+        },
+        {
+          "id": "d",
+          "text": "Call DescribeAlarmHistory to replay the last change",
+          "correct": false,
+          "rationale": "DescribeAlarmHistory only lists past state changes. It does not replay them or invoke actions."
+        }
+      ],
+      "explanation": "You can test a CloudWatch alarm by using the SetAlarmState API or the set-alarm-state CLI command to put it in any state. Because an alarm invokes actions when its state changes, setting it to ALARM sends the SNS notification just as a real breach would. The change is temporary: it lasts only until the next alarm evaluation, when the alarm returns to the state that the metric supports. This tests the notification path without changing thresholds or injecting fake data.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+          "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0040",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "An AWS CloudFormation template creates a CloudWatch alarm before the application first publishes its custom metric. The alarm specifies the namespace Shop and the metric name OrdersFailed. The application publishes OrdersFailed with the dimension Environment=prod. Days later, failures are being published, but the alarm has never evaluated any data. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Delete the alarm and create it again with the same settings",
+          "correct": false,
+          "rationale": "A new alarm with the same settings still lacks the dimension, so it still watches a different metric."
+        },
+        {
+          "id": "b",
+          "text": "Add the dimension Environment=prod to the alarm definition",
+          "correct": true,
+          "rationale": "An alarm for a custom metric must include all of the metric's dimensions, along with its namespace and name."
+        },
+        {
+          "id": "c",
+          "text": "Publish the OrdersFailed metric as a high-resolution metric",
+          "correct": false,
+          "rationale": "Resolution does not change which metric the alarm points to, so it would still see no data."
+        },
+        {
+          "id": "d",
+          "text": "Change the alarm period to a multiple of 60 seconds",
+          "correct": false,
+          "rationale": "The alarm sees no data at all, which a different period cannot fix while the dimension is missing."
+        }
+      ],
+      "explanation": "CloudWatch lets you create an alarm for a custom metric before the metric exists, which suits infrastructure-as-code templates. For the alarm to be valid, the definition must include the namespace, the metric name and all of the metric's dimensions. A metric is identified by its full set of dimensions, so OrdersFailed with Environment=prod is a different metric from OrdersFailed with no dimensions. An alarm that omits the dimension watches a metric that never receives data, so it stays in INSUFFICIENT_DATA.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+          "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html",
+          "title": "Publish custom metrics (PutMetricData / EMF) - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0041",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A team creates a CloudWatch composite alarm that goes into ALARM only when both a latency alarm and an error-rate alarm are in ALARM. A developer is choosing the actions that the composite alarm will run when it goes into ALARM. Which actions can the composite alarm perform?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Send a notification to an Amazon SNS topic",
+          "correct": true,
+          "rationale": "Composite alarms can send Amazon SNS notifications when they change state."
+        },
+        {
+          "id": "b",
+          "text": "Stop an Amazon EC2 instance",
+          "correct": false,
+          "rationale": "Composite alarms cannot perform EC2 actions; only metric alarms can."
+        },
+        {
+          "id": "c",
+          "text": "Create an OpsItem in AWS Systems Manager",
+          "correct": true,
+          "rationale": "Composite alarms can create Systems Manager OpsItems when they go into ALARM."
+        },
+        {
+          "id": "d",
+          "text": "Run a scaling policy for an EC2 Auto Scaling group",
+          "correct": false,
+          "rationale": "Composite alarms cannot perform Auto Scaling actions; a metric alarm must do that."
+        },
+        {
+          "id": "e",
+          "text": "Create an incident in AWS Systems Manager",
+          "correct": true,
+          "rationale": "Composite alarms can create Systems Manager incidents when they go into ALARM."
+        },
+        {
+          "id": "f",
+          "text": "Reboot an Amazon EC2 instance",
+          "correct": false,
+          "rationale": "Rebooting an instance is an EC2 action, which composite alarms do not support."
+        }
+      ],
+      "explanation": "A composite alarm uses a rule expression over the states of other alarms, such as ALARM(latency) AND ALARM(errors), and reduces noise by alerting only when the combined condition is true. Its actions are narrower than a metric alarm's. Composite alarms can send Amazon SNS notifications when they change state, and can start investigations or create Systems Manager OpsItems or incidents when they go into ALARM. They cannot perform EC2 actions or Auto Scaling actions, so those stay on the underlying metric alarms.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+          "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0042",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer instruments an order service with the AWS X-Ray SDK. For debugging, the team wants to store the full order object, which includes nested lists of line items, with each trace. Nobody needs to search or filter traces by this data. How should the developer record the order object?",
+      "options": [
+        {
+          "id": "a",
+          "text": "As an annotation on the segment",
+          "correct": false,
+          "rationale": "Annotations are simple indexed key-value pairs for filter expressions. They cannot hold nested objects and lists."
+        },
+        {
+          "id": "b",
+          "text": "As a new X-Ray group for orders",
+          "correct": false,
+          "rationale": "A group is a saved filter expression over traces. It does not store data inside a trace."
+        },
+        {
+          "id": "c",
+          "text": "As metadata on the segment",
+          "correct": true,
+          "rationale": "Metadata accepts values of any type, including objects and lists, and is stored but not indexed for search."
+        },
+        {
+          "id": "d",
+          "text": "As an X-Ray sampling rule",
+          "correct": false,
+          "rationale": "Sampling rules decide which requests are recorded. They do not attach data to a trace."
+        }
+      ],
+      "explanation": "AWS X-Ray offers two ways to add your own data to segments and subsegments. Annotations are simple key-value pairs that X-Ray indexes, so you can use them in filter expressions and to group traces, up to 50 per trace. Metadata are key-value pairs whose values can be any type, including objects and lists, but they are not indexed. Use annotations for fields you search by, such as a customer tier, and metadata for detail you only want to read when inspecting a trace.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0043",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A checkout service is instrumented with AWS X-Ray. During an outage, a downstream payment API returns HTTP 503 Service Unavailable to the service. How does X-Ray classify these responses in the trace data?",
+      "options": [
+        {
+          "id": "a",
+          "text": "As an error, for a client-side problem",
+          "correct": false,
+          "rationale": "X-Ray uses Error for 400-series client errors, and 503 is a 500-series status code."
+        },
+        {
+          "id": "b",
+          "text": "As a throttle, for a rate limit response",
+          "correct": false,
+          "rationale": "X-Ray uses Throttle for 429 Too Many Requests responses, not for 503 responses."
+        },
+        {
+          "id": "c",
+          "text": "As a timeout, for a slow downstream call",
+          "correct": false,
+          "rationale": "Timeout is not one of the categories X-Ray uses for HTTP responses in trace data."
+        },
+        {
+          "id": "d",
+          "text": "As a fault, for a server-side problem",
+          "correct": true,
+          "rationale": "X-Ray classifies 500-series server errors, such as 503, as faults."
+        }
+      ],
+      "explanation": "AWS X-Ray tracks errors from your own code and from downstream services, and sorts them into three categories. Error covers client errors (400-series status codes). Fault covers server faults (500-series status codes). Throttle covers throttling errors (429 Too Many Requests). The trace map and trace details use these categories, so a node with many faults points to a server-side problem in that service. When an exception occurs, the X-Ray SDK also records its details, including the stack trace if available.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0044",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "An application is traced with AWS X-Ray. The team wants a CloudWatch alarm on the number of /checkout requests that take longer than 3 seconds, using the trace data that X-Ray already collects and the least effort. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Record the response time as an annotation on each segment",
+          "correct": false,
+          "rationale": "Annotations make traces searchable, but they do not publish a CloudWatch metric to alarm on."
+        },
+        {
+          "id": "b",
+          "text": "Create an X-Ray sampling rule for slow /checkout requests",
+          "correct": false,
+          "rationale": "Sampling rules decide which requests are recorded. They do not count matching traces in CloudWatch."
+        },
+        {
+          "id": "c",
+          "text": "Create an X-Ray group that filters for the slow requests",
+          "correct": true,
+          "rationale": "A group checks incoming traces against its filter expression and publishes a matching-trace count to CloudWatch."
+        },
+        {
+          "id": "d",
+          "text": "Record the response time as metadata on each segment",
+          "correct": false,
+          "rationale": "Metadata is not indexed and does not produce CloudWatch metrics, so it cannot drive an alarm."
+        }
+      ],
+      "explanation": "An AWS X-Ray group is defined by a filter expression, such as one that matches a URL and a response time threshold. Once the group exists, X-Ray checks incoming traces against the expression as they are stored. The group gets its own service graph and trace summaries, and X-Ray publishes metrics for the number of matching traces to Amazon CloudWatch every minute, which you can alarm on. Changing a group's filter applies only to later traces, not to data that is already recorded.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0045",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "Clients invoke an AWS Lambda function through the alias prod, which points to published version 7. A developer turned on active tracing in the Lambda console, which also added the X-Ray permissions to the execution role. Test calls to $LATEST now produce traces, but requests through prod still do not. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Turn on active tracing in the configuration of version 7",
+          "correct": false,
+          "rationale": "Tracing mode is part of a version's configuration and cannot be changed on a published version."
+        },
+        {
+          "id": "b",
+          "text": "Attach AWSXRayDaemonWriteAccess to the execution role",
+          "correct": false,
+          "rationale": "The console already added the permissions, and $LATEST traces prove the role can send trace data."
+        },
+        {
+          "id": "c",
+          "text": "Add an X-Ray sampling rule for the function at a 100% rate",
+          "correct": false,
+          "rationale": "The sampling rate for Lambda functions cannot be configured, and the problem is the tracing mode."
+        },
+        {
+          "id": "d",
+          "text": "Publish a new version and point the prod alias at it",
+          "correct": true,
+          "rationale": "A newly published version captures the current Active tracing setting, so traffic through prod is traced."
+        }
+      ],
+      "explanation": "An AWS Lambda function's tracing mode is part of the version-specific configuration that is fixed when you publish a version. You cannot change the tracing mode of a published version. Turning on Active tracing changes only the unpublished $LATEST configuration, so an alias that points to an older version keeps its PassThrough behavior and sends no traces. To trace production traffic, publish a new version that includes the Active setting and update the alias to point to it.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html",
+          "title": "Visualize Lambda Event Function invocations using AWS X-Ray - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0046",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A company runs about 40 microservices on Amazon EKS, written in four programming languages. The team needs distributed tracing to find bottlenecks between services and wants to make as few application code changes as possible. Which approach should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add the AWS X-Ray SDK to the code of every microservice",
+          "correct": false,
+          "rationale": "SDK instrumentation works but requires code changes in each service and language, plus libraries to maintain."
+        },
+        {
+          "id": "b",
+          "text": "Use a service mesh whose proxies add the tracing headers",
+          "correct": true,
+          "rationale": "Mesh sidecar proxies can add the headers for distributed tracing with minimal changes to application code."
+        },
+        {
+          "id": "c",
+          "text": "Create an AWS CloudTrail trail for the cluster's API calls",
+          "correct": false,
+          "rationale": "CloudTrail records AWS API activity. It does not trace requests between microservices."
+        },
+        {
+          "id": "d",
+          "text": "Turn on VPC Flow Logs for the subnets of the worker nodes",
+          "correct": false,
+          "rationale": "Flow logs capture network traffic metadata, not request-level traces with per-service timing."
+        }
+      ],
+      "explanation": "Distributed tracing shows how a request flows across services and where the time goes. On Amazon EKS there are two ways to add it. Code-level tracing with shared libraries means changing every service, which is harder when services use several languages. A service mesh such as Istio or Linkerd runs a proxy beside each service that can add HTTP headers for distributed tracing with minimal code changes. Tracing tools such as AWS X-Ray support both approaches, so a team can adopt a mesh later without switching tools.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+          "title": "Running highly-available applications - Amazon EKS"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0047",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "An application on Amazon EC2 is instrumented with the AWS X-Ray SDK and sends order messages to an Amazon SQS queue. An AWS Lambda function in the default tracing mode processes the queue. The team wants one end-to-end trace from producer to function and must be able to search traces by orderId in the console. Which actions should the developer take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Turn on active tracing for the Lambda function",
+          "correct": true,
+          "rationale": "Without Active tracing, Lambda uses PassThrough mode and does not send traces, so the function never appears."
+        },
+        {
+          "id": "b",
+          "text": "Record the orderId as metadata in the function",
+          "correct": false,
+          "rationale": "Metadata is not indexed, so it cannot be used to search traces in the console."
+        },
+        {
+          "id": "c",
+          "text": "Record the orderId as an annotation in the function",
+          "correct": true,
+          "rationale": "Annotations are indexed for filter expressions, so traces can be searched by orderId."
+        },
+        {
+          "id": "d",
+          "text": "Add an X-Ray sampling rule for the function at 100%",
+          "correct": false,
+          "rationale": "The X-Ray sampling rate for Lambda functions cannot be configured, and sampling does not enable search."
+        },
+        {
+          "id": "e",
+          "text": "Keep PassThrough mode and forward the tracing header",
+          "correct": false,
+          "rationale": "In PassThrough mode, Lambda propagates the header but sends no traces, even for sampled requests."
+        }
+      ],
+      "explanation": "With Active tracing, Lambda sends trace segments for sampled invocations, and traces from upstream message producers such as Amazon SQS are linked automatically to traces from the downstream Lambda function, which gives an end-to-end view. In the default PassThrough mode, Lambda only forwards the tracing header and sends no traces on its own. Inside the handler, the X-Ray SDK can add annotations, which are indexed for filter expressions, and metadata, which are not. Search fields such as orderId therefore belong in annotations.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html",
+          "title": "Visualize Lambda Event Function invocations using AWS X-Ray - AWS Lambda"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html",
+          "title": "AWS X-Ray concepts - AWS X-Ray"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0048",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A web service on Amazon EKS has an HTTP GET liveness probe on /healthz. After a configuration change, /healthz returns an HTTP 302 redirect instead of HTTP 200. How does the kubelet treat these probe responses?",
+      "options": [
+        {
+          "id": "a",
+          "text": "As failures, because only a 200 response counts as healthy",
+          "correct": false,
+          "rationale": "The kubelet accepts any response code from 200 through 399 as a success, not only 200."
+        },
+        {
+          "id": "b",
+          "text": "As readiness failures, so traffic stops but pods keep running",
+          "correct": false,
+          "rationale": "This is a liveness probe, and a 302 response counts as a success for HTTP probes."
+        },
+        {
+          "id": "c",
+          "text": "As unknown results, so the kubelet retries with a TCP probe",
+          "correct": false,
+          "rationale": "The kubelet uses the probe mechanism that was configured. It does not switch to a TCP probe."
+        },
+        {
+          "id": "d",
+          "text": "As successes, because responses from 200 to 399 are healthy",
+          "correct": true,
+          "rationale": "For HTTP probes, the kubelet considers the pod healthy when it responds with a code between 200 and 399."
+        }
+      ],
+      "explanation": "An HTTP GET probe asks the kubelet to send a request to a path and port in the container. If the response code is between 200 and 399, the kubelet considers the container healthy; any other result counts as a failure. For a liveness probe, repeated failures make the kubelet terminate the container so it can be replaced. Knowing the success range helps when a health endpoint starts redirecting or returning errors after a change.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+          "title": "Running highly-available applications - Amazon EKS"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0049",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "An application on Amazon EKS uses an exec liveness probe that runs a diagnostic shell script inside the container. Under load, the script sometimes keeps running after the probe's timeoutSeconds value expires. Worker nodes then build up defunct processes and later fail. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Raise initialDelaySeconds on the exec liveness probe",
+          "correct": false,
+          "rationale": "This only delays the first probe. Later runs of the script can still overrun the timeout."
+        },
+        {
+          "id": "b",
+          "text": "Make sure the script exits before timeoutSeconds expires",
+          "correct": true,
+          "rationale": "EKS guidance is that an exec command must exit before timeoutSeconds expires, or nodes accumulate defunct processes."
+        },
+        {
+          "id": "c",
+          "text": "Change the exec probe from a liveness to a readiness probe",
+          "correct": false,
+          "rationale": "A readiness probe runs the same script and can leave the same defunct processes on the node."
+        },
+        {
+          "id": "d",
+          "text": "Add a PodDisruptionBudget for the application's pods",
+          "correct": false,
+          "rationale": "A PodDisruptionBudget limits voluntary evictions. It does not stop a probe script from overrunning."
+        }
+      ],
+      "explanation": "The kubelet can check container health with an HTTP GET request, a TCP socket, or an exec command run inside the container. Exec probes are flexible, but they carry an operational risk. If the command does not exit before the probe's timeoutSeconds value expires, the node can build up defunct processes, which can eventually lead to node failure. Keep exec health scripts short and bounded, or use an HTTP or TCP probe when the application exposes one.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+          "title": "Running highly-available applications - Amazon EKS"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-4.2-0050",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A Go service on Amazon EKS always takes about 10 seconds to start, and the time is consistent from one start to the next. Its liveness probe begins checking at once, fails during start-up, and the kubelet restarts the container in a loop. The team wants the fix that EKS best practices recommend for a known, predictable start-up time. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set initialDelaySeconds on the liveness and readiness probes",
+          "correct": true,
+          "rationale": "EKS guidance is to use initialDelaySeconds on the probes when an application's start-up time is known."
+        },
+        {
+          "id": "b",
+          "text": "Add a startup probe that allows up to several minutes to start",
+          "correct": false,
+          "rationale": "EKS guidance reserves startup probes for start-up times that are unpredictable, not a known 10 seconds."
+        },
+        {
+          "id": "c",
+          "text": "Replace the liveness probe with a readiness probe only",
+          "correct": false,
+          "rationale": "Without a liveness probe, deadlocked containers would never be restarted after start-up."
+        },
+        {
+          "id": "d",
+          "text": "Add a PodDisruptionBudget that keeps one pod available",
+          "correct": false,
+          "rationale": "A PodDisruptionBudget limits voluntary evictions. It does not delay the liveness probe."
+        }
+      ],
+      "explanation": "Probes that start too early fail while an application is still starting, and a failing liveness probe restarts the container. EKS best practices give two tools. When the start-up time is known and consistent, such as 10 seconds, set initialDelaySeconds on the liveness and readiness probes. When the start-up time is unpredictable, add a startup probe: until it succeeds, the other probes are disabled, and if it still fails after the configured maximum time, the pod is terminated and replaced.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eks/latest/best-practices/application.html",
+          "title": "Running highly-available applications - Amazon EKS"
+        }
+      ]
+    }
+  ]
+}
