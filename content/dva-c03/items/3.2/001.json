@@ -871,6 +871,232 @@
           "title": "Building a gated review pipeline for AI coding agents on AWS | AWS DevOps & Developer Productivity Blog"
         }
       ]
+    },
+    {
+      "id": "dva-c03-3.2-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer is writing the first Jest test for an AWS CDK stack in TypeScript. The test must check resources in the AWS CloudFormation template that the stack synthesizes. Which call prepares the stack for fine-grained assertions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Template.fromStack(stack)",
+          "correct": true,
+          "rationale": "Correct. Template.fromStack synthesizes the stack and returns a Template object whose methods, such as hasResourceProperties, make assertions."
+        },
+        {
+          "id": "b",
+          "text": "Capture.asObject(stack)",
+          "correct": false,
+          "rationale": "Capture retains a value found during a match so it can be inspected later. It does not synthesize a stack."
+        },
+        {
+          "id": "c",
+          "text": "Match.objectEquals(stack)",
+          "correct": false,
+          "rationale": "Match.objectEquals is a strict matcher that is passed to assertion methods. It does not produce a template from a stack."
+        },
+        {
+          "id": "d",
+          "text": "Stack.of(stack)",
+          "correct": false,
+          "rationale": "Stack.of looks up the stack that contains a construct. It does not synthesize a template to assert against."
+        }
+      ],
+      "explanation": "Fine-grained CDK tests assert against the AWS CloudFormation template that a stack synthesizes, so the first step in each test is to synthesize it. The assertions module in aws-cdk-lib provides the Template class: Template.fromStack(stack) returns an object with methods such as hasResourceProperties() and resourceCountIs(). The Match class supplies matchers that change how strictly values are compared, and the Capture class keeps values found during a match. The tests run in ordinary frameworks, such as Jest for TypeScript or Pytest for Python, with the usual test command.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cdk/v2/guide/testing.html",
+          "title": "Testing AWS CDK applications - AWS Cloud Development Kit (AWS CDK) v2"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A company publishes a REST API in Amazon API Gateway. The product owner wants a GET request on the API root resource to return a short page that describes the API and links to its resources. No backend resource may be deployed for this page. Which integration type should the developer use for the method?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An HTTP proxy integration",
+          "correct": false,
+          "rationale": "An HTTP proxy integration forwards the request to a web host, which is a backend that would have to be deployed."
+        },
+        {
+          "id": "b",
+          "text": "A Lambda proxy integration",
+          "correct": false,
+          "rationale": "A Lambda proxy integration needs a Lambda function to build the page, which is a backend resource."
+        },
+        {
+          "id": "c",
+          "text": "A mock integration",
+          "correct": true,
+          "rationale": "Correct. A mock integration lets API Gateway itself generate the response, and AWS names an API landing page as one of its uses."
+        },
+        {
+          "id": "d",
+          "text": "A private VPC link integration",
+          "correct": false,
+          "rationale": "A VPC link connects API Gateway to resources in a VPC, so it also requires a deployed backend."
+        }
+      ],
+      "explanation": "Mock integrations make API Gateway return responses directly, with no integration backend. AWS describes two main uses. One is unblocking dependent teams that need to work against an API before development of the real service is complete. The other is a landing page that gives an overview of the API and navigation to its resources, served from the GET method on the root resource. The developer controls the result through the integration request mapping template, which selects a status code, and the integration response, which supplies the body.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-mock-integration.html",
+          "title": "Mock integrations for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A developer wants to save a few JSON test events for a Lambda function in the Lambda console and reuse them next week. The events are for the developer alone, and the developer has no Amazon EventBridge schema registry permissions. Which kind of test event should the developer create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A shareable test event",
+          "correct": false,
+          "rationale": "Shareable test events are stored in an EventBridge schema registry and require schema registry permissions, which the developer lacks."
+        },
+        {
+          "id": "b",
+          "text": "A private test event",
+          "correct": true,
+          "rationale": "Correct. Private test events are visible only to their creator and need no extra permissions. Up to 10 can be saved per function."
+        },
+        {
+          "id": "c",
+          "text": "An unsaved test event",
+          "correct": false,
+          "rationale": "An unsaved test event is kept only for the current console session, so it will not be available next week."
+        },
+        {
+          "id": "d",
+          "text": "A schema in a custom registry",
+          "correct": false,
+          "rationale": "Lambda reads shareable events only from its own lambda-testevent-schemas registry, and this approach also needs registry permissions."
+        }
+      ],
+      "explanation": "In the Lambda console, a test event is JSON input, and choosing Test invokes the function synchronously with it. Saved events are either private or shareable. Private events are available only to the person who created them, need no additional permissions, and up to 10 can be saved per function. Shareable events can be used and edited by other users in the same account; Lambda stores them as schemas in the EventBridge registry lambda-testevent-schemas, so users need schema registry permissions. Choosing Test without saving creates an event that lasts only for the session.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/testing-functions.html",
+          "title": "Testing Lambda Event Functions in the console - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0024",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A team deploys a Lambda function with an AWS SAM template. On every deployment of new code, the team wants SAM to publish a new function version, point an alias named live at it, and use AWS CodeDeploy to shift traffic to the new version gradually. Which two function properties should the team set in the template?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DeadLetterQueue",
+          "correct": false,
+          "rationale": "DeadLetterQueue configures where failed asynchronous events are sent. It does not publish versions or shift traffic."
+        },
+        {
+          "id": "b",
+          "text": "AutoPublishAlias",
+          "correct": true,
+          "rationale": "Correct. AutoPublishAlias creates the alias, publishes a new version when the code changes, and points the alias at that version."
+        },
+        {
+          "id": "c",
+          "text": "Layers",
+          "correct": false,
+          "rationale": "Layers attach shared libraries to the function. They have no role in versioning or deployment strategy."
+        },
+        {
+          "id": "d",
+          "text": "DeploymentPreference",
+          "correct": true,
+          "rationale": "Correct. DeploymentPreference sets how CodeDeploy shifts traffic to the new version, for example Linear10PercentEvery2Minutes."
+        },
+        {
+          "id": "e",
+          "text": "ProvisionedConcurrencyConfig",
+          "correct": false,
+          "rationale": "Provisioned concurrency keeps execution environments initialized. It does not publish versions or shift traffic."
+        }
+      ],
+      "explanation": "Weighted aliases are the mechanism behind gradual Lambda deployments, and AWS SAM can manage them for you. AutoPublishAlias names an alias, such as live; when SAM detects new function code it publishes a new version and updates the alias. DeploymentPreference adds a CodeDeploy application and deployment group that move traffic from the old version to the new one at a configured pace, such as Linear10PercentEvery2Minutes, and roll back if needed. Together they turn every deployment into a controlled test of the new version on a growing share of real traffic.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html",
+          "title": "Implement Lambda canary deployments using a weighted alias - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0025",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A team adopts AWS's gated review guidance for AI coding agents. It wants formatting, lint, type checks and secrets scanning to catch defects before a pull request exists, and it also wants a failing check to block the merge even if a developer skipped the local run. Which two mechanisms should run these gates?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kiro agent hooks that run on file save",
+          "correct": true,
+          "rationale": "Correct. Hooks run the gates in the developer environment on events such as file save, catching defects before a pull request exists."
+        },
+        {
+          "id": "b",
+          "text": "Kiro steering files that list the checks",
+          "correct": false,
+          "rationale": "Steering files give the agent persistent context about conventions. They describe standards but do not run or enforce checks."
+        },
+        {
+          "id": "c",
+          "text": "AWS CodeBuild as a required status check",
+          "correct": true,
+          "rationale": "Correct. Running the same gates in CodeBuild on every pull request as a required status check blocks the merge when a gate fails."
+        },
+        {
+          "id": "d",
+          "text": "A CodePipeline manual approval action",
+          "correct": false,
+          "rationale": "A manual approval records a human decision after merge. It does not run lint, type or secrets checks."
+        },
+        {
+          "id": "e",
+          "text": "An AI review panel seat for style",
+          "correct": false,
+          "rationale": "The guidance says not to use AI to review what a rule can catch; deterministic gates handle formatting and lint."
+        }
+      ],
+      "explanation": "AWS's gated review pattern runs the same fast, deterministic, hard-fail gates in two places. In the developer environment, Kiro agent hooks run them on file save and task completion, where fixing a defect is cheapest. In the pipeline, the same gates run in AWS CodeBuild on every pull request as a required status check, so nothing reaches review on the strength of a local run alone. Deterministic gates run before AI review, so the AI reviewers see mechanically clean code and spend their effort on semantics instead of style.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/blogs/devops/building-a-gated-review-pipeline-for-ai-coding-agents-on-aws/",
+          "title": "Building a gated review pipeline for AI coding agents on AWS | AWS DevOps & Developer Productivity Blog"
+        },
+        {
+          "url": "https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/",
+          "title": "Amazon Q Developer end-of-support announcement | AWS DevOps & Developer Productivity Blog"
+        }
+      ]
     }
   ]
 }

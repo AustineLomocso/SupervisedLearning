@@ -1,0 +1,1090 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "3.2",
+  "items": [
+    {
+      "id": "dva-c03-3.2-0026",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A security team requires a CDK unit test that fails if a state machine's IAM role trust policy ever gains any property beyond the ones the team expects. The current test uses hasResourceProperties with a plain object, and it still passes when an extra property is added. What should the developer change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Wrap the expected value in Match.objectLike",
+          "correct": false,
+          "rationale": "Match.objectLike performs the same partial match as the default, so extra properties would still pass."
+        },
+        {
+          "id": "b",
+          "text": "Replace the expected value with Match.anyValue",
+          "correct": false,
+          "rationale": "Match.anyValue is the most lenient matcher and accepts any value, which weakens the test further."
+        },
+        {
+          "id": "c",
+          "text": "Assert the role count with resourceCountIs",
+          "correct": false,
+          "rationale": "resourceCountIs checks how many resources of a type exist. It does not inspect the trust policy."
+        },
+        {
+          "id": "d",
+          "text": "Wrap the expected value in Match.objectEquals",
+          "correct": true,
+          "rationale": "Correct. Match.objectEquals requires an exact match, so any additional property makes the assertion fail."
+        }
+      ],
+      "explanation": "By default, hasResourceProperties does a partial match: the listed properties must exist with the given values, but the resource may have other properties that are not tested. Matchers from the Match class change this behavior and can be nested, ranging from lenient (Match.anyValue) to strict (Match.objectEquals). Wrapping an object in Match.objectEquals requires the template value to match it exactly. Nesting Match.anyValue inside it lets one part, such as a Region-specific service principal, vary while the rest stays strict.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cdk/v2/guide/testing.html",
+          "title": "Testing AWS CDK applications - AWS Cloud Development Kit (AWS CDK) v2"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer tests a CDK stack that contains an AWS Step Functions state machine. In the synthesized template, the state machine's definition is a JSON document stored as a string in the DefinitionString property. The test must assert that StartAt equals ValidateOrder. Which matcher lets the assertion inspect fields inside that string?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Match.serializedJson",
+          "correct": true,
+          "rationale": "Correct. Match.serializedJson parses a JSON string property so nested matchers can check fields inside it, such as StartAt."
+        },
+        {
+          "id": "b",
+          "text": "Match.stringLikeRegexp",
+          "correct": false,
+          "rationale": "A regular expression compares the raw text and is brittle for structured JSON. It does not parse fields."
+        },
+        {
+          "id": "c",
+          "text": "Match.arrayWith",
+          "correct": false,
+          "rationale": "Match.arrayWith checks that an array contains given elements. The definition is a string, not an array."
+        },
+        {
+          "id": "d",
+          "text": "Match.absent",
+          "correct": false,
+          "rationale": "Match.absent asserts that a key is missing. It cannot check the value of StartAt."
+        }
+      ],
+      "explanation": "Many CloudFormation resources hold serialized JSON as a string, for example a Step Functions definition written in the Amazon States Language. A plain object comparison cannot see inside a string, so the CDK assertions module provides Match.serializedJson(). It parses the string and applies a nested pattern to the result, which can itself use matchers such as Match.objectEquals or Match.absent. This keeps the test focused on the fields that matter, like StartAt and the state types, instead of comparing an exact string.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cdk/v2/guide/testing.html",
+          "title": "Testing AWS CDK applications - AWS Cloud Development Kit (AWS CDK) v2"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0028",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A CDK test must confirm two facts about a state machine: its StartAt value begins with the word Start, and that value names a state that exists in its States object. The developer doesn't know the exact StartAt value when writing the test. What should the developer use to read the value and compare it with the other property?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Match.anyValue in place of StartAt",
+          "correct": false,
+          "rationale": "Match.anyValue accepts any value but does not keep it, so the test cannot compare it with the States object."
+        },
+        {
+          "id": "b",
+          "text": "A Capture object in place of StartAt",
+          "correct": true,
+          "rationale": "Correct. Capture retains the matched value, which the test reads with asString() and compares with the captured States object."
+        },
+        {
+          "id": "c",
+          "text": "A snapshot of the full template",
+          "correct": false,
+          "rationale": "A snapshot compares the whole template with a stored baseline. It cannot express a rule about how two properties relate."
+        },
+        {
+          "id": "d",
+          "text": "Match.objectEquals around the definition",
+          "correct": false,
+          "rationale": "Match.objectEquals needs the exact expected value in advance, which the developer does not know."
+        }
+      ],
+      "explanation": "Sometimes a test must check that a property follows a format, or equals another property, without knowing the value in advance. The CDK assertions module's Capture class handles this. Put a Capture instance where a value would go in hasResourceProperties, nested inside matchers such as Match.serializedJson and Match.objectLike, and the matched value is retained. Methods such as asString(), asNumber() and asObject() then return it for ordinary test-framework checks, for example a regular expression on the start state name.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cdk/v2/guide/testing.html",
+          "title": "Testing AWS CDK applications - AWS Cloud Development Kit (AWS CDK) v2"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0029",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A CDK stack subscribes one Lambda function to an Amazon SNS topic. A developer wants a unit test that fails if the synthesized template ever contains more or fewer than one AWS::SNS::Subscription resource. Which Template method fits this check?",
+      "options": [
+        {
+          "id": "a",
+          "text": "hasResourceProperties",
+          "correct": false,
+          "rationale": "hasResourceProperties checks that a resource with matching properties exists. It does not check how many exist."
+        },
+        {
+          "id": "b",
+          "text": "hasOutput",
+          "correct": false,
+          "rationale": "hasOutput asserts on the Outputs section of the template, not on the number of resources."
+        },
+        {
+          "id": "c",
+          "text": "resourceCountIs",
+          "correct": true,
+          "rationale": "Correct. resourceCountIs asserts that the template contains exactly the given number of resources of a type."
+        },
+        {
+          "id": "d",
+          "text": "toJSON",
+          "correct": false,
+          "rationale": "toJSON returns the whole template as an object, for example for a snapshot. It makes no assertion by itself."
+        }
+      ],
+      "explanation": "The CDK Template class has methods for each section of the synthesized CloudFormation template. resourceCountIs(type, count) checks how many resources of one type exist, which catches accidental duplicates or missing resources. hasResourceProperties(type, props) checks that at least one resource of a type has matching properties. Other methods assert on the Outputs and Mappings sections. Good tests check one behavior each, so that when a behavior breaks, exactly one test fails and its name says what went wrong.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cdk/v2/guide/testing.html",
+          "title": "Testing AWS CDK applications - AWS Cloud Development Kit (AWS CDK) v2"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0030",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A team is moving constructs from one large CDK stack into a reusable construct library. It keeps the CDK version and context values unchanged during the work. The team wants to learn immediately if the refactoring changes anything at all in the synthesized template. Which type of test should it write?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A fine-grained assertion test",
+          "correct": false,
+          "rationale": "Fine-grained assertions check only the properties they name, so changes elsewhere in the template go unnoticed."
+        },
+        {
+          "id": "b",
+          "text": "An integration test in the cloud",
+          "correct": false,
+          "rationale": "Deploying and exercising the stack tests runtime behavior. It does not show every difference in the template."
+        },
+        {
+          "id": "c",
+          "text": "A local test with sam local invoke",
+          "correct": false,
+          "rationale": "sam local invoke runs function code locally. It does not compare synthesized templates."
+        },
+        {
+          "id": "d",
+          "text": "A snapshot test",
+          "correct": true,
+          "rationale": "Correct. A snapshot test compares the whole synthesized template with a stored baseline, so any change during the refactor fails it."
+        }
+      ],
+      "explanation": "Snapshot tests compare the entire synthesized CloudFormation template with a previously stored baseline. That makes them poor regression tests in general, because CDK upgrades, construct changes and context values can all alter the template without changing behavior. During a refactor, though, when those other factors are held constant, a snapshot is exactly what you want: any difference means the refactor changed the output. If a change is intentional, the team accepts the new template as the baseline. Use snapshots sparingly and rely on fine-grained assertions for specific facts.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cdk/v2/guide/testing.html",
+          "title": "Testing AWS CDK applications - AWS Cloud Development Kit (AWS CDK) v2"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0031",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A CDK test checks a state machine and its IAM role. The test must fail if the StartState state ever has a Next key, and it must accept the role's service principal states.<Region>.amazonaws.com for any Region. Which two matchers should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Match.absent() as the value of Next",
+          "correct": true,
+          "rationale": "Correct. Match.absent asserts that the key is not present, so a Next key on StartState fails the test."
+        },
+        {
+          "id": "b",
+          "text": "Match.objectLike() as the value of Next",
+          "correct": false,
+          "rationale": "Match.objectLike requires a matching object to be present, which is the opposite of the requirement."
+        },
+        {
+          "id": "c",
+          "text": "Match.objectEquals() for the Region part",
+          "correct": false,
+          "rationale": "Match.objectEquals demands an exact value, so it cannot accept every Region."
+        },
+        {
+          "id": "d",
+          "text": "Match.serializedJson() for the Region part",
+          "correct": false,
+          "rationale": "Match.serializedJson parses a JSON string. The Region is a plain string segment, not serialized JSON."
+        },
+        {
+          "id": "e",
+          "text": "Match.anyValue() for the Region part",
+          "correct": true,
+          "rationale": "Correct. Match.anyValue accepts any value in that position, so the Region can vary while the rest stays checked."
+        }
+      ],
+      "explanation": "Matchers from the CDK Match class can be nested to apply different rules to different parts of a resource. Match.absent() asserts that a key does not exist, for example that a state does not declare Next when it already sets End to true. Match.anyValue() is the most lenient matcher and accepts whatever value appears, which suits Region-specific parts such as states.<Region>.amazonaws.com. Combining lenient and strict matchers lets one assertion check an IAM role fully without hard-coding values that legitimately change between environments.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cdk/v2/guide/testing.html",
+          "title": "Testing AWS CDK applications - AWS Cloud Development Kit (AWS CDK) v2"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0032",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A CI job runs sam local invoke and compares the function's return value with an expected JSON file. The comparison keeps failing because the captured output also contains print statements and START and REPORT lines. How should the job capture only the return value?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Capture standard output, where the result is written",
+          "correct": true,
+          "rationale": "Correct. sam local invoke writes the function result to standard output and logs to standard error."
+        },
+        {
+          "id": "b",
+          "text": "Capture standard error, where the result is written",
+          "correct": false,
+          "rationale": "Standard error is where runtime output such as logs goes, so it holds the unwanted lines."
+        },
+        {
+          "id": "c",
+          "text": "Pass --env-vars to send logs to a separate file",
+          "correct": false,
+          "rationale": "--env-vars supplies environment variables to the function. It does not redirect logs."
+        },
+        {
+          "id": "d",
+          "text": "Parse the REPORT line, which contains the return value",
+          "correct": false,
+          "rationale": "The REPORT line holds duration and memory usage, not the value the handler returned."
+        }
+      ],
+      "explanation": "When you run sam local invoke, the AWS SAM CLI builds and runs the function in a local Docker container. It writes the function's runtime output, such as print statements and the START, END and REPORT lines, to stderr, and the function's result to stdout. Scripts can redirect the two streams separately, for example sam local invoke 1> stdout.log, and compare only the result with an expected value. This makes local invocations easy to automate in test scripts.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/using-sam-cli-local-invoke.html",
+          "title": "Introduction to testing with sam local invoke - AWS Serverless Application Model"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0033",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A developer adds a mock integration to a new REST API method so a partner can start integration testing. The method must always return the same 200 response, and the developer would rather not write an integration request mapping template. Which configuration meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A 200 integration response whose HTTP status regex is 2\\d{2}",
+          "correct": false,
+          "rationale": "A response with a regex is selected only when a status code matches it. Without a request template, nothing supplies one."
+        },
+        {
+          "id": "b",
+          "text": "A default integration response with no HTTP status regex",
+          "correct": true,
+          "rationale": "Correct. The mock can return the default integration response, the one with no status regex, with suitable passthrough behavior."
+        },
+        {
+          "id": "c",
+          "text": "A 200 method response with no integration response",
+          "correct": false,
+          "rationale": "A method response declares what clients may receive. Without an integration response, nothing produces the body."
+        },
+        {
+          "id": "d",
+          "text": "A Lambda proxy integration that returns a fixed body",
+          "correct": false,
+          "rationale": "This works but needs a function to be written and deployed, which a mock integration avoids."
+        }
+      ],
+      "explanation": "A mock integration normally works in two steps. The integration request mapping template returns a status code such as {\"statusCode\": 200}, and API Gateway uses it to select the integration response, whose body mapping template supplies the content. AWS also documents a shortcut: a mock method can return the default integration response, the one with an undefined HTTP status regex, without any integration request mapping template. When using it, make sure the passthrough behavior is set appropriately. Either way, no backend is involved.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-mock-integration.html",
+          "title": "Mock integrations for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0034",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A front-end team needs a stub endpoint in Amazon API Gateway that returns a sample product catalog for testing. The sample response is very large, and the team expects to grow it further. Which approach does AWS recommend for this case?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A mock integration with one large mapping template",
+          "correct": false,
+          "rationale": "AWS states that mock integrations are not intended to support large response templates."
+        },
+        {
+          "id": "b",
+          "text": "Several mock integration responses joined at runtime",
+          "correct": false,
+          "rationale": "API Gateway selects one integration response per request. It does not concatenate several of them."
+        },
+        {
+          "id": "c",
+          "text": "A Lambda integration that returns the sample catalog",
+          "correct": true,
+          "rationale": "Correct. For large responses, AWS recommends a Lambda integration instead of a mock integration."
+        },
+        {
+          "id": "d",
+          "text": "A stage variable that holds the catalog payload",
+          "correct": false,
+          "rationale": "Stage variables are small configuration values for a stage. They are not meant to carry large response bodies."
+        }
+      ],
+      "explanation": "Mock integrations let API Gateway answer requests itself, which is ideal for unblocking teams that depend on an API that is not built yet. The response comes from mapping templates, so mocks suit short, predictable payloads such as a status message or a small sample record. AWS notes that mock integrations are not intended to support large response templates and recommends a Lambda integration for that case. A small Lambda function can return a large or generated sample payload while the real backend is still under development.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-mock-integration.html",
+          "title": "Mock integrations for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0035",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A team keeps several shareable test events for a deployed Lambda function in the Lambda console. A developer wants to run one of those same events against the deployed function from a terminal, using the AWS SAM CLI. Which command fits this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "sam local invoke --event events/run.json",
+          "correct": false,
+          "rationale": "sam local invoke runs the function in a local container with an event file. It does not use the shareable events of the deployed function."
+        },
+        {
+          "id": "b",
+          "text": "sam local generate-event s3 put",
+          "correct": false,
+          "rationale": "This command creates sample payloads for event sources such as Amazon S3. It does not invoke the deployed function."
+        },
+        {
+          "id": "c",
+          "text": "sam local start-lambda --port 3001",
+          "correct": false,
+          "rationale": "This starts a local endpoint that emulates Lambda on the developer machine. It does not use shareable test events."
+        },
+        {
+          "id": "d",
+          "text": "sam remote invoke --test-event-name",
+          "correct": true,
+          "rationale": "Correct. sam remote invoke runs the deployed function in the cloud, and --test-event-name selects one of its shareable test events."
+        }
+      ],
+      "explanation": "Shareable test events let everyone in an AWS account reuse the same test inputs. Lambda stores them as schemas in the Amazon EventBridge schema registry lambda-testevent-schemas, and any user with schema registry permissions can see, edit and invoke them from the console. The AWS SAM CLI manages these events with sam remote test-event, and sam remote invoke with --test-event-name runs one of them against the deployed function from a terminal or script. Local commands such as sam local invoke test code in a container instead.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/testing-functions.html",
+          "title": "Testing Lambda Event Functions in the console - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0036",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A team deleted a Lambda function that it no longer needed. A later cleanup review finds that schemas for the function's shareable test events still exist in the Amazon EventBridge registry lambda-testevent-schemas. What explains this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deleting a function does not delete its shareable test event schemas",
+          "correct": true,
+          "rationale": "Correct. The schemas remain after the function is deleted and must be cleaned up manually in EventBridge."
+        },
+        {
+          "id": "b",
+          "text": "The schemas are private test events that only their creator can delete",
+          "correct": false,
+          "rationale": "Private test events are not stored in the registry. Only shareable events are saved as schemas there."
+        },
+        {
+          "id": "c",
+          "text": "The registry keeps schemas for a retention period before Lambda removes them",
+          "correct": false,
+          "rationale": "Lambda does not remove them later. Deleting the function leaves the schemas until someone deletes them."
+        },
+        {
+          "id": "d",
+          "text": "The function had published versions that still hold copies of the events",
+          "correct": false,
+          "rationale": "Deleting a function removes its versions. Test events are stored in the registry, not in versions."
+        }
+      ],
+      "explanation": "Lambda saves shareable test events as schemas in an EventBridge schema registry named lambda-testevent-schemas. When you delete shareable test events, Lambda removes them from the registry, and deleting the last one deletes the registry itself. However, deleting the Lambda function does not delete its shareable test event schemas; you must remove them manually from the EventBridge console. AWS also recommends not editing this registry directly or creating another registry with the same name, because Lambda uses it to store and call the events.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/testing-functions.html",
+          "title": "Testing Lambda Event Functions in the console - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0037",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A QA engineer wants a CI script to call a REST API method through API Gateway with specific headers and a request body, and to read back the status, latency, response and simulated logs, the same results the console Test tab shows. Which AWS CLI command should the script use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "aws lambda invoke",
+          "correct": false,
+          "rationale": "This calls the Lambda function directly and skips API Gateway, so method and integration settings are not exercised."
+        },
+        {
+          "id": "b",
+          "text": "aws apigateway test-invoke-method",
+          "correct": true,
+          "rationale": "Correct. test-invoke-method is the CLI counterpart of the console Test tab for REST API methods."
+        },
+        {
+          "id": "c",
+          "text": "aws apigateway create-deployment",
+          "correct": false,
+          "rationale": "This deploys the API to a stage. It does not send a test request to a method."
+        },
+        {
+          "id": "d",
+          "text": "aws apigateway test-invoke-authorizer",
+          "correct": false,
+          "rationale": "This tests a Lambda or Amazon Cognito authorizer configuration, not the method and its integration."
+        }
+      ],
+      "explanation": "The API Gateway console Test tab sends a request with chosen query strings, headers and body to a REST API method and shows the response status, latency, body, headers and simulated CloudWatch Logs entries. The same feature is available from the AWS CLI as aws apigateway test-invoke-method and from the AWS SDKs, so it can run in scripts. Remember that only the logs are simulated: the method call is real, so a test of a method that deletes data really deletes it.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-test-method.html",
+          "title": "Use the API Gateway console to test a REST API method - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0038",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A REST API method uses a non-proxy Lambda integration. The function returns a JSON object with the fields result and debugInfo. When a developer tests the method in the API Gateway console Test tab, the response body contains result but not debugInfo. What is the MOST likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Test tab returns simulated responses, not real results",
+          "correct": false,
+          "rationale": "Only the log entries in the Test tab are simulated. The method call and its results are real."
+        },
+        {
+          "id": "b",
+          "text": "The Test tab hides fields that are not declared in the request",
+          "correct": false,
+          "rationale": "The Test tab shows the response body as API Gateway returns it. It does not filter fields."
+        },
+        {
+          "id": "c",
+          "text": "The function ran an older published version during the test",
+          "correct": false,
+          "rationale": "Nothing in the scenario points to versions, and an older version would not explain a single missing field."
+        },
+        {
+          "id": "d",
+          "text": "An integration response mapping changed the function's output",
+          "correct": true,
+          "rationale": "Correct. Depending on the mapping, the status, body and headers can differ from what the Lambda function sent."
+        }
+      ],
+      "explanation": "In a non-proxy integration, API Gateway can transform the backend's output with integration response mapping templates before returning it to the client. AWS notes that, depending on the mapping, the HTTP status code, response body and response headers shown in the Test tab can be different from those sent by the Lambda function, HTTP proxy or AWS service proxy. The Test tab call is real, and its log entries are simulated versions of what CloudWatch Logs would record, so they help trace the transformation step by step.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-test-method.html",
+          "title": "Use the API Gateway console to test a REST API method - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0039",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "An AWS SAM template defines three Lambda functions. A developer wants to run only the OrderFunction function locally with the JSON payload saved in events/order.json. Which two parts does the sam local invoke command need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The ARN of the deployed OrderFunction",
+          "correct": false,
+          "rationale": "sam local invoke identifies functions by logical ID in the template, not by the ARN of a deployed function."
+        },
+        {
+          "id": "b",
+          "text": "The option --env-vars events/order.json",
+          "correct": false,
+          "rationale": "--env-vars supplies a file of environment variables, not the event payload."
+        },
+        {
+          "id": "c",
+          "text": "The logical ID OrderFunction",
+          "correct": true,
+          "rationale": "Correct. When a template contains more than one function, you name the function to invoke by its logical ID."
+        },
+        {
+          "id": "d",
+          "text": "The option --template events/order.json",
+          "correct": false,
+          "rationale": "--template selects the AWS SAM template to load. It does not supply the event."
+        },
+        {
+          "id": "e",
+          "text": "The option --event events/order.json",
+          "correct": true,
+          "rationale": "Correct. The --event option passes a JSON file to the function as its input event."
+        }
+      ],
+      "explanation": "sam local invoke runs one invocation of a Lambda function in a local Docker container. If the application contains more than one function, give the function's logical ID from the template, such as OrderFunction; for a function in a nested stack, use StackLogicalId/FunctionLogicalId. The --event option supplies the JSON payload, which you can write by hand or create with sam local generate-event. Other options do other jobs: --env-vars passes environment variables, and --template chooses which template to load.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/using-sam-cli-local-invoke.html",
+          "title": "Introduction to testing with sam local invoke - AWS Serverless Application Model"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0040",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A Lambda alias named live points to version 4 and sends 20% of traffic to version 5 through a weighted routing configuration. Version 5 has proven stable. The developer wants all traffic on version 5, with no routing configuration left on the alias and no change for clients that invoke live. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Update live to version 5 with empty routing weights",
+          "correct": true,
+          "rationale": "Correct. Setting function-version to 5 and AdditionalVersionWeights to {} moves all traffic and clears the weights."
+        },
+        {
+          "id": "b",
+          "text": "Create a new alias for version 5 and update the clients",
+          "correct": false,
+          "rationale": "This would work but requires changing every client, which the requirement rules out."
+        },
+        {
+          "id": "c",
+          "text": "Point live to $LATEST after publishing version 5",
+          "correct": false,
+          "rationale": "An alias on $LATEST follows whatever code is saved next, so it no longer pins the tested version 5."
+        },
+        {
+          "id": "d",
+          "text": "Delete version 4 so that live falls back to version 5",
+          "correct": false,
+          "rationale": "Lambda does not reroute an alias when a version is deleted. The alias must be updated explicitly."
+        }
+      ],
+      "explanation": "A weighted alias splits invocations between a primary version and one additional version. During a canary rollout, update-alias raises the additional version's weight in --routing-config, for example AdditionalVersionWeights={\"5\"=0.2}. To finish, run update-alias with --function-version 5 and --routing-config AdditionalVersionWeights={}. That makes version 5 the primary version and removes the routing configuration. Clients keep calling the same alias ARN throughout, which is why aliases are the usual way to give stable endpoints to changing versions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html",
+          "title": "Implement Lambda canary deployments using a weighted alias - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0041",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "Amazon S3 invokes a Lambda function asynchronously through an alias that sends 10% of events to version 8 and 90% to version 7. A developer must find out which version processed each event to compare error rates. Which two sources provide this information?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The x-amz-executed-version response header",
+          "correct": false,
+          "rationale": "This header is included in responses to synchronous invocations. Asynchronous S3 invocations give the developer no such response."
+        },
+        {
+          "id": "b",
+          "text": "The version in each START log entry",
+          "correct": true,
+          "rationale": "Correct. Lambda writes a START line with the invoked version ID to CloudWatch Logs for every invocation."
+        },
+        {
+          "id": "c",
+          "text": "The routing configuration returned for the alias",
+          "correct": false,
+          "rationale": "The alias configuration shows the weights, not which version handled a particular event."
+        },
+        {
+          "id": "d",
+          "text": "The ExecutedVersion dimension of the metrics",
+          "correct": true,
+          "rationale": "Correct. For alias invocations, Lambda lets you filter metric data by the ExecutedVersion dimension."
+        },
+        {
+          "id": "e",
+          "text": "The version field in the S3 event notification",
+          "correct": false,
+          "rationale": "The S3 event describes the object and bucket. S3 does not know which function version Lambda chose."
+        }
+      ],
+      "explanation": "When a weighted alias splits traffic, Lambda records which version actually ran in several places. Every invocation writes a START entry to CloudWatch Logs that includes the version ID, for example \"START RequestId: ... Version: 8\". For alias invocations, metrics can be filtered by the ExecutedVersion dimension, which makes it easy to compare errors between the two versions. Responses to synchronous invocations also carry an x-amz-executed-version header, but asynchronous invocations, such as those from S3, return no function response to inspect.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html",
+          "title": "Implement Lambda canary deployments using a weighted alias - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0042",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A developer configures a weighted alias to send 10% of invocations to a new version. In a test window with only 30 invocations, 8 ran the new version. The developer thinks the routing configuration is broken. Which explanation is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The alias failed and fell back to even routing between versions",
+          "correct": false,
+          "rationale": "Lambda has no fallback to even routing, and 8 of 30 is not an even split."
+        },
+        {
+          "id": "b",
+          "text": "Weights apply only to asynchronous invocations, not synchronous ones",
+          "correct": false,
+          "rationale": "Alias weights apply to invocations of the alias in general, not only asynchronous ones."
+        },
+        {
+          "id": "c",
+          "text": "The new version must use a different execution role for routing",
+          "correct": false,
+          "rationale": "Both versions in a weighted alias must use the same execution role, so this is not a requirement."
+        },
+        {
+          "id": "d",
+          "text": "Routing is probabilistic and varies at low traffic levels",
+          "correct": true,
+          "rationale": "Correct. Lambda uses a simple probabilistic model, and at low traffic levels the actual split can vary a lot from the setting."
+        }
+      ],
+      "explanation": "A weighted alias doesn't count requests and alternate between versions. Lambda uses a simple probabilistic model to decide which version handles each invocation, so the configured weight describes the expected long-run share. At low traffic levels, AWS warns, there can be a high variance between the configured and actual percentage. Judge a canary on enough invocations before concluding anything, and use the START log entries or the ExecutedVersion metric dimension to see which version really ran. With provisioned concurrency, AWS suggests adding capacity during routing to avoid spillover invocations.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html",
+          "title": "Implement Lambda canary deployments using a weighted alias - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0043",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A REST API integration calls the Lambda function named in the stage variable fn. The dev stage works. The developer creates a beta stage and sets fn to a new function, orders-beta, but beta requests fail because API Gateway cannot invoke that function. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the function name into the integration request mapping template",
+          "correct": false,
+          "rationale": "Changing where the name is written does not give API Gateway permission to call the function."
+        },
+        {
+          "id": "b",
+          "text": "Attach the Lambda invoke policy to API Gateway's CloudWatch Logs role",
+          "correct": false,
+          "rationale": "That role lets API Gateway write logs. Invoke permission comes from the function's resource-based policy."
+        },
+        {
+          "id": "c",
+          "text": "Add an invoke permission for API Gateway to orders-beta",
+          "correct": true,
+          "rationale": "Correct. When a stage variable names the function, you must grant apigateway.amazonaws.com lambda:InvokeFunction yourself."
+        },
+        {
+          "id": "d",
+          "text": "Turn on a canary release so the beta stage can call a new function",
+          "correct": false,
+          "rationale": "A canary splits a stage's traffic between deployments. It does not grant invoke permission."
+        }
+      ],
+      "explanation": "Stage variables are key-value pairs attached to a REST API stage, and they work like environment variables for the API. A common use is one API definition whose integration calls a different backend per stage, such as a Lambda function name in ${stageVariables.fn}. Because API Gateway cannot know in advance which function a stage will name, it does not set up the permission. You must add it to each function, for example with aws lambda add-permission, granting apigateway.amazonaws.com the lambda:InvokeFunction action. Stage variables are not meant for sensitive data such as credentials.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/stage-variables.html",
+          "title": "Use stage variables for a REST API in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0044",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A REST API prod stage calls the Lambda function orders-v1, named in the stage variable fn. A rewrite lives in a separate function, orders-v2. The team wants 5% of prod requests, at the same invoke URL, to reach orders-v2, with execution logs for those requests kept apart for review. What should the team configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A canary on prod with a stage variable override for fn",
+          "correct": true,
+          "rationale": "Correct. Canary settings take a traffic percentage and stage variable overrides, and canary requests log to a separate /Canary group."
+        },
+        {
+          "id": "b",
+          "text": "A weighted alias that sends 5% of traffic to orders-v2",
+          "correct": false,
+          "rationale": "A weighted alias splits traffic between two versions of the same function. orders-v2 is a different function."
+        },
+        {
+          "id": "c",
+          "text": "A beta stage whose fn stage variable is set to orders-v2",
+          "correct": false,
+          "rationale": "A new stage has its own invoke URL and receives no share of prod traffic."
+        },
+        {
+          "id": "d",
+          "text": "Changing the fn stage variable on prod to orders-v2",
+          "correct": false,
+          "rationale": "This sends all prod traffic to orders-v2 at once, with no 5% split and no separate logs."
+        }
+      ],
+      "explanation": "An API Gateway canary release attaches canary settings to an existing stage. The settings define the deployment the canary uses, the percentage of traffic it receives, stage variables that override the production values for canary requests, and whether canary requests use the stage cache. Stage variable overrides let canary traffic reach a different backend, such as a new Lambda function, without changing production. With execution logging on, canary requests also write to a log group ending in /Canary, so the team can judge the change before promoting the canary or turning it off.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/canary-release.html",
+          "title": "Set up an API Gateway canary release deployment - Amazon API Gateway"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/stage-variables.html",
+          "title": "Use stage variables for a REST API in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0045",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A pipeline builds a container image and pushes it to Amazon ECR with the tag build-1042. A re-run of the same pipeline job fails on push with the error ImageTagAlreadyExistsException. What is the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Image scanning found vulnerabilities in the pushed image",
+          "correct": false,
+          "rationale": "Scan findings are reported after a push. They do not reject the push with this error."
+        },
+        {
+          "id": "b",
+          "text": "A lifecycle policy expired the earlier image with that tag",
+          "correct": false,
+          "rationale": "If a lifecycle policy had removed the image, the tag would be free and the push would succeed."
+        },
+        {
+          "id": "c",
+          "text": "Tag immutability is on and the tag already exists",
+          "correct": true,
+          "rationale": "Correct. With tag immutability on, ECR returns ImageTagAlreadyExistsException when a push reuses an existing tag."
+        },
+        {
+          "id": "d",
+          "text": "The repository encryption key cannot be used by the pipeline",
+          "correct": false,
+          "rationale": "A key permission problem causes an access error, not a message about an existing tag."
+        }
+      ],
+      "explanation": "Amazon ECR tag immutability stops image tags from being overwritten. With it turned on, pushing an image with a tag that is already in the repository fails with ImageTagAlreadyExistsException. This guarantees that a tag always refers to the same image, so the image that passed testing is the image that gets deployed. Pipelines that use immutable repositories should give each build a unique tag, such as a build number or commit ID. You can set the mutability for a new repository or change it later, in the console or with put-image-tag-mutability.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html",
+          "title": "Preventing image tags from being overwritten in Amazon ECR - Amazon ECR"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0046",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A team uses Kiro to generate unit tests. It wants every Kiro session in the repository to follow the same testing conventions, such as using pytest fixtures and a fixed test-file naming pattern, without repeating them in each prompt. Which Kiro feature should the team use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Agent hooks",
+          "correct": false,
+          "rationale": "Hooks are automated triggers that run actions on events such as file save. They do not give the agent standing context."
+        },
+        {
+          "id": "b",
+          "text": "Feature specs",
+          "correct": false,
+          "rationale": "Specs describe what to build for a feature as structured requirements. They are not project-wide conventions."
+        },
+        {
+          "id": "c",
+          "text": "Custom subagents",
+          "correct": false,
+          "rationale": "Custom subagents are specialized agents for domain tasks such as security review. They do not hold project-wide conventions."
+        },
+        {
+          "id": "d",
+          "text": "Steering files",
+          "correct": true,
+          "rationale": "Correct. Steering files give Kiro persistent, project-level context about architecture, conventions and constraints."
+        }
+      ],
+      "explanation": "Kiro is an AWS agentic development environment, available as an IDE and a CLI, built for spec-driven development. Its main features serve different purposes. Specs capture structured, natural-language requirements that drive implementation. Hooks are automated triggers that run on events such as file save or commit, for example to run tests. Steering files are project-level configuration that gives Kiro persistent context about architecture, conventions and constraints, so generated code and tests follow team rules. Custom subagents handle specialized tasks such as security review.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/",
+          "title": "Amazon Q Developer end-of-support announcement | AWS DevOps & Developer Productivity Blog"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0047",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "An AI agent generates suite-improvement tests for existing code after changes merge. Following AWS's gated review guidance, the team wants any generated test that does not raise coverage or mutation score above a set threshold to be rejected automatically before it joins the regression pack. Where should the team enforce this threshold?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In a Kiro steering file that asks for higher coverage",
+          "correct": false,
+          "rationale": "A steering file guides the agent but cannot block a test that misses the threshold."
+        },
+        {
+          "id": "b",
+          "text": "In a CodeBuild action in its own CodePipeline stage",
+          "correct": true,
+          "rationale": "Correct. A CodeBuild project in a dedicated pipeline stage fails the build when a test does not clear the bar."
+        },
+        {
+          "id": "c",
+          "text": "In an AWS DevOps Agent approval for each new test",
+          "correct": false,
+          "rationale": "AWS DevOps Agent investigates failures and proposes plans for people to approve. It is not the threshold gate."
+        },
+        {
+          "id": "d",
+          "text": "In a manual approval action before production",
+          "correct": false,
+          "rationale": "A manual approval records a human decision. It does not measure coverage or mutation score."
+        }
+      ],
+      "explanation": "AWS's gated review pipeline treats generated tests like untrusted contributions. A test that an agent writes against existing code must build, pass reliably across repeated runs, and measurably improve the suite, through a coverage delta or a mutation score, before a person spends time on it. The guidance enforces the threshold in an AWS CodeBuild project that runs as an action in a dedicated stage of AWS CodePipeline. A test that misses the bar fails the build and never reaches the regression pack, which the deterministic gates then run on every later change.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/blogs/devops/building-a-gated-review-pipeline-for-ai-coding-agents-on-aws/",
+          "title": "Building a gated review pipeline for AI coding agents on AWS | AWS DevOps & Developer Productivity Blog"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0048",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A remediation agent fixes failing pipeline builds in a build, fail, fix loop. On one pull request it pushed dozens of commits over several hours without getting the build to pass. Following AWS guidance, how should the team change the loop?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Let the loop run until every gate finally passes",
+          "correct": false,
+          "rationale": "An unbounded loop is the problem here. The guidance hands persistent failures to a person."
+        },
+        {
+          "id": "b",
+          "text": "Turn off the failing gates for commits made by the agent",
+          "correct": false,
+          "rationale": "Weakening gates for the agent defeats them; the agent could then pass by lowering the bar."
+        },
+        {
+          "id": "c",
+          "text": "Cap attempts, time and tokens, then hand off to a person",
+          "correct": true,
+          "rationale": "Correct. Bounding the loop with an attempt cap, a timeout and a token budget stops it and hands the failure to a human."
+        },
+        {
+          "id": "d",
+          "text": "Turn on auto-merge for agent commits that pass the gates",
+          "correct": false,
+          "rationale": "Auto-merge does not bound the loop, and the guidance keeps humans reviewing agent fixes."
+        }
+      ],
+      "explanation": "In AWS's gated review pattern, a remediation agent reads failure logs, applies fixes with an allowlist of tools, re-runs the gates and commits, in a build, fail, fix loop. The loop must be bounded: cap the number of fix attempts, set a wall-clock timeout and give the agent a token budget, counted per pull request because each agent commit starts a new build. When any limit trips, the build stops and the failure goes to a human. Branch protection should also dismiss approvals on new commits, so every agent fix gets a fresh human review.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/blogs/devops/building-a-gated-review-pipeline-for-ai-coding-agents-on-aws/",
+          "title": "Building a gated review pipeline for AI coding agents on AWS | AWS DevOps & Developer Productivity Blog"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0049",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "An AI agent generated a unit test for an existing tax module. The test builds, passes on every repeated run, and raises the mutation score. While reading it, a reviewer notices that it asserts the current rounding result, which the business has reported as a bug. Following AWS guidance, what should happen to this test?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Admit it, because it met every automated criterion",
+          "correct": false,
+          "rationale": "The criteria filter out useless tests, but they cannot tell whether the asserted behavior is correct."
+        },
+        {
+          "id": "b",
+          "text": "Hold it until a person confirms the right behavior",
+          "correct": true,
+          "rationale": "Correct. A generated test records what the code does today, so a person must confirm the assertion before it joins the suite."
+        },
+        {
+          "id": "c",
+          "text": "Run it more times to confirm it is not flaky",
+          "correct": false,
+          "rationale": "The test is already reliable. Repeating it does not change the fact that it asserts wrong behavior."
+        },
+        {
+          "id": "d",
+          "text": "Raise the mutation threshold so it is rejected",
+          "correct": false,
+          "rationale": "Changing the threshold would reject useful tests too, and it does not address the wrong assertion."
+        }
+      ],
+      "explanation": "AWS's gated review guidance admits agent-generated tests only if they build, pass reliably across repeated runs and measurably improve coverage or mutation score. Those filters remove tests that add nothing, but they cannot judge correctness. A test generated against existing code records what the code does today, including its bugs. If such a test joins the regression pack, it pins the wrong behavior and blocks the future change that fixes it. That is why a person must still confirm that the asserted behavior is correct before the test is admitted.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/blogs/devops/building-a-gated-review-pipeline-for-ai-coding-agents-on-aws/",
+          "title": "Building a gated review pipeline for AI coding agents on AWS | AWS DevOps & Developer Productivity Blog"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.2-0050",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A team follows AWS's gated review guidance for pull requests written by AI coding agents. It wants fast, deterministic checks that hard-fail before any AI review or human review begins. Which three checks belong in this first set of gates?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Linting",
+          "correct": true,
+          "rationale": "Correct. Lint is a fast, rule-based check that the guidance lists among the first deterministic gates."
+        },
+        {
+          "id": "b",
+          "text": "An AI correctness review seat",
+          "correct": false,
+          "rationale": "AI review runs after the deterministic gates, on code that is already mechanically clean."
+        },
+        {
+          "id": "c",
+          "text": "Static application security testing",
+          "correct": true,
+          "rationale": "Correct. SAST is one of the deterministic, hard-fail gates that run first."
+        },
+        {
+          "id": "d",
+          "text": "A tech-lead sign-off on the change",
+          "correct": false,
+          "rationale": "Tech-lead sign-off is part of human review, which comes after the gates and the AI panel."
+        },
+        {
+          "id": "e",
+          "text": "Secrets scanning",
+          "correct": true,
+          "rationale": "Correct. Secrets detection is a deterministic gate, and the guidance runs it early because it is cheap and severe."
+        },
+        {
+          "id": "f",
+          "text": "A manual approval before production",
+          "correct": false,
+          "rationale": "A CodePipeline manual approval happens after merge, not as an early automated gate."
+        }
+      ],
+      "explanation": "AWS's gated review pipeline starts with fast, deterministic, hard-fail gates: formatting, lint, type checks, static application security testing (SAST) and secrets scanning. The rule is not to use AI to review what a rule can catch. Running these gates first means the AI review panel sees only mechanically clean code and spends its reasoning on semantics, and most mechanical defects never reach a human. Human judgment comes later, scaled by risk tier, and a CodePipeline manual approval adds a recorded decision before production.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/blogs/devops/building-a-gated-review-pipeline-for-ai-coding-agents-on-aws/",
+          "title": "Building a gated review pipeline for AI coding agents on AWS | AWS DevOps & Developer Productivity Blog"
+        }
+      ]
+    }
+  ]
+}

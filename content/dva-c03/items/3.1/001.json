@@ -879,6 +879,228 @@
           "title": "Use stage variables for a REST API in API Gateway - Amazon API Gateway"
         }
       ]
+    },
+    {
+      "id": "dva-c03-3.1-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer deploys an application to an AWS Elastic Beanstalk standard environment. The application needs an Amazon DynamoDB table that is provisioned as part of the environment, and the developer wants to define the table in the application source bundle. Which section of an .ebextensions configuration file should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "option_settings",
+          "correct": false,
+          "rationale": "option_settings sets values for Elastic Beanstalk configuration options. It cannot declare an additional resource such as a DynamoDB table."
+        },
+        {
+          "id": "b",
+          "text": "Resources",
+          "correct": true,
+          "rationale": "Correct. The Resources section can add and configure any resource that AWS CloudFormation supports, beyond what configuration options provide."
+        },
+        {
+          "id": "c",
+          "text": "container_commands",
+          "correct": false,
+          "rationale": "container_commands runs commands on the instances while the application is prepared. It does not create AWS resources."
+        },
+        {
+          "id": "d",
+          "text": "packages",
+          "correct": false,
+          "rationale": "packages installs software packages on the EC2 instances in the environment. It does not create AWS resources."
+        }
+      ],
+      "explanation": "Elastic Beanstalk configuration files are YAML or JSON documents with a .config extension in the .ebextensions folder of the source bundle. Different top-level keys do different jobs. option_settings sets configuration options for the environment. The Resources section customizes environment resources and defines additional AWS resources, using any resource type that AWS CloudFormation supports, because Elastic Beanstalk uses CloudFormation to create environments. The remaining sections, such as packages, files, commands and container_commands, prepare the EC2 instances whenever a server is launched in the environment.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+          "title": "Advanced environment customization with configuration files (.ebextensions) - AWS Elastic Beanstalk"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A company's Amazon ECR repository holds hundreds of service images. Some old images are still pulled every day by a legacy cluster, while many recent images were never used after testing. The team wants a lifecycle rule that expires images that nobody has pulled for 90 days. Which rule setting should the team use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "countType sinceImagePushed with a countNumber of 90",
+          "correct": false,
+          "rationale": "This expires images by push age, so it would also remove old images that the legacy cluster still pulls every day."
+        },
+        {
+          "id": "b",
+          "text": "countType imageCountMoreThan with a countNumber of 90",
+          "correct": false,
+          "rationale": "This keeps the 90 newest images by push time and ignores whether an image is still being pulled."
+        },
+        {
+          "id": "c",
+          "text": "countType sinceImagePulled with a countNumber of 90",
+          "correct": true,
+          "rationale": "Correct. sinceImagePulled compares the last recorded pull time with the number of days, so images in active use are kept."
+        },
+        {
+          "id": "d",
+          "text": "countType sinceImageTransitioned with a countNumber of 90",
+          "correct": false,
+          "rationale": "sinceImageTransitioned applies to archived images and counts days since they were archived, not since they were pulled."
+        }
+      ],
+      "explanation": "An Amazon ECR lifecycle rule chooses images with a countType. imageCountMoreThan sorts images by push time and acts on everything past the count. sinceImagePushed acts on images pushed more than the given number of days ago. sinceImagePulled uses the last recorded pull time instead, which makes it the right choice when usage, not age, decides what to keep. If an image was never pulled, ECR uses its push time. sinceImageTransitioned works only on archived images. The countUnit field is used with the three day-based count types.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+          "title": "Automate the cleanup of images by using lifecycle policies in Amazon ECR - Amazon ECR"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0023",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer is deciding where to keep configuration data for a new application. Following AWS guidance, which kinds of data are a typical fit for AWS Systems Manager Parameter Store?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Approved AMI IDs for launching instances",
+          "correct": true,
+          "rationale": "Correct. AWS lists approved AMI IDs as typical Parameter Store data, and EC2 can even reference a parameter instead of a hard-coded AMI ID."
+        },
+        {
+          "id": "b",
+          "text": "OAuth tokens for a partner's API",
+          "correct": false,
+          "rationale": "OAuth tokens are secrets. AWS recommends AWS Secrets Manager for them."
+        },
+        {
+          "id": "c",
+          "text": "Endpoint URLs for downstream services",
+          "correct": true,
+          "rationale": "Correct. Endpoint URLs are static configuration values, which AWS lists as typical Parameter Store data."
+        },
+        {
+          "id": "d",
+          "text": "Database passwords that rotate automatically",
+          "correct": false,
+          "rationale": "Parameter Store has no credential rotation. Secrets Manager rotates credentials automatically."
+        },
+        {
+          "id": "e",
+          "text": "Feature flags that roll out gradually",
+          "correct": false,
+          "rationale": "Parameter Store applies a change on the next read with no gradual rollout. AWS AppConfig is designed for feature flags."
+        }
+      ],
+      "explanation": "AWS separates three kinds of application data. Parameter Store suits static configuration such as approved AMI IDs, environment variables, endpoint URLs, resource identifiers and tuning parameters, with optional SecureString encryption through AWS KMS. AWS Secrets Manager is built for credentials and other secrets such as database credentials, API keys and OAuth tokens, and adds automatic rotation. AWS AppConfig handles frequently changed configuration such as feature flags and operational toggles, with validation, gradual rollout and automatic rollback on Amazon CloudWatch alarms.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+          "title": "AWS Systems Manager Parameter Store - AWS Systems Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0024",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A REST API in Amazon API Gateway calls a different HTTP backend for each stage. Each backend also requires a stage-specific credential that the integration must send with every request. A developer plans to store the credential in a stage variable next to the backend URL. What should the developer do instead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep it in a stage variable and limit who can view the stage",
+          "correct": false,
+          "rationale": "Stage variables are not intended for sensitive data such as credentials, whoever can view them."
+        },
+        {
+          "id": "b",
+          "text": "Write it into the integration mapping template for each stage",
+          "correct": false,
+          "rationale": "This hard-codes a secret into the API configuration, which is no safer than a stage variable and spreads the credential across stages."
+        },
+        {
+          "id": "c",
+          "text": "Return it in the Lambda authorizer output and pass it on",
+          "correct": true,
+          "rationale": "Correct. AWS recommends passing sensitive data to integrations in the output of a Lambda authorizer."
+        },
+        {
+          "id": "d",
+          "text": "Add it as a canary stage variable override on each stage",
+          "correct": false,
+          "rationale": "A canary override is still a stage variable, so it has the same problem with sensitive data."
+        }
+      ],
+      "explanation": "Stage variables are key-value pairs attached to a REST API stage. They act like environment variables: an integration can use ${stageVariables.url} so each stage reaches its own backend, and mapping templates can pass them to a Lambda function or HTTP backend. AWS states that stage variables are not intended for sensitive data such as credentials. When an integration needs sensitive data, use a Lambda authorizer and pass the data in the authorizer output, which API Gateway can then send to the integration. Keep non-sensitive values, such as hostnames, in stage variables.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/stage-variables.html",
+          "title": "Use stage variables for a REST API in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0025",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer is moving several hard-coded settings of an AWS Lambda function into environment variables. Which statements about Lambda environment variables are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The combined size of all the variables is limited to 4 KB.",
+          "correct": true,
+          "rationale": "Correct. The total size of all environment variables on a function cannot exceed 4 KB."
+        },
+        {
+          "id": "b",
+          "text": "A value such as $HOME/cache is expanded before the function runs.",
+          "correct": false,
+          "rationale": "Lambda does not evaluate values. Each value is a literal string, and any expansion must happen in the function code."
+        },
+        {
+          "id": "c",
+          "text": "Keys can use hyphens, such as db-host, as well as letters and digits.",
+          "correct": false,
+          "rationale": "Keys can contain only letters, numbers and underscores, must start with a letter and must be at least two characters."
+        },
+        {
+          "id": "d",
+          "text": "Publishing a version locks the variables for that version.",
+          "correct": true,
+          "rationale": "Correct. Environment variables are version-specific configuration, so they are locked when a version is published."
+        },
+        {
+          "id": "e",
+          "text": "A function can set AWS_REGION to send SDK calls to another Region.",
+          "correct": false,
+          "rationale": "AWS_REGION is a reserved key that the runtime sets. Reserved keys cannot be set in the function configuration."
+        }
+      ],
+      "explanation": "Lambda environment variables are string pairs stored in a function's version-specific configuration. You edit them on the unpublished version, and publishing a version locks them for that version. Keys start with a letter, are at least two characters, use only letters, numbers and underscores, and cannot be reserved names such as AWS_REGION or _HANDLER. All variables together cannot exceed 4 KB. Values are literal strings: Lambda does not expand references to other variables, so do that in code. Lambda encrypts the values at rest, but AWS recommends Secrets Manager for credentials.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+          "title": "Working with Lambda environment variables - AWS Lambda"
+        }
+      ]
     }
   ]
 }
