@@ -1,0 +1,1090 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "3.1",
+  "items": [
+    {
+      "id": "dva-c03-3.1-0026",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A Lambda function has three environment variables: DB_HOST, DB_NAME and LOG_LEVEL. A developer runs aws lambda update-function-configuration with --environment \"Variables={FEATURE_X=on}\". After the update, the function fails because DB_HOST is missing. What caused this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The update replaced the whole Variables map with the one sent",
+          "correct": true,
+          "rationale": "Correct. update-function-configuration replaces the entire Variables structure, so existing variables must be included in the request."
+        },
+        {
+          "id": "b",
+          "text": "Lambda removed variables that the deployed code never referenced",
+          "correct": false,
+          "rationale": "Lambda does not inspect code to decide which variables to keep. The request content alone set the new map."
+        },
+        {
+          "id": "c",
+          "text": "The new variable exceeded the size limit and older keys were dropped",
+          "correct": false,
+          "rationale": "A request over the size limit is rejected. Lambda does not drop existing keys to make room."
+        },
+        {
+          "id": "d",
+          "text": "The command needs a revision ID or it clears the other variables",
+          "correct": false,
+          "rationale": "The revision ID only guards against concurrent changes between reading and updating. It does not decide which variables are kept."
+        }
+      ],
+      "explanation": "When you set environment variables with the update-function-configuration command, the entire contents of the Variables structure is replaced. To add a variable while keeping the others, include every existing key and value in the request. You can read the current values with get-function-configuration first. That output also has a revision ID, and passing it to update-function-configuration ensures nothing changed between your read and your write. The same replace-all behavior is why infrastructure as code tools such as AWS SAM, which declare the full Variables map, are safer than ad hoc CLI edits.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+          "title": "Working with Lambda environment variables - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer's Lambda function must log the AWS Region it runs in. The developer does not want to add any configuration to the function or hard-code the Region in the code. What should the code read?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A REGION variable added to the function's configuration",
+          "correct": false,
+          "rationale": "This works only after someone adds the variable, which the developer wants to avoid."
+        },
+        {
+          "id": "b",
+          "text": "The AWS_REGION environment variable set by the runtime",
+          "correct": true,
+          "rationale": "Correct. The Lambda runtime sets AWS_REGION to the Region where the function runs, with no configuration needed."
+        },
+        {
+          "id": "c",
+          "text": "The _HANDLER environment variable set by the runtime",
+          "correct": false,
+          "rationale": "_HANDLER holds the handler location configured on the function, not the Region."
+        },
+        {
+          "id": "d",
+          "text": "The LAMBDA_TASK_ROOT environment variable set by the runtime",
+          "correct": false,
+          "rationale": "LAMBDA_TASK_ROOT holds the path to the function code, not the Region."
+        }
+      ],
+      "explanation": "Lambda runtimes set several environment variables during initialization that describe the function and its environment. Their keys are reserved and cannot be set in the function configuration. AWS_REGION holds the Region where the function runs and overrides AWS_DEFAULT_REGION when both are defined. Others include AWS_LAMBDA_FUNCTION_NAME, AWS_LAMBDA_FUNCTION_VERSION, AWS_LAMBDA_FUNCTION_MEMORY_SIZE, _HANDLER and LAMBDA_TASK_ROOT. Code reads them with the language's normal method, such as process.env.AWS_REGION in Node.js or os.environ in Python, so no extra configuration is needed.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+          "title": "Working with Lambda environment variables - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0028",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A Java team's AWS CodeBuild project runs dozens of times a day and is not connected to a VPC. Each build downloads the same Maven dependencies into the .m2 directory, and the project does not build Docker images. The team wants that directory kept on the build host between builds. Which local cache mode should the team turn on?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Source cache mode",
+          "correct": false,
+          "rationale": "Source cache mode keeps Git metadata so builds pull only new commits. It does not keep dependency directories."
+        },
+        {
+          "id": "b",
+          "text": "Docker layer cache mode",
+          "correct": false,
+          "rationale": "Docker layer cache mode keeps image layers for projects that build or pull large Docker images, which this project does not do."
+        },
+        {
+          "id": "c",
+          "text": "Source and Docker layer cache modes together",
+          "correct": false,
+          "rationale": "Neither of these modes stores an arbitrary directory such as .m2, so combining them does not help."
+        },
+        {
+          "id": "d",
+          "text": "Custom cache mode",
+          "correct": true,
+          "rationale": "Correct. Custom cache mode keeps the directories listed as cache paths in the buildspec, such as the .m2 directory."
+        }
+      ],
+      "explanation": "Local caching keeps a cache on the build host, so it is available immediately with no network transfer. It suits frequent builds. You pick one or more modes. Source mode caches Git metadata for large repositories. Docker layer mode caches image layers, needs privileged mode and works only on Linux. Custom mode caches the directories you list as cache paths in the buildspec. Only directories can be cached, not single files, and they are linked into the build with symlinks before the source is downloaded, so avoid directory names that also exist in the source.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/caching-local.html",
+          "title": "Local caching - AWS CodeBuild"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0029",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "An AWS CodeBuild project must run inside a VPC to reach a private test database. Every build spends minutes installing the same command-line tools, which change only a few times a year. A developer proposes local caching to keep the tools between builds. What should the team do instead to remove the repeated installs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Turn on local caching in custom mode for the tool directories",
+          "correct": false,
+          "rationale": "Local caching is not supported when CodeBuild is configured to work with a VPC, so this cannot be used here."
+        },
+        {
+          "id": "b",
+          "text": "Use a build image that already has the tools installed",
+          "correct": true,
+          "rationale": "Correct. Every build environment is a Docker image, so a custom image in Amazon ECR can include the tools and works in a VPC."
+        },
+        {
+          "id": "c",
+          "text": "Turn on local caching in source mode for the project",
+          "correct": false,
+          "rationale": "Source mode caches Git metadata only, and local caching is not supported for VPC builds anyway."
+        },
+        {
+          "id": "d",
+          "text": "Use the Docker layer cache with privileged mode on",
+          "correct": false,
+          "rationale": "Docker layer caching is a local cache mode, which a VPC build cannot use, and it does not hold installed tools."
+        }
+      ],
+      "explanation": "Two tools speed up repeated build work. Local caching keeps directories, Docker layers or Git metadata on the build host, but it is not supported when the project is configured with a VPC, and it is less useful for infrequent builds. A custom build image moves the work out of the build entirely: a CodeBuild build environment is a Docker image, which can come from an Amazon ECR repository your account can access. Preinstall tools that rarely change in that image, and every build, including VPC builds, starts with them ready.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/caching-local.html",
+          "title": "Local caching - AWS CodeBuild"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-env-ref.html",
+          "title": "Build environment reference for AWS CodeBuild - AWS CodeBuild"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0030",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer adds AWS Elastic Beanstalk configuration files to an application that runs in a standard environment. Some settings are ignored after deployment. Which rules must the files follow to be processed correctly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give each file a .config file extension",
+          "correct": true,
+          "rationale": "Correct. Elastic Beanstalk configuration files must have the .config extension."
+        },
+        {
+          "id": "b",
+          "text": "Write each file in XML or INI format",
+          "correct": false,
+          "rationale": "Configuration files must conform to YAML or JSON. XML and INI are not supported."
+        },
+        {
+          "id": "c",
+          "text": "Name each file after the option namespace it sets",
+          "correct": false,
+          "rationale": "There is no naming rule tied to namespaces. Only the .config extension is required."
+        },
+        {
+          "id": "d",
+          "text": "Use each top-level key only once per file",
+          "correct": true,
+          "rationale": "Correct. If a key such as option_settings appears twice in one file, one of the sections is dropped."
+        },
+        {
+          "id": "e",
+          "text": "Store the files in a folder named .elasticbeanstalk",
+          "correct": false,
+          "rationale": "Configuration files belong in a folder named .ebextensions, ideally at the root of the source bundle."
+        }
+      ],
+      "explanation": "Elastic Beanstalk configuration files customize a standard environment from the application source bundle. Each file must use the .config extension and be valid YAML or JSON; YAML is recommended because it is easier to read and supports comments. AWS recommends one .ebextensions folder at the root of the bundle, and because dot folders can be hidden by file browsers, check that it is included in the bundle. Use each key only once per file: a repeated key such as option_settings causes one section to be dropped. Combine duplicates or split them into separate files.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+          "title": "Advanced environment customization with configuration files (.ebextensions) - AWS Elastic Beanstalk"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0031",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A CI job rebuilds a service after a flaky test and tries to push the image to Amazon ECR again with the same tag, 3.4.0. The push fails with an ImageTagAlreadyExistsException error. What is the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The repository has tag immutability turned on",
+          "correct": true,
+          "rationale": "Correct. With tag immutability on, ECR returns ImageTagAlreadyExistsException when a push reuses an existing tag."
+        },
+        {
+          "id": "b",
+          "text": "A lifecycle policy has already expired tag 3.4.0",
+          "correct": false,
+          "rationale": "If the tagged image had been expired, the tag would no longer exist and the push would succeed."
+        },
+        {
+          "id": "c",
+          "text": "The repository is configured with a pull through cache",
+          "correct": false,
+          "rationale": "Pull through cache repositories are recommended to be mutable. Pull through cache does not cause this error."
+        },
+        {
+          "id": "d",
+          "text": "The image was pushed without a manifest list",
+          "correct": false,
+          "rationale": "A single-architecture image does not need a manifest list. This is unrelated to the error."
+        }
+      ],
+      "explanation": "Amazon ECR tag immutability stops image tags from being overwritten. With it turned on, ECR returns the ImageTagAlreadyExistsException error when you push an image with a tag that already exists in the repository. This protects release tags, but it also means a pipeline must give each build a new tag, such as a commit ID or build number, instead of reusing a version. You can set mutability when you create a repository or later with put-image-tag-mutability, and an exclusion filter can keep chosen tags mutable.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html",
+          "title": "Preventing image tags from being overwritten in Amazon ECR - Amazon ECR"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0032",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A team creates an Amazon ECR repository that uses a pull through cache rule to keep copies of public base images. ECR must be able to update a cached image when the upstream image behind a tag changes. Which tag mutability setting does AWS recommend for this repository?",
+      "options": [
+        {
+          "id": "a",
+          "text": "IMMUTABLE",
+          "correct": false,
+          "rationale": "Immutable tags would block ECR from updating cached images whose upstream tag has moved."
+        },
+        {
+          "id": "b",
+          "text": "IMMUTABLE_WITH_EXCLUSION for latest",
+          "correct": false,
+          "rationale": "Only the latest tag could be updated. Every other cached tag would still be blocked from updates."
+        },
+        {
+          "id": "c",
+          "text": "MUTABLE",
+          "correct": true,
+          "rationale": "Correct. AWS recommends mutable tags for repositories that use pull through cache so ECR can update cached images."
+        },
+        {
+          "id": "d",
+          "text": "IMMUTABLE plus a lifecycle policy",
+          "correct": false,
+          "rationale": "A lifecycle policy removes images but does not let ECR overwrite an immutable tag."
+        }
+      ],
+      "explanation": "Amazon ECR repositories are either mutable, where a push can move an existing tag to a new image, or immutable, where a push that reuses a tag fails. Exclusion filters adjust this: an immutable repository can list tags that stay mutable, and a mutable repository can list tags that stay fixed. For repositories that use pull through cache, AWS recommends the mutable setting, because ECR must be able to update cached images when the upstream tag changes. Use immutable tags for your own release images.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html",
+          "title": "Preventing image tags from being overwritten in Amazon ECR - Amazon ECR"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0033",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A developer applies a new lifecycle policy to an Amazon ECR repository. One hour later, images that match the expiration rule are still in the repository. What explains this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Images are expired within 24 hours of meeting the criteria",
+          "correct": true,
+          "rationale": "Correct. After a policy is applied, images are expired or archived within 24 hours after they meet the criteria."
+        },
+        {
+          "id": "b",
+          "text": "The policy applies only to images pushed after it was created",
+          "correct": false,
+          "rationale": "A lifecycle policy evaluates all images in the repository, including images pushed before it existed."
+        },
+        {
+          "id": "c",
+          "text": "The policy runs only after a preview of it has been completed",
+          "correct": false,
+          "rationale": "The preview is a recommended check before applying a policy. It is not required for the policy to take effect."
+        },
+        {
+          "id": "d",
+          "text": "Expiration starts only after a CloudTrail trail is configured",
+          "correct": false,
+          "rationale": "ECR records lifecycle actions as CloudTrail events, but expiration does not depend on a trail."
+        }
+      ],
+      "explanation": "An Amazon ECR lifecycle policy contains rules that expire or archive images automatically. AWS recommends running the lifecycle policy preview first to confirm which images the rules affect. After you apply the policy, expect matching images to be expired or archived within 24 hours of meeting the criteria, not immediately. Each action ECR takes under a lifecycle policy is captured as an event in AWS CloudTrail, which helps when you need to confirm why an image disappeared.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+          "title": "Automate the cleanup of images by using lifecycle policies in Amazon ECR - Amazon ECR"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0034",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "An Amazon ECR repository stores multi-architecture images. Each release has a manifest list tagged with the version, which references two untagged architecture-specific images. A lifecycle rule with tagStatus untagged should expire untagged images older than 30 days, but the architecture-specific images remain while the release tag exists. What is the reason?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Untagged images cannot be selected by any lifecycle rule",
+          "correct": false,
+          "rationale": "A rule with tagStatus untagged selects untagged images, so this rule does match them."
+        },
+        {
+          "id": "b",
+          "text": "The manifest list must be expired or archived first",
+          "correct": true,
+          "rationale": "Correct. An image referenced by a manifest list cannot be expired or archived until the manifest list is."
+        },
+        {
+          "id": "c",
+          "text": "The rule must use tagPatternList to match untagged images",
+          "correct": false,
+          "rationale": "tagPatternList can be used only when tagStatus is tagged, so it cannot match untagged images."
+        },
+        {
+          "id": "d",
+          "text": "Images younger than their manifest list are always kept",
+          "correct": false,
+          "rationale": "Expiration is ordered by push time, but there is no rule that keeps images younger than a manifest list."
+        }
+      ],
+      "explanation": "Multi-architecture images use a manifest list that points to one image per platform. The platform images are often untagged, so a rule that cleans up untagged images seems to cover them. Amazon ECR protects them, though: an image referenced by a manifest list cannot be expired or archived until the manifest list is deleted or archived first. To reclaim that space, write a rule that expires the old tagged manifest lists, for example by tag prefix and count, and the referenced images can then be expired.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+          "title": "Automate the cleanup of images by using lifecycle policies in Amazon ECR - Amazon ECR"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0035",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A developer writes an Amazon ECR lifecycle rule to expire release-candidate images, whose tags look like 2.3-rc1 and 2.4-rc2. Production images tagged like 2.3 must not match. Which settings should the rule use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "tagStatus set to tagged",
+          "correct": true,
+          "rationale": "Correct. Tag filters such as tagPatternList can be used only when tagStatus is tagged."
+        },
+        {
+          "id": "b",
+          "text": "tagPatternList with the filter *-rc*",
+          "correct": true,
+          "rationale": "Correct. The wildcard pattern matches any tag that contains -rc, such as 2.3-rc1, and not 2.3."
+        },
+        {
+          "id": "c",
+          "text": "tagStatus set to untagged",
+          "correct": false,
+          "rationale": "The release-candidate images have tags, so an untagged rule would not select them."
+        },
+        {
+          "id": "d",
+          "text": "tagPrefixList with the prefix rc",
+          "correct": false,
+          "rationale": "A prefix matches the start of a tag. These tags start with a version number, so rc would not match."
+        },
+        {
+          "id": "e",
+          "text": "tagPrefixList and tagPatternList in one rule",
+          "correct": false,
+          "rationale": "A single rule may specify tagPatternList or tagPrefixList, but not both."
+        }
+      ],
+      "explanation": "Amazon ECR lifecycle rules select images by tag status. With tagStatus tagged, you can narrow the selection with tagPrefixList, which matches the start of a tag, or tagPatternList, which supports wildcards. A filter of prod* matches tags that begin with prod, and *prod* matches tags that contain prod anywhere. Each string can have at most four wildcards. One rule may use either list but not both, although different rules in one policy can use different list types. Untagged images need a rule with tagStatus untagged.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+          "title": "Automate the cleanup of images by using lifecycle policies in Amazon ECR - Amazon ECR"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0036",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A team builds a Node.js frontend and a Python data service. It wants to store its private npm packages and pip packages in AWS CodeArtifact with the fewest repositories. What should the team create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One npm repository and one pip repository in a domain",
+          "correct": false,
+          "rationale": "This works, but it uses two repositories when one repository can hold both formats."
+        },
+        {
+          "id": "b",
+          "text": "One domain for npm packages and a second for pip packages",
+          "correct": false,
+          "rationale": "Domains group repositories; they are not split by package format. This also adds repositories."
+        },
+        {
+          "id": "c",
+          "text": "One repository per package format in each team domain",
+          "correct": false,
+          "rationale": "Splitting by format adds repositories that the team does not need."
+        },
+        {
+          "id": "d",
+          "text": "One repository that holds both npm and pip packages",
+          "correct": true,
+          "rationale": "Correct. CodeArtifact repositories are polyglot, so a single repository can contain packages of any supported type."
+        }
+      ],
+      "explanation": "AWS CodeArtifact is a managed artifact repository service that works with package managers and build tools such as npm, yarn, pip, twine, Maven, Gradle and the NuGet CLI. Repositories are polyglot: one repository can contain packages of any supported type, so a team does not need a separate repository per language. Every repository belongs to exactly one domain. AWS recommends one production domain for an organization, with one or more repositories in it, such as one per development team, so packages can be discovered and shared.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html",
+          "title": "What is AWS CodeArtifact? - CodeArtifact"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0037",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A team's AWS CodeArtifact repository, team-repo, has one upstream repository, shared-repo, in the same domain. Only shared-repo has an external connection to PyPI. A build configured to use team-repo requests a public package that neither repository has stored yet. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The request fails because team-repo has no external connection",
+          "correct": false,
+          "rationale": "team-repo does not need its own connection. Packages available to its upstream through an external connection are available to it."
+        },
+        {
+          "id": "b",
+          "text": "The package is fetched through shared-repo's external connection",
+          "correct": true,
+          "rationale": "Correct. Packages that an upstream repository can reach through an external connection are also available to the downstream repository."
+        },
+        {
+          "id": "c",
+          "text": "pip falls back to PyPI directly because the package is not stored",
+          "correct": false,
+          "rationale": "pip uses the configured repository endpoint. CodeArtifact resolves the package through the upstream chain."
+        },
+        {
+          "id": "d",
+          "text": "CodeArtifact copies every PyPI package into shared-repo in advance",
+          "correct": false,
+          "rationale": "An external connection fetches and stores packages on demand when a package manager requests them, not in advance."
+        }
+      ],
+      "explanation": "CodeArtifact repositories in the same domain can be chained. When one repository is configured as an upstream of another, every package version available to the upstream is also available to the downstream repository. That includes packages the upstream can reach through an external connection to a public repository such as PyPI, npmjs.com or Maven Central. A common design is one shared repository with the external connection, used as the upstream of each team repository. CodeArtifact fetches public packages on demand and stores them, so they stay available to builds.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html",
+          "title": "What is AWS CodeArtifact? - CodeArtifact"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0038",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company is adopting AWS CodeArtifact for 12 development teams. Each team publishes its own packages, and teams must be able to discover and consume each other's packages. Which structure does AWS recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A separate domain for each team, each with one repository",
+          "correct": false,
+          "rationale": "Upstream sharing works between repositories in the same domain, so separate domains make sharing across teams harder."
+        },
+        {
+          "id": "b",
+          "text": "One repository per team, each in its own AWS Region",
+          "correct": false,
+          "rationale": "Spreading teams across Regions adds complexity and does not help teams discover each other's packages."
+        },
+        {
+          "id": "c",
+          "text": "A single shared repository that does not belong to a domain",
+          "correct": false,
+          "rationale": "Every CodeArtifact repository is a member of a single domain, so a repository without a domain is not possible."
+        },
+        {
+          "id": "d",
+          "text": "One production domain with a repository for each team",
+          "correct": true,
+          "rationale": "Correct. AWS recommends one production domain for the organization, with repositories such as one per development team."
+        }
+      ],
+      "explanation": "A CodeArtifact domain groups repositories, and every repository belongs to exactly one domain. AWS recommends a single production domain for an organization, containing one or more repositories, for example one repository per development team. Packages in those repositories can then be discovered and shared across teams. Repositories in the same domain can also be linked as upstreams, so a team repository can consume packages published to another repository without copying them.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html",
+          "title": "What is AWS CodeArtifact? - CodeArtifact"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0039",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A platform team creates one AWS CodeConnections connection to the company's Bitbucket workspace. Which AWS resources can use this connection to work with the third-party repositories?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CodePipeline pipelines",
+          "correct": true,
+          "rationale": "Correct. A pipeline can use the connection as a source and start when code changes in the repository."
+        },
+        {
+          "id": "b",
+          "text": "Amazon ECR repositories",
+          "correct": false,
+          "rationale": "ECR stores container images. It does not use CodeConnections connections to reach source repositories."
+        },
+        {
+          "id": "c",
+          "text": "CodeBuild build projects",
+          "correct": true,
+          "rationale": "Correct. Access to a connection can be managed across CodeBuild build projects."
+        },
+        {
+          "id": "d",
+          "text": "API Gateway REST API stages",
+          "correct": false,
+          "rationale": "API Gateway stages expose deployments of an API. They do not use source connections."
+        },
+        {
+          "id": "e",
+          "text": "CodeDeploy applications",
+          "correct": true,
+          "rationale": "Correct. Access to a connection can be managed across CodeDeploy applications."
+        },
+        {
+          "id": "f",
+          "text": "Lambda function aliases",
+          "correct": false,
+          "rationale": "A Lambda alias points to a function version. It does not use CodeConnections connections."
+        }
+      ],
+      "explanation": "A connection, managed through the AWS CodeConnections API (formerly AWS CodeStar Connections), is a named resource with its own ARN that links AWS developer tools to a third-party repository such as Bitbucket. You can manage access to one connection across CodeBuild build projects, CodeDeploy applications and CodePipeline pipelines. A pipeline can use it as a source so a code change starts the pipeline. Stack templates reference the connection ARN instead of stored secrets or parameters, which keeps repository credentials out of templates.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/dtconsole/latest/userguide/welcome-connections.html",
+          "title": "What are connections? - Developer Tools console"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0040",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A deployment script needs the IDs of three subnets, stored together in one AWS Systems Manager Parameter Store parameter as subnet-123abc,subnet-456def,subnet-789ghi. The values are not sensitive. Which parameter type is designed for this kind of value?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A String parameter that holds one plain-text value",
+          "correct": false,
+          "rationale": "String is for single plain-text values such as an environment name or endpoint URL."
+        },
+        {
+          "id": "b",
+          "text": "A SecureString parameter encrypted with AWS KMS",
+          "correct": false,
+          "rationale": "SecureString is for values that need encryption. These subnet IDs are not sensitive."
+        },
+        {
+          "id": "c",
+          "text": "A StringList parameter of comma-separated values",
+          "correct": true,
+          "rationale": "Correct. StringList is the type for a comma-separated list of plain-text values, such as subnet IDs."
+        },
+        {
+          "id": "d",
+          "text": "An advanced-tier parameter with an expiration policy",
+          "correct": false,
+          "rationale": "Tier and policies control limits and expiration. They are not a parameter type for list values."
+        }
+      ],
+      "explanation": "Parameter Store has three parameter types. String holds plain text such as environment names, endpoint URLs or resource identifiers. StringList holds a comma-separated list of plain-text values, and AWS uses subnet IDs as its example. SecureString holds values that need encryption, which Parameter Store applies with AWS Key Management Service. Separately from the type, each parameter is standard or advanced tier, which controls limits, larger values, parameter policies and sharing. For credentials that need rotation, AWS recommends Secrets Manager instead.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+          "title": "AWS Systems Manager Parameter Store - AWS Systems Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0041",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "An Amazon ECS service on AWS Fargate injects an environment variable whose value comes from a Parameter Store parameter. A developer updates the parameter, but the running tasks keep using the old value. How can the developer make the service use the new value?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Wait for Parameter Store to push the change to running tasks",
+          "correct": false,
+          "rationale": "Parameter Store does not push values into running tasks. Injected values are resolved only when a task starts."
+        },
+        {
+          "id": "b",
+          "text": "Start a forced new deployment so the service launches new tasks",
+          "correct": true,
+          "rationale": "Correct. Injected parameter values are resolved at task start, so a forced deployment or new tasks pick up the change."
+        },
+        {
+          "id": "c",
+          "text": "Change the parameter to the SecureString type and update it",
+          "correct": false,
+          "rationale": "The parameter type does not change when the value is resolved. Running tasks still keep the old value."
+        },
+        {
+          "id": "d",
+          "text": "Turn on high-throughput mode for Parameter Store in the account",
+          "correct": false,
+          "rationale": "High-throughput mode raises request rates. It does not refresh values already injected into tasks."
+        }
+      ],
+      "explanation": "Amazon ECS and AWS Fargate can inject environment variables whose values are managed centrally in Parameter Store. The values are resolved when a task starts. A task that is already running keeps the value it started with, so after a change you need new tasks or a forced deployment of the service. If configuration must update without replacing tasks, AWS suggests running the AWS AppConfig Agent as an additional container to serve the latest values. For secrets, use AWS Secrets Manager.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+          "title": "AWS Systems Manager Parameter Store - AWS Systems Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0042",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "Containers in an Amazon ECS service read tuning values at runtime. The team wants changed values to reach running tasks without replacing them. Each change must also be validated before rollout and rolled back automatically if an Amazon CloudWatch alarm fires. Which approach meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Inject the values from Parameter Store as task environment variables",
+          "correct": false,
+          "rationale": "Injected values are resolved at task start, so running tasks need to be replaced, and there is no automatic rollback."
+        },
+        {
+          "id": "b",
+          "text": "Store the values as Secrets Manager secrets with automatic rotation",
+          "correct": false,
+          "rationale": "Secrets Manager is designed for credentials and rotation, not for validated gradual rollout of tuning values."
+        },
+        {
+          "id": "c",
+          "text": "Deploy them with AppConfig and add an AppConfig Agent container",
+          "correct": true,
+          "rationale": "Correct. AppConfig validates and rolls back changes, and the agent container serves the latest values to running tasks."
+        },
+        {
+          "id": "d",
+          "text": "Read them through the Parameters and Secrets Lambda Extension",
+          "correct": false,
+          "rationale": "This extension is for Lambda functions. It does not run in ECS tasks or add rollout safety."
+        }
+      ],
+      "explanation": "Parameter Store applies a change on the next read and has no gradual rollout or automatic rollback. When ECS injects a parameter as an environment variable, the value is fixed when the task starts. AWS AppConfig adds a managed deployment workflow: it validates the change with JSON Schema or a Lambda function, rolls it out gradually and rolls it back automatically if a CloudWatch alarm enters the ALARM state. Running the AppConfig Agent as an additional container lets running tasks read the latest deployed values without being replaced.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+          "title": "AWS Systems Manager Parameter Store - AWS Systems Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0043",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "An AWS Lambda function must read a Parameter Store parameter and an AWS Secrets Manager secret at runtime. The developer wants to use an AWS-provided Lambda extension for this. Which extension should the developer add?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Lambda Insights extension for Amazon CloudWatch",
+          "correct": false,
+          "rationale": "Lambda Insights collects performance metrics and logs. It does not retrieve parameters or secrets."
+        },
+        {
+          "id": "b",
+          "text": "The AWS X-Ray daemon that Lambda runs for tracing",
+          "correct": false,
+          "rationale": "The X-Ray daemon handles trace data. It does not retrieve parameters or secrets."
+        },
+        {
+          "id": "c",
+          "text": "A Secrets Manager rotation function on the same role",
+          "correct": false,
+          "rationale": "A rotation function changes a secret on a schedule. It does not serve values to another function."
+        },
+        {
+          "id": "d",
+          "text": "The Parameters and Secrets Lambda Extension",
+          "correct": true,
+          "rationale": "Correct. This extension lets Lambda functions retrieve both Parameter Store parameters and Secrets Manager secrets."
+        }
+      ],
+      "explanation": "Parameter Store values can be referenced from many AWS services. For Lambda, AWS provides the Parameters and Secrets Lambda Extension, which lets a function retrieve both Parameter Store parameters and Secrets Manager secrets. Other integrations follow the same idea of keeping configuration out of code: ECS and Fargate inject parameters as environment variables, CloudFormation templates use dynamic references, CodeBuild resolves parameters into build environment variables, and AWS AppConfig can deploy a parameter with rollout safety.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+          "title": "AWS Systems Manager Parameter Store - AWS Systems Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0044",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "An AWS CodeBuild project uses the same buildspec in a development account and a production account. The build needs an artifact bucket name that differs per account and is stored in Parameter Store in each account. How should the buildspec get the value?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hard-code both names in the buildspec and branch on account",
+          "correct": false,
+          "rationale": "This duplicates configuration in the buildspec and must be edited for every new account or bucket."
+        },
+        {
+          "id": "b",
+          "text": "Bake the bucket name into a custom build image per account",
+          "correct": false,
+          "rationale": "This forces a separate image per account and a rebuild whenever the name changes."
+        },
+        {
+          "id": "c",
+          "text": "Copy the value into a .config file in an .ebextensions folder",
+          "correct": false,
+          "rationale": ".ebextensions files configure Elastic Beanstalk environments. CodeBuild does not read them."
+        },
+        {
+          "id": "d",
+          "text": "Map it in the parameter-store part of the env section",
+          "correct": true,
+          "rationale": "Correct. CodeBuild can define environment variables whose values are retrieved from Parameter Store at build time."
+        }
+      ],
+      "explanation": "AWS CodeBuild can define build environment variables whose values are retrieved dynamically from Parameter Store at build time. In the buildspec, the env section maps a variable name to a parameter name, and each account resolves the parameter that exists in that account. The same buildspec then works unchanged across environments, and the value lives in one place that IAM policies can protect. This is one of several Parameter Store integrations, alongside CloudFormation dynamic references and ECS environment variables.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+          "title": "AWS Systems Manager Parameter Store - AWS Systems Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0045",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A company keeps shared configuration, such as approved AMI IDs, in a central account's Parameter Store. Workload accounts must read these values directly from the central account instead of copying them. The parameters are standard tier today. What must the team do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Share the standard-tier parameters with the other accounts",
+          "correct": false,
+          "rationale": "Standard-tier parameters do not support sharing across AWS accounts."
+        },
+        {
+          "id": "b",
+          "text": "Change the parameters to advanced tier and share them",
+          "correct": true,
+          "rationale": "Correct. Sharing parameters across AWS accounts is supported only for advanced-tier parameters."
+        },
+        {
+          "id": "c",
+          "text": "Convert the parameters to SecureString so they can be shared",
+          "correct": false,
+          "rationale": "The parameter type controls encryption, not sharing. Sharing depends on the tier."
+        },
+        {
+          "id": "d",
+          "text": "Publish them as public parameters any account can read",
+          "correct": false,
+          "rationale": "Public parameters are provided by AWS and operating system vendors, such as current AMI IDs. You cannot publish your own."
+        }
+      ],
+      "explanation": "Parameter Store has two tiers. Standard is the default and suits most configuration. Advanced supports more parameters, larger values, parameter policies and sharing with other AWS accounts, at an extra charge. A central account can keep configuration such as approved golden AMI IDs and share advanced-tier parameters with the accounts that need them. You can upgrade a standard parameter to advanced, but an advanced parameter cannot be downgraded, so move only the parameters that need advanced features.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+          "title": "AWS Systems Manager Parameter Store - AWS Systems Manager"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0046",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A developer must lower the request throttling limits for the prod stage of a REST API in Amazon API Gateway. No routes, methods or integrations change. What does the developer need to do for the new limits to apply?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Update the throttling settings on the stage",
+          "correct": true,
+          "rationale": "Correct. Throttling is a stage setting, and changes to stage settings do not require a new deployment."
+        },
+        {
+          "id": "b",
+          "text": "Create a new deployment and associate it with prod",
+          "correct": false,
+          "rationale": "A new deployment is needed for API changes such as methods or integrations, not for stage settings."
+        },
+        {
+          "id": "c",
+          "text": "Create a canary release that carries the new limits",
+          "correct": false,
+          "rationale": "A canary splits traffic between deployments. It is not how stage throttling is changed."
+        },
+        {
+          "id": "d",
+          "text": "Change a stage variable and redeploy to every stage",
+          "correct": false,
+          "rationale": "Stage variables pass values to integrations. They do not set throttling limits."
+        }
+      ],
+      "explanation": "API Gateway separates the API definition from the stage that serves it. Every time you update the API itself, including routes, methods, integrations, authorizers and resource policies, you must redeploy it to a stage. Stage settings are the exception. For each stage you can adjust the default account-level throttling limits, turn on API caching, turn on logging, choose a client certificate for the backend, override settings for individual methods and define stage variables. Changing these settings applies to that stage without a new deployment.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-deploy-api.html",
+          "title": "Deploy REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0047",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A team has changed integrations in a REST API in Amazon API Gateway. Before a full release, it wants about 10 percent of requests to the existing prod stage, on the same invoke URL, to reach the new deployment while the rest use the current one. What should the team use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A new stage named prod-v2 with its own invoke URL",
+          "correct": false,
+          "rationale": "A new stage has a different URL, so clients would not reach it through the existing prod stage."
+        },
+        {
+          "id": "b",
+          "text": "A stage variable that names the new deployment",
+          "correct": false,
+          "rationale": "Stage variables pass values to integrations. They cannot split traffic between deployments."
+        },
+        {
+          "id": "c",
+          "text": "A canary release deployment on the prod stage",
+          "correct": true,
+          "rationale": "Correct. A canary release lets clients reach the production release and the updated version on the same stage."
+        },
+        {
+          "id": "d",
+          "text": "A custom domain with a second base path mapping",
+          "correct": false,
+          "rationale": "A second base path is a different URL. It does not split traffic on the existing stage."
+        }
+      ],
+      "explanation": "After you change a REST API, you must deploy it to a stage. To limit the risk of a change, you can deploy it as a canary release. A canary release lets clients of one stage reach the production version through the production release and the updated version through the canary release, on the same stage and URL. After the canary proves healthy, it can be promoted. Other approaches, such as a new stage or a new base path, give the new version a different URL instead of splitting traffic.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-deploy-api.html",
+          "title": "Deploy REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0048",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A REST API integration uses ${stageVariables.functionName} as the Lambda function name. The dev stage works. After a developer sets functionName to orders-prod on the prod stage, calls to prod fail because API Gateway is not allowed to invoke the function. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Redeploy the API to the prod stage so the new value applies",
+          "correct": false,
+          "rationale": "Stage variable values are substituted at runtime. The failure is about permission, which a redeployment does not grant."
+        },
+        {
+          "id": "b",
+          "text": "Attach lambda:InvokeFunction to the API callers' IAM roles",
+          "correct": false,
+          "rationale": "Callers invoke the API, not the function. API Gateway itself needs permission on the function."
+        },
+        {
+          "id": "c",
+          "text": "Replace the stage variable with a fixed ARN in a second API",
+          "correct": false,
+          "rationale": "This abandons the single API design and still needs a permission on the function."
+        },
+        {
+          "id": "d",
+          "text": "Grant API Gateway invoke permission on orders-prod",
+          "correct": true,
+          "rationale": "Correct. When a stage variable names the function, permissions must be set manually, for example with aws lambda add-permission."
+        }
+      ],
+      "explanation": "Stage variables can supply a different Lambda function name for each stage of a REST API. When the function name comes from a stage variable, API Gateway cannot add the invoke permission for you, so you must configure the permission on each function manually. Use aws lambda add-permission with the principal apigateway.amazonaws.com, the action lambda:InvokeFunction and a source ARN for the API. The console shows this command when you enter such a function name. Without it, the stage that points to the new function fails.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/stage-variables.html",
+          "title": "Use stage variables for a REST API in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0049",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "One Lambda function, with no published versions, backs the dev and prod stages of a REST API in Amazon API Gateway. The function must read a different DynamoDB table in each stage. How can the developer pass the table name with the least change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pass a stage variable to the function in a mapping template",
+          "correct": true,
+          "rationale": "Correct. Mapping templates can read stage variables, so each stage passes its own table name to the same function."
+        },
+        {
+          "id": "b",
+          "text": "Set one TABLE_NAME environment variable on the function's $LATEST",
+          "correct": false,
+          "rationale": "A single unpublished function has one set of environment variables, so both stages would get the same table."
+        },
+        {
+          "id": "c",
+          "text": "Create a custom domain name with a base path for each table",
+          "correct": false,
+          "rationale": "Base path mappings route URLs to API stages. They do not pass values to the function."
+        },
+        {
+          "id": "d",
+          "text": "Add a canary setting on prod that points to the second table",
+          "correct": false,
+          "rationale": "A canary splits traffic between deployments. It does not pass a table name to the function."
+        }
+      ],
+      "explanation": "Stage variables are key-value pairs attached to a REST API stage, and they act like environment variables for that stage. Besides choosing a backend URL or Lambda function name, they can be read in mapping templates to pass configuration to the integration. AWS uses this exact case as an example: one Lambda function serves several stages but must read a different DynamoDB table in each, so the mapping template passes a table name from a stage variable. The function code then uses the value it receives.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/stage-variables.html",
+          "title": "Use stage variables for a REST API in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.1-0050",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A developer is tuning the prod stage of a REST API in Amazon API Gateway. Which settings can the developer configure for that stage on its own, separately from the other stages?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Request throttling limits",
+          "correct": true,
+          "rationale": "Correct. Each stage can adjust the default account-level throttling limits."
+        },
+        {
+          "id": "b",
+          "text": "The Region that serves the stage",
+          "correct": false,
+          "rationale": "A stage belongs to an API in one Region. A stage cannot run in a different Region."
+        },
+        {
+          "id": "c",
+          "text": "Caching of API responses",
+          "correct": true,
+          "rationale": "Correct. API caching is turned on for each stage separately."
+        },
+        {
+          "id": "d",
+          "text": "The API ID in the stage's invoke URL",
+          "correct": false,
+          "rationale": "The API ID identifies the whole API, so all of its stages share it."
+        },
+        {
+          "id": "e",
+          "text": "A resource policy for only this stage",
+          "correct": false,
+          "rationale": "A resource policy is part of the API, and changing it requires a redeployment. It is not a stage setting."
+        }
+      ],
+      "explanation": "A stage is a named reference to a deployment of an API, identified by the API ID and stage name, which both appear in the invoke URL. Stage settings are configured separately for each stage. You can adjust the default account-level request throttling limits, turn on API caching, turn on logging to CloudWatch, choose a client certificate for backend authentication, override settings for individual methods and define stage variables. Changes to the API itself, such as methods, integrations, authorizers and resource policies, need a redeployment instead.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-deploy-api.html",
+          "title": "Deploy REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    }
+  ]
+}

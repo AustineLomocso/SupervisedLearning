@@ -887,6 +887,222 @@
           "title": "Code Change Risk Analysis - AWS Ops Agent (formerly DevOps Agent)"
         }
       ]
+    },
+    {
+      "id": "dva-c03-3.3-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A team maintains a shared Lambda layer that holds a data-parsing library. The team publishes an update to the layer, and Lambda creates layer version 4. Twelve functions currently use layer version 3. How do the functions start using the updated library?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lambda moves every function to version 4 automatically",
+          "correct": false,
+          "rationale": "Layer versions are immutable snapshots, and each function names an exact version. Publishing a new version does not change what existing functions reference."
+        },
+        {
+          "id": "b",
+          "text": "Delete layer version 3 so the functions fall back to version 4",
+          "correct": false,
+          "rationale": "Deleting an old version does not repoint functions to a newer one. Functions are bound to the exact layer version ARN in their configuration."
+        },
+        {
+          "id": "c",
+          "text": "Update each function to reference the version 4 layer ARN",
+          "correct": true,
+          "rationale": "Each layer version has its own ARN, and a function must specify the exact version it uses. Updating the function configuration to the version 4 ARN picks up the new library."
+        },
+        {
+          "id": "d",
+          "text": "Upload a new .zip deployment package for each function",
+          "correct": false,
+          "rationale": "The function package holds function code, not the layer contents. Re-uploading code leaves the function bound to layer version 3."
+        }
+      ],
+      "explanation": "A Lambda layer version is an immutable snapshot. The first version of a layer is version 1, and every published update creates a new version with a higher number and its own ARN. When you add a layer to a function, you must specify the exact version ARN. As a result, publishing a new version never changes running functions on its own: each function keeps the version it names until you update its configuration. This makes dependency rollouts explicit and lets you move functions to a new library version one at a time.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
+          "title": "Managing Lambda Event Function dependencies with layers - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer configures an AWS CodeDeploy deployment group for a Lambda function. Each release must shift traffic to the new function version in equal steps of 10 percent, with one minute between steps, until all traffic has moved. Which predefined deployment configuration should the developer choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CodeDeployDefault.LambdaCanary10Percent5Minutes",
+          "correct": false,
+          "rationale": "A canary configuration shifts traffic in only two increments: 10 percent first and the remaining 90 percent five minutes later."
+        },
+        {
+          "id": "b",
+          "text": "CodeDeployDefault.LambdaLinear10PercentEvery10Minutes",
+          "correct": false,
+          "rationale": "This linear configuration uses 10 percent steps but waits 10 minutes between them, not one minute."
+        },
+        {
+          "id": "c",
+          "text": "CodeDeployDefault.LambdaAllAtOnce",
+          "correct": false,
+          "rationale": "This configuration shifts all traffic to the new version at once, with no gradual steps."
+        },
+        {
+          "id": "d",
+          "text": "CodeDeployDefault.LambdaLinear10PercentEvery1Minute",
+          "correct": true,
+          "rationale": "This linear configuration shifts 10 percent of traffic every minute until all traffic is shifted."
+        }
+      ],
+      "explanation": "For the AWS Lambda compute platform, a CodeDeploy deployment configuration controls how traffic shifts to the new function version. Linear configurations shift equal increments with an equal interval between them, such as 10 percent every minute. Canary configurations shift traffic in two increments: a first percentage, then the rest after a set interval. All-at-once shifts everything immediately. Read the predefined names literally: the percentage and the interval are part of the name. If no predefined option fits, you can create a custom canary or linear configuration.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+          "title": "Working with deployment configurations in CodeDeploy - AWS CodeDeploy"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 6,
+      "stem": "A developer configured a CloudFormation rollback trigger that watches a CloudWatch alarm on an API error metric. During a stack update, a bug stopped the API from publishing the metric. The alarm moved to INSUFFICIENT_DATA, and the update completed without rolling back. The team wants the update to roll back in this situation too. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Raise the rollback monitoring time to the 180-minute maximum",
+          "correct": false,
+          "rationale": "A longer monitoring period gives more time to watch, but the alarm would still sit in INSUFFICIENT_DATA, which does not trigger a rollback."
+        },
+        {
+          "id": "b",
+          "text": "Set the alarm to treat missing data as breaching",
+          "correct": true,
+          "rationale": "CloudFormation rolls back only when an alarm goes to ALARM. Treating missing data as breaching makes the alarm enter ALARM when data stops, so the trigger fires."
+        },
+        {
+          "id": "c",
+          "text": "Replace the alarm with a composite alarm as the trigger",
+          "correct": false,
+          "rationale": "Composite alarms are supported as triggers, but CloudFormation still acts only on the ALARM state. Changing the alarm type does not handle missing data."
+        },
+        {
+          "id": "d",
+          "text": "Set the rollback monitoring time to 0 minutes",
+          "correct": false,
+          "rationale": "A monitoring time of 0 still monitors during the operation, but it does not change how the alarm treats missing data."
+        }
+      ],
+      "explanation": "CloudFormation rollback triggers watch up to five CloudWatch alarms or composite alarms during a stack create or update, and for an optional monitoring period afterward. If any alarm goes to the ALARM state, CloudFormation rolls back the entire stack operation. By default, the INSUFFICIENT_DATA state does not cause a rollback. When missing data should count as a failure, for example when a broken deployment stops publishing metrics, configure the CloudWatch alarm to treat missing data as breaching. The alarm then moves to ALARM and the trigger rolls the update back.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-rollback-triggers.html",
+          "title": "Roll back your CloudFormation stack on alarm breach with rollback triggers - AWS CloudFormation"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0024",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "A developer deploys frequent builds to an AWS Elastic Beanstalk development environment. Speed matters more than availability, a short outage during each deployment is acceptable, and the team does not want any extra instances launched. Which deployment policy fits these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All at once",
+          "correct": true,
+          "rationale": "All at once deploys the new version to every instance simultaneously. Instances are out of service briefly, which the team accepts, and no extra instances are launched."
+        },
+        {
+          "id": "b",
+          "text": "Rolling with additional batch",
+          "correct": false,
+          "rationale": "This policy launches an extra batch of instances to keep full capacity, which the team wants to avoid and which takes longer."
+        },
+        {
+          "id": "c",
+          "text": "Immutable",
+          "correct": false,
+          "rationale": "Immutable deployments launch a full set of new instances in a separate Auto Scaling group, adding instances and time."
+        },
+        {
+          "id": "d",
+          "text": "Traffic splitting",
+          "correct": false,
+          "rationale": "Traffic splitting launches a full set of new instances and waits through an evaluation period, which is slower and adds instances."
+        }
+      ],
+      "explanation": "Elastic Beanstalk deployment policies trade speed against availability and cost. All at once, the default policy, deploys the new version to all instances at the same time, so every instance is out of service for a short period. It is the fastest option and launches no new instances, which suits development environments. Rolling deploys in batches and reduces capacity. Rolling with additional batch keeps full capacity by adding a batch first. Immutable and traffic splitting launch a full new set of instances, giving the safest rollback at the cost of time and extra capacity.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+          "title": "Deployment policies and settings - AWS Elastic Beanstalk"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-3.3-0025",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A team runs cdk migrate --from-scan to bring deployed resources, including a Lambda function, into a new AWS CDK app. The README of the generated project lists warnings for write-only properties. Which two tasks must the team complete before the app is ready to deploy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rewrite every generated L1 construct as an L2 construct",
+          "correct": false,
+          "rationale": "CDK Migrate generates L1 constructs only. You can add higher-level constructs later, but the app does not require them to deploy."
+        },
+        {
+          "id": "b",
+          "text": "Provide values for the write-only properties in the app",
+          "correct": true,
+          "rationale": "IaC generator cannot read write-only properties, so the migrated app lists them in the README warnings and expects values in the stack props."
+        },
+        {
+          "id": "c",
+          "text": "Split the generated stack into one stack per resource type",
+          "correct": false,
+          "rationale": "CDK Migrate creates a single stack for the migrated resources, and that single stack deploys as one CloudFormation stack."
+        },
+        {
+          "id": "d",
+          "text": "Delete the migrate.json file from the project folder",
+          "correct": false,
+          "rationale": "The CDK CLI uses migrate.json on the first deployment to associate deployed resources with the new stack, and then deletes it itself."
+        },
+        {
+          "id": "e",
+          "text": "Specify the Lambda code as an asset value in the app",
+          "correct": true,
+          "rationale": "Project assets such as Lambda code do not migrate into the new CDK app. You specify asset values after migration."
+        }
+      ],
+      "explanation": "The cdk migrate command creates a new CDK app with a single stack of L1 constructs from deployed resources, a deployed stack or a local template. The app is not always deployment-ready. Assets such as Lambda function code are not migrated, so you add them after migration. When migrating from a scan, IaC generator cannot read write-only properties such as passwords or code locations, so the CDK CLI lists them in a Warnings section of the README and you supply the values in the stack props. Then synthesize, bootstrap if needed, and deploy.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cdk/v2/guide/migrate.html",
+          "title": "Migrate existing resources and AWS CloudFormation templates to the AWS CDK - AWS Cloud Development Kit (AWS CDK) v2"
+        }
+      ]
     }
   ]
 }
