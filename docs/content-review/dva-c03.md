@@ -21,3 +21,14 @@ checked against them for close paraphrase (trigram similarity below 0.5).
 | dva-c03 2.2 | 20 | 0 | none needed | none | Reviewer checked 12 reference pages. 0008 explanation already notes SSE-C is disabled by default on new buckets. 0006 uses a Network Load Balancer TLS listener; the ACM page names Elastic Load Balancing generally. |
 | dva-c03 1.2 | 20 | 0 | none needed | none | Reviewer checked 12 Lambda reference pages. SQS queue-side DLQ (redrive policy) not covered in the seed (no reference page in the fragment). |
 | dva-c03 1.1 | 20 | 0 | none needed | none | Reviewer checked all 12 reference pages. 0005 and 0010 rely only on which errors the SDK retries, not on the opt-in 2026 backoff timings. Kiro items cover specs, hooks and steering only. |
+
+## Growth to 50 per task
+
+The Skill Builder source file was not available for this round, so the trigram check against
+Skill Builder stems was not run. Writers and reviewers had no access to Skill Builder text.
+
+| Task | New questions | Disagreements | Fixed (key / wording / distractor) | Kept (reviewer wrong) | Notes |
+| ---- | ------------- | ------------- | ---------------------------------- | --------------------- | ----- |
+| dva-c03 1.1 | 30 | 0 | none needed | none | Writer fixed 11 longest-correct-option items before review. AI-tooling objective covers Kiro specs, hooks, steering and customer managed keys only; the Kiro page has nothing on code review or security scanning. Secrets Manager is in the lesson but has no 1.1 reference page. |
+| dva-c03 1.2 | 30 | 0 (1 flagged ambiguous) | wording: 0032 | none | 0032 (per-alias failure routing) stem now has both aliases on the same version, so a per-version dead-letter queue is plainly not an option; re-solved clean. Not covered (no 1.2 reference page): SnapStart, function URLs, RDS Proxy, /tmp storage, async retry and event-age settings, weighted aliases. |
+| dva-c03 1.3 | 30 | 0 | none needed | none | Not covered (no 1.3 reference page): sparse indexes, projection types by name, LastEvaluatedKey pagination, S3 Object Lock, RDS read replicas. |

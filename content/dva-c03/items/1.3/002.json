@@ -1,0 +1,1106 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "1.3",
+  "items": [
+    {
+      "id": "dva-c03-1.3-0026",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A session service stores logins in an Amazon DynamoDB table that has TTL enabled. The table has a global secondary index and a local secondary index. A developer is documenting how TTL deletion behaves for this table. Which statements are accurate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An expired item can still be read until it is deleted",
+          "correct": true,
+          "rationale": "TTL deletes expired items typically within a few days, so they can still appear in reads until then."
+        },
+        {
+          "id": "b",
+          "text": "TTL deletions consume write capacity from the base table",
+          "correct": false,
+          "rationale": "TTL deletes expired items without consuming write throughput."
+        },
+        {
+          "id": "c",
+          "text": "DynamoDB deletes every item within one minute of its expiry",
+          "correct": false,
+          "rationale": "Deletion is not immediate. Expired items are typically deleted within a few days of their expiration time."
+        },
+        {
+          "id": "d",
+          "text": "A TTL deletion also removes the item from both indexes",
+          "correct": true,
+          "rationale": "TTL deletions work like other deletes: the item is removed from local and global secondary indexes."
+        },
+        {
+          "id": "e",
+          "text": "Expired items are skipped automatically by Query and Scan",
+          "correct": false,
+          "rationale": "Query and Scan can return expired items that are not yet deleted. Use a filter expression to remove them."
+        }
+      ],
+      "explanation": "DynamoDB TTL deletes items after a per-item expiration timestamp, at no write-capacity cost. Deletion happens in the background, typically within a few days after expiry, so expired items can still be returned by GetItem, Query and Scan until then; applications filter them out. Once deleted, an item is handled like any other delete: it is removed from local and global secondary indexes, and the change appears in DynamoDB Streams as a service deletion rather than a user delete.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
+          "title": "Using time to live (TTL) in DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A utility company collects readings from millions of smart meters every few minutes. Analysts query the data by time range to find usage trends and spikes. Which AWS database is optimized for storing and querying this timestamped data?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Neptune",
+          "correct": false,
+          "rationale": "Neptune is a graph database for highly connected data, not for time-ordered measurements."
+        },
+        {
+          "id": "b",
+          "text": "Amazon DocumentDB",
+          "correct": false,
+          "rationale": "DocumentDB stores semi-structured JSON-like documents. It is not optimized for time series trend queries."
+        },
+        {
+          "id": "c",
+          "text": "Amazon RDS for MySQL",
+          "correct": false,
+          "rationale": "A relational database can store readings, but it is not purpose-built for large volumes of timestamped data and trend analysis."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Timestream",
+          "correct": true,
+          "rationale": "Timestream is a time series database optimized for data associated with timestamps and trend lines, such as IoT readings and application metrics."
+        }
+      ],
+      "explanation": "Time series data is a sequence of measurements taken over time, such as IoT sensor readings, application metrics and asset tracking. Amazon Timestream is a purpose-built time series database, optimized for storing and querying data associated with timestamps and trend lines. Choosing a store that matches the data model, rather than forcing time-ordered data into a general relational or document database, keeps queries over time ranges efficient as the data grows from many sources.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0028",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A developer queries a global secondary index (GSI) on an Amazon DynamoDB table. The query returns the key attributes and a few others, but never the DeliveryNotes attribute, even though every item in the base table has one. What is the most likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DeliveryNotes is not projected into the GSI",
+          "correct": true,
+          "rationale": "GSI queries can only return attributes that are projected into the index. DynamoDB does not fetch other attributes from the base table."
+        },
+        {
+          "id": "b",
+          "text": "The query used eventually consistent reads",
+          "correct": false,
+          "rationale": "Eventual consistency can delay recent changes, but it does not permanently hide an attribute from every result."
+        },
+        {
+          "id": "c",
+          "text": "The GSI uses a different partition key than the table",
+          "correct": false,
+          "rationale": "A GSI is allowed to use a different partition key. That does not stop attributes from being returned."
+        },
+        {
+          "id": "d",
+          "text": "The query needs ConsistentRead set to true",
+          "correct": false,
+          "rationale": "GSIs support eventually consistent reads only, so this setting cannot be used and would not change which attributes are returned."
+        }
+      ],
+      "explanation": "When you create a secondary index, you choose which attributes are projected, or copied, from the base table into the index; the table key attributes are always projected. A query or scan on a global secondary index can return only projected attributes, because DynamoDB does not fetch anything from the base table. A local secondary index differs: DynamoDB automatically fetches non-projected attributes from the table. To return DeliveryNotes from the GSI, the attribute must be included in its projection.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html",
+          "title": "Improving data access with secondary indexes in DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0029",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A developer adds Amazon ElastiCache in front of a database by using the lazy loading strategy. A request arrives for a record that is not in the cache. What happens next?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ElastiCache fetches the record from the database on its own",
+          "correct": false,
+          "rationale": "ElastiCache does not query the database. With lazy loading, the application does the database read and the cache write."
+        },
+        {
+          "id": "b",
+          "text": "The app reads the database and then writes the cache",
+          "correct": true,
+          "rationale": "On a cache miss, the application reads the record from the database and writes it to the cache so the next request is a hit."
+        },
+        {
+          "id": "c",
+          "text": "The request fails until a scheduled job fills the cache",
+          "correct": false,
+          "rationale": "Lazy loading needs no scheduled job. A miss falls back to the database instead of failing."
+        },
+        {
+          "id": "d",
+          "text": "The application returns an empty result to the caller",
+          "correct": false,
+          "rationale": "A miss is not treated as missing data. The application reads the database and returns the record."
+        }
+      ],
+      "explanation": "Lazy loading loads data into the cache only when it is needed. The application first asks the cache. On a cache hit, the cache returns the data. On a cache miss, the cache returns null, the application queries the database, and then it writes the result to the cache. The miss therefore costs three trips, which adds latency, but only data that is actually requested is cached, so the cache is not filled with unused data.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html",
+          "title": "Caching strategies for Memcached - Amazon ElastiCache"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0030",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer adds an S3 Lifecycle rule that expires log objects 90 days after creation. Some objects became eligible for expiration last week but are still listed in the bucket. How is the company billed for storing those objects?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Storage is billed until Amazon S3 actually deletes them",
+          "correct": false,
+          "rationale": "Billing changes apply as soon as the object is eligible for the lifecycle action, not when S3 completes it."
+        },
+        {
+          "id": "b",
+          "text": "Storage is billed at an archive rate until they are removed",
+          "correct": false,
+          "rationale": "An expiration action does not move objects to an archive class. Storage charges for them stop at the expiration time."
+        },
+        {
+          "id": "c",
+          "text": "Storage is billed until the rule is run again manually",
+          "correct": false,
+          "rationale": "Lifecycle rules are applied by Amazon S3 automatically. There is no manual run, and billing stops at eligibility."
+        },
+        {
+          "id": "d",
+          "text": "Storage is not billed after the expiration date",
+          "correct": true,
+          "rationale": "If S3 does not expire an eligible object right away, you are not charged for its storage after the expiration time."
+        }
+      ],
+      "explanation": "There can be a delay between when an object becomes eligible for a lifecycle action and when Amazon S3 transitions or expires it. S3 applies billing changes as soon as the object becomes eligible, so an object that is queued for expiration is not charged for storage after its expiration time. The one exception is a transition to S3 Intelligent-Tiering, where billing changes only once the object has actually transitioned. Developers do not need to work around the delay to stop paying for expired data.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html",
+          "title": "Managing the lifecycle of objects - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0031",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "An Amazon DynamoDB table in production uses CustomerId as its partition key and OrderId as its sort key. A new API must return a customer's 20 largest orders by OrderTotal without reading all of that customer's orders, and results must reflect all prior successful writes. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a GSI on CustomerId and OrderTotal, and read with ConsistentRead",
+          "correct": false,
+          "rationale": "GSIs support eventually consistent reads only, so they cannot guarantee the latest writes."
+        },
+        {
+          "id": "b",
+          "text": "Add an LSI on OrderTotal to the existing table with UpdateTable",
+          "correct": false,
+          "rationale": "Local secondary indexes can only be created together with the table. They cannot be added to an existing table."
+        },
+        {
+          "id": "c",
+          "text": "Create a new table with an LSI on OrderTotal and migrate the data",
+          "correct": true,
+          "rationale": "An LSI keeps CustomerId as the partition key, sorts by OrderTotal, and supports strongly consistent queries, but it must be defined when the table is created."
+        },
+        {
+          "id": "d",
+          "text": "Query on CustomerId with ConsistentRead and sort the results in code",
+          "correct": false,
+          "rationale": "This reads every order for the customer before sorting, which the requirement rules out."
+        }
+      ],
+      "explanation": "The requirement combines an alternate sort key on the same partition key with strong consistency. A local secondary index fits: it keeps the table partition key, uses a different sort key, and lets queries request strongly consistent reads, so a Query with a Limit can return the top orders by OrderTotal. A global secondary index could be added to the existing table, but GSI reads are always eventually consistent. Because LSIs can only be created with the table, the developer must create a new table with the LSI and move the data.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html",
+          "title": "Improving data access with secondary indexes in DynamoDB - Amazon DynamoDB"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html",
+          "title": "DynamoDB read consistency - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0032",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A company runs an on-premises Apache Cassandra cluster for a high-throughput messaging app. It wants to move to a managed AWS service and keep using its existing Cassandra data model and queries. Which service should it choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Keyspaces (for Apache Cassandra)",
+          "correct": true,
+          "rationale": "Amazon Keyspaces is a wide-column service intended for migrating on-premises Cassandra workloads."
+        },
+        {
+          "id": "b",
+          "text": "Amazon DocumentDB (with MongoDB compatibility)",
+          "correct": false,
+          "rationale": "DocumentDB is compatible with MongoDB, not Cassandra, so the data model and queries would need rewriting."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Neptune",
+          "correct": false,
+          "rationale": "Neptune is a graph database and does not use the Cassandra data model."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Aurora MySQL-Compatible Edition",
+          "correct": false,
+          "rationale": "Aurora is relational. Moving Cassandra tables and queries to it would require a redesign."
+        }
+      ],
+      "explanation": "Amazon Keyspaces (for Apache Cassandra) is a wide-column database. AWS recommends it when you need to migrate on-premises Cassandra workloads, or when an application needs high-speed processing with single-digit millisecond latency. It is optimized for heavy reads and writes with high throughput and linear scalability. Because it keeps the Cassandra data model, the team can move to a managed, serverless service without redesigning its tables and queries for a different database model.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0033",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A team updates its Amazon ElastiCache cache on every database write by using a write-through strategy, with no TTL and no lazy loading. Which problems should the team expect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cached records become stale after each database update",
+          "correct": false,
+          "rationale": "Write-through updates the cache on every write, so cached data does not go stale."
+        },
+        {
+          "id": "b",
+          "text": "New cache nodes lack data until it is written again",
+          "correct": true,
+          "rationale": "When a node is added or replaced, it is empty, and data stays missing until it is next added or updated in the database."
+        },
+        {
+          "id": "c",
+          "text": "Every cache miss adds three trips before data returns",
+          "correct": false,
+          "rationale": "The three-trip miss penalty describes lazy loading, which this team is not using."
+        },
+        {
+          "id": "d",
+          "text": "Writes skip the database whenever the cache is full",
+          "correct": false,
+          "rationale": "Write-through writes to both the cache and the database on every update."
+        },
+        {
+          "id": "e",
+          "text": "The cache fills with data that is never read",
+          "correct": true,
+          "rationale": "Write-through caches everything that is written, and most data is never read, which wastes cache resources."
+        }
+      ],
+      "explanation": "Write-through adds or updates data in the cache whenever it is written to the database, so cached data is never stale, at the cost of a small write penalty. Its weaknesses are missing data and cache churn. A new node, after a failure or scale-out, has no data until those records are written again. And because everything written is cached, the cache fills with data that is never read. Adding lazy loading fills the gaps on misses, and adding a TTL clears unused keys.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html",
+          "title": "Caching strategies for Memcached - Amazon ElastiCache"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0034",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A developer adds a projection expression to a GetItem call so that it returns 2 attributes of a 12 KB item instead of all 30 attributes. The developer expects this to lower read costs. How does the change affect consumed read capacity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It reduces read capacity to the size of the two attributes",
+          "correct": false,
+          "rationale": "Requesting a subset of attributes does not change how DynamoDB calculates the item size."
+        },
+        {
+          "id": "b",
+          "text": "It is unchanged, because the full item size is counted",
+          "correct": true,
+          "rationale": "Read capacity is based on the item size rounded up to 4 KB, whether or not a projection expression is used."
+        },
+        {
+          "id": "c",
+          "text": "It halves read capacity, like an eventually consistent read",
+          "correct": false,
+          "rationale": "Only the read consistency setting halves read cost. A projection expression does not."
+        },
+        {
+          "id": "d",
+          "text": "Read capacity drops to a single unit for any request size",
+          "correct": false,
+          "rationale": "There is no flat rate. A 12 KB item still needs three 4 KB units for a strongly consistent read."
+        }
+      ],
+      "explanation": "DynamoDB read capacity depends on item size and read consistency. GetItem rounds the item size up to the next 4 KB boundary, so a 12 KB item costs 3 RCUs strongly consistent or 1.5 RCUs eventually consistent. A projection expression returns only some attributes, which reduces the data sent over the network, but it has no impact on the item size calculation. The same is true when Query or Scan return counts instead of items, because DynamoDB still reads each item.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html",
+          "title": "DynamoDB read and write operations - Amazon DynamoDB"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html",
+          "title": "Working with items and attributes in DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0035",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A Node.js developer enables TTL on an Amazon DynamoDB table and sets each item's expiresAt attribute to Date.now() + 3600000, a Number meant to expire the item one hour later. Weeks later, none of the items have been deleted. What is the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TTL requires an ISO 8601 date string in the attribute",
+          "correct": false,
+          "rationale": "TTL ignores attributes that are not Numbers, so a string would not work either."
+        },
+        {
+          "id": "b",
+          "text": "TTL must be re-enabled on the table after each write",
+          "correct": false,
+          "rationale": "TTL is enabled once per table. Every item written afterward is evaluated against its TTL attribute."
+        },
+        {
+          "id": "c",
+          "text": "The TTL attribute must be named ttl in every item",
+          "correct": false,
+          "rationale": "You choose the TTL attribute name when you enable TTL. Any name works."
+        },
+        {
+          "id": "d",
+          "text": "The value is in milliseconds, not epoch seconds",
+          "correct": true,
+          "rationale": "Date.now() returns milliseconds. TTL expects Unix epoch time in seconds, so this value points far into the future."
+        }
+      ],
+      "explanation": "DynamoDB TTL reads a per-item expiration timestamp from the attribute you name when you enable TTL. The value must be a Number in Unix epoch time at seconds granularity; items whose TTL attribute is not a Number are ignored. JavaScript Date.now() returns milliseconds, about 1,000 times larger than the seconds value, so the stored timestamp lies far in the future and the items never become expired. Dividing by 1,000 before adding 3,600 seconds produces a valid expiry time.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
+          "title": "Using time to live (TTL) in DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0036",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A gaming company needs an in-memory primary database for player state that offers microsecond reads, stores data durably, and accepts active-active writes in two AWS Regions. The team already uses Valkey client libraries. Which service meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon ElastiCache for Memcached",
+          "correct": false,
+          "rationale": "Memcached is used as a cache and does not provide a durable, multi-Region primary database."
+        },
+        {
+          "id": "b",
+          "text": "A node-based ElastiCache for Valkey cluster with durability",
+          "correct": false,
+          "rationale": "AWS positions a durable node-based ElastiCache for Valkey cluster for single-Region workloads, not active-active writes across Regions."
+        },
+        {
+          "id": "c",
+          "text": "Amazon MemoryDB",
+          "correct": true,
+          "rationale": "MemoryDB is a durable in-memory database that is compatible with Valkey and accepts active-active writes in more than one Region."
+        },
+        {
+          "id": "d",
+          "text": "DynamoDB Accelerator (DAX)",
+          "correct": false,
+          "rationale": "DAX is a read cache for DynamoDB tables, not an in-memory primary database that uses Valkey clients."
+        }
+      ],
+      "explanation": "In-memory databases serve microsecond reads. Amazon ElastiCache is mainly a caching layer, and a node-based ElastiCache for Valkey cluster with durability enabled can be a durable primary store for single-Region workloads. Amazon MemoryDB is a fully durable in-memory database that keeps the Valkey and Redis OSS interface, so teams reuse their client libraries. AWS recommends MemoryDB when an in-memory primary database must accept active-active writes in more than one Region. DAX only caches reads from DynamoDB tables.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0037",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A banking app must debit one account item and credit another in an Amazon DynamoDB table so that either both changes succeed or neither does. Which DynamoDB operation should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TransactWriteItems",
+          "correct": true,
+          "rationale": "TransactWriteItems groups Put, Update, Delete and ConditionCheck actions into a single all-or-nothing transaction."
+        },
+        {
+          "id": "b",
+          "text": "BatchWriteItem",
+          "correct": false,
+          "rationale": "BatchWriteItem does not support updates and is not atomic: some requests can succeed while others fail."
+        },
+        {
+          "id": "c",
+          "text": "UpdateItem with an atomic counter",
+          "correct": false,
+          "rationale": "An atomic counter changes one numeric attribute on one item. It cannot tie two items together."
+        },
+        {
+          "id": "d",
+          "text": "Two PutItem calls in sequence",
+          "correct": false,
+          "rationale": "Separate calls can leave the data half updated if the second call fails."
+        }
+      ],
+      "explanation": "TransactWriteItems groups multiple write actions, Put, Update, Delete and ConditionCheck, into one all-or-nothing transaction, which suits transfers between two account items. DynamoDB performs two underlying writes for each item, one to prepare and one to commit, so a transactional write of an item up to 1 KB consumes two write units. That capacity is consumed even when the transaction is canceled, for example because a condition check fails. Batch operations only save round trips and give no atomicity.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html",
+          "title": "DynamoDB read and write operations - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0038",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A developer is choosing a caching strategy for Amazon ElastiCache. If a cache node fails and is replaced by a new, empty node, the application must keep serving correct data with only higher latency, and the new node must refill itself from normal reads. Which strategy meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Write-through, updating the cache only on database writes",
+          "correct": false,
+          "rationale": "With write-through alone, a new node stays missing data until each record is written again."
+        },
+        {
+          "id": "b",
+          "text": "Preloading the whole dataset into the cache at startup",
+          "correct": false,
+          "rationale": "A one-time preload does not refill a replacement node during normal operation."
+        },
+        {
+          "id": "c",
+          "text": "Reading from the cache only and never from the database",
+          "correct": false,
+          "rationale": "An empty node would then return no data, so the application would not serve correct results."
+        },
+        {
+          "id": "d",
+          "text": "Lazy loading, filling the cache on each cache miss",
+          "correct": true,
+          "rationale": "With lazy loading, misses on the new node fall back to the database and refill the cache, so only latency rises."
+        }
+      ],
+      "explanation": "Lazy loading reads the cache first and, on a miss, reads the database and writes the result to the cache. One advantage is that node failures are not fatal: when a node is replaced by an empty one, the application keeps working with increased latency, and each miss repopulates the cache. Write-through keeps data fresh but leaves a new node missing data until records are written again. Many designs combine both strategies with a TTL to get the strengths of each.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html",
+          "title": "Caching strategies for Memcached - Amazon ElastiCache"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0039",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A software trial is stored as an item in an Amazon DynamoDB table with TTL enabled. The trial expired an hour ago, but the item has not been deleted yet. Sales wants to extend this trial by 7 days without losing the item's data. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Disable TTL on the table, then enable it again later",
+          "correct": false,
+          "rationale": "This affects every item in the table and does not change this item's expiration time."
+        },
+        {
+          "id": "b",
+          "text": "Update the item's TTL attribute to a future timestamp",
+          "correct": true,
+          "rationale": "Expired items pending deletion can be updated. A future TTL value means the item is no longer considered expired."
+        },
+        {
+          "id": "c",
+          "text": "Wait for deletion, then restore the item from a backup",
+          "correct": false,
+          "rationale": "This lets the item be deleted first and adds needless recovery work, when the item can be updated in place."
+        },
+        {
+          "id": "d",
+          "text": "Copy the item into a new table that has TTL disabled",
+          "correct": false,
+          "rationale": "A second table splits the data, and the application would need to read from both tables."
+        }
+      ],
+      "explanation": "Expired items can remain in a DynamoDB table until the TTL process deletes them, typically within a few days. Until then, you can still update them, including changing or removing the TTL attribute. If the TTL attribute is set to a future timestamp, or removed, before deletion, the item is no longer considered expired and TTL does not delete it. AWS recommends a condition expression on such updates to make sure the item has not been deleted in the meantime.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
+          "title": "Using time to live (TTL) in DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0040",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer is loading product records into Amazon DynamoDB with the BatchWriteItem operation to reduce network round trips. Which statements about BatchWriteItem are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One call can hold up to 25 put or delete requests",
+          "correct": true,
+          "rationale": "BatchWriteItem accepts up to 25 individual PutItem and DeleteItem requests in one call."
+        },
+        {
+          "id": "b",
+          "text": "It can apply UpdateItem requests to existing items",
+          "correct": false,
+          "rationale": "BatchWriteItem does not support UpdateItem requests. It only puts or deletes items."
+        },
+        {
+          "id": "c",
+          "text": "One call can write items to more than one table",
+          "correct": true,
+          "rationale": "A single BatchWriteItem call can put or delete items in multiple tables."
+        },
+        {
+          "id": "d",
+          "text": "It writes all items atomically as one transaction",
+          "correct": false,
+          "rationale": "Batch operations are not transactions. Use TransactWriteItems for all-or-nothing writes."
+        },
+        {
+          "id": "e",
+          "text": "One call can hold up to 100 put or delete requests",
+          "correct": false,
+          "rationale": "One hundred items is the limit for BatchGetItem reads. BatchWriteItem allows up to 25 requests."
+        }
+      ],
+      "explanation": "Batch operations wrap multiple single-item requests into one call, reducing network round trips, and DynamoDB runs the individual requests in parallel. BatchWriteItem can contain up to 25 PutItem and DeleteItem requests, write up to 16 MB, and target several tables, but it does not support UpdateItem. BatchGetItem reads up to 100 items. A batch is not a transaction: in general it does not fail unless every request in it fails, so some writes can succeed while others do not. TransactWriteItems provides all-or-nothing behavior.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html",
+          "title": "Working with items and attributes in DynamoDB - Amazon DynamoDB"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html",
+          "title": "DynamoDB read and write operations - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0041",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A content platform stores articles as JSON-like documents whose fields vary from article to article. The application must run rich queries across any of those fields and already uses MongoDB drivers. Which AWS database is the best fit?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Timestream",
+          "correct": false,
+          "rationale": "Timestream stores time series data such as metrics. It is not a document database."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Keyspaces",
+          "correct": false,
+          "rationale": "Amazon Keyspaces is compatible with Apache Cassandra, not MongoDB, and uses a wide-column model."
+        },
+        {
+          "id": "c",
+          "text": "Amazon DocumentDB",
+          "correct": true,
+          "rationale": "Amazon DocumentDB (with MongoDB compatibility) stores JSON-like documents and supports rich queries across their fields."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Neptune",
+          "correct": false,
+          "rationale": "Neptune is a graph database for relationship traversal, not document queries."
+        }
+      ],
+      "explanation": "Document databases store semi-structured data as documents with multilayered attributes, so each record can have different fields. Amazon DocumentDB (with MongoDB compatibility) is the AWS document database: use it when you want to store JSON-like documents and run rich queries across the fields of those documents. Its MongoDB compatibility lets the team keep its existing drivers. Graph, time series and wide-column databases are optimized for other data models and would require redesigning the data and the queries.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0042",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "Two support agents load the same ticket item from an Amazon DynamoDB table, edit it, and save it with UpdateItem. The second save silently overwrites the first agent's change. Each item has a Version attribute. How should the developer prevent lost updates?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increment Version with an atomic counter on every save",
+          "correct": false,
+          "rationale": "An atomic counter increments unconditionally, so the second save still overwrites the first."
+        },
+        {
+          "id": "b",
+          "text": "Send the saves together in one BatchWriteItem request",
+          "correct": false,
+          "rationale": "The two saves come from different agents at different times, and BatchWriteItem does not check existing values."
+        },
+        {
+          "id": "c",
+          "text": "Read the item with ConsistentRead before every save",
+          "correct": false,
+          "rationale": "A fresh read still leaves a gap before the write in which another agent can save."
+        },
+        {
+          "id": "d",
+          "text": "Make each save conditional on the Version read earlier",
+          "correct": true,
+          "rationale": "A condition expression such as Version = :expected makes the second save fail instead of overwriting the first change."
+        }
+      ],
+      "explanation": "By default, DynamoDB writes are unconditional, so the last writer silently overwrites earlier changes. A conditional write succeeds only if the item matches the stated condition, checked against the most recently updated version of the item. Here, each save sets a new Version and includes a condition that Version still equals the value the agent read. If another agent saved first, the condition fails with ConditionalCheckFailedException, and the application can reload the item and retry. This pattern is often called optimistic locking.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html",
+          "title": "Working with items and attributes in DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0043",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A company uses TTL to delete expired orders from an Amazon DynamoDB table. Compliance now requires a copy of every expired order in Amazon S3 at the time TTL removes it. The developer wants to avoid polling the table and building scheduled jobs. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use a Lambda trigger on the stream to copy TTL deletes",
+          "correct": true,
+          "rationale": "TTL deletions appear in DynamoDB Streams as service deletions, so a Lambda trigger can copy each removed item to S3 as it happens."
+        },
+        {
+          "id": "b",
+          "text": "Run a scheduled Scan that copies items past their expiry time",
+          "correct": false,
+          "rationale": "A scheduled Scan is the polling job the developer wants to avoid, and it reads the whole table each time."
+        },
+        {
+          "id": "c",
+          "text": "Add an S3 Lifecycle rule that pulls expired items from the table",
+          "correct": false,
+          "rationale": "S3 Lifecycle manages objects already in S3. It cannot read items from DynamoDB."
+        },
+        {
+          "id": "d",
+          "text": "Set the TTL configuration to export expired items to S3",
+          "correct": false,
+          "rationale": "TTL has no export setting. It only deletes expired items."
+        }
+      ],
+      "explanation": "When TTL deletes an item, the delete works like a normal delete: it goes into DynamoDB Streams, recorded as a service deletion instead of a user delete. With DynamoDB Streams enabled, a Lambda trigger receives each change and can write the old item to Amazon S3 as a permanent archive. Lambda polls the stream and invokes the function synchronously, so there is no table polling or scheduled job to build. The function can ignore user deletes and other changes and archive only TTL deletions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
+          "title": "Using time to live (TTL) in DynamoDB - Amazon DynamoDB"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.Lambda.html",
+          "title": "DynamoDB Streams and AWS Lambda triggers - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0044",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A rate-limiting service stores a short-lived token for each request in an in-memory cache. Each token must expire 250 milliseconds after it is written, and the expiry must be set on each key when it is written. Which service supports this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon ElastiCache for Memcached",
+          "correct": false,
+          "rationale": "Memcached specifies TTL values in seconds, so it cannot set a 250 ms expiry."
+        },
+        {
+          "id": "b",
+          "text": "Amazon ElastiCache for Valkey",
+          "correct": true,
+          "rationale": "Valkey can set a key TTL in seconds or milliseconds, so each token can expire after 250 ms."
+        },
+        {
+          "id": "c",
+          "text": "Amazon DynamoDB with TTL enabled",
+          "correct": false,
+          "rationale": "DynamoDB TTL deletes items typically within a few days of expiry, far too slowly for this use."
+        },
+        {
+          "id": "d",
+          "text": "DynamoDB Accelerator (DAX)",
+          "correct": false,
+          "rationale": "DAX is a DynamoDB-compatible cache for table reads, not a key-value store for application tokens."
+        }
+      ],
+      "explanation": "In ElastiCache, a time to live (TTL) is an integer that sets how long until a key expires. Valkey and Redis OSS can specify the value in seconds or milliseconds, while Memcached specifies it in seconds. When an application reads an expired key, the key is treated as not found. TTLs keep cached data from going too stale and clear unused keys. DynamoDB TTL is a different feature: a background process that deletes expired items, typically within a few days.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html",
+          "title": "Caching strategies for Memcached - Amazon ElastiCache"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
+          "title": "Using time to live (TTL) in DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0045",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An ecommerce company is redesigning its backend. Shopping carts are read and written by cart ID at very high request rates and need no joins. Inventory and order processing need a relational model with transactions. Which choices should the developer make?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store shopping carts in Amazon Timestream",
+          "correct": false,
+          "rationale": "Timestream is built for time series data, not key-based cart lookups."
+        },
+        {
+          "id": "b",
+          "text": "Run order processing on Amazon Neptune",
+          "correct": false,
+          "rationale": "Neptune is a graph database and is not the relational model with transactions that orders need."
+        },
+        {
+          "id": "c",
+          "text": "Store shopping carts in Amazon DynamoDB",
+          "correct": true,
+          "rationale": "DynamoDB fits key lookups with no joins, such as shopping carts, at millions of requests per second."
+        },
+        {
+          "id": "d",
+          "text": "Keep orders in ElastiCache for Memcached",
+          "correct": false,
+          "rationale": "Memcached is a cache, not a durable relational system of record for orders."
+        },
+        {
+          "id": "e",
+          "text": "Run order processing on Amazon Aurora",
+          "correct": true,
+          "rationale": "Aurora is a relational database with transaction support, suited to inventory and order processing."
+        }
+      ],
+      "explanation": "Applications often combine purpose-built databases. A key-value database such as Amazon DynamoDB suits session stores and shopping carts: items are read by key, no joins are needed, and it scales to millions of requests per second with single-digit millisecond latency. Inventory and order processing need a relational data model and transactions, which Amazon Aurora provides. Using each database for the access pattern it is optimized for avoids forcing one store to handle every workload.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0046",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A nightly job must read every item in a 60 GB Amazon DynamoDB table. A sequential Scan takes too long, and monitoring shows that much of the table's provisioned read capacity goes unused overnight. What should the developer do to finish the job faster?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace the Scan with a Query that has no key condition",
+          "correct": false,
+          "rationale": "Query reads items that share one partition key value, so it cannot read the whole table without a key condition."
+        },
+        {
+          "id": "b",
+          "text": "Use strongly consistent reads for the Scan requests",
+          "correct": false,
+          "rationale": "Strongly consistent reads cost twice as much capacity and do not make the scan faster."
+        },
+        {
+          "id": "c",
+          "text": "Run a parallel Scan with multiple worker segments",
+          "correct": true,
+          "rationale": "A parallel Scan splits the table into segments that multiple workers scan at the same time, using the idle read capacity."
+        },
+        {
+          "id": "d",
+          "text": "Lower the Limit parameter on each Scan request",
+          "correct": false,
+          "rationale": "A smaller page size reduces the impact on other traffic, but it makes the scan slower, not faster."
+        }
+      ],
+      "explanation": "A parallel Scan divides a table into segments, set by TotalSegments, and multiple workers each scan one Segment at the same time. AWS suggests a parallel scan when the table is 20 GB or larger, its provisioned read throughput is not fully used, and sequential scans are too slow. A starting point is about one segment per 2 GB of data. Because parallel workers can consume read capacity quickly, monitor them so other applications are not throttled.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-query-scan.html",
+          "title": "Best practices for querying and scanning data in DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0047",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A company uses an Amazon DynamoDB global table (version 2019.11.21) with replicas in three Regions and provisioned capacity. TTL deletes thousands of expired items each day. The team sees write capacity consumed by these deletions in two of the three Regions. What explains this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replica Regions pay replicated WCUs for TTL deletes",
+          "correct": true,
+          "rationale": "The initial TTL delete uses no write capacity, but replicating it to each replica table consumes replicated write capacity units."
+        },
+        {
+          "id": "b",
+          "text": "TTL deletes use WCUs in every Region, including the first",
+          "correct": false,
+          "rationale": "The initial TTL delete does not consume write capacity in the Region where the item expires."
+        },
+        {
+          "id": "c",
+          "text": "The TTL attribute was stored as a String, not a Number",
+          "correct": false,
+          "rationale": "With a String TTL attribute, TTL would ignore the items and delete nothing."
+        },
+        {
+          "id": "d",
+          "text": "Global tables do not support TTL, so deletes are manual",
+          "correct": false,
+          "rationale": "Global tables support TTL and replicate TTL deletes to all replica tables."
+        }
+      ],
+      "explanation": "With global tables version 2019.11.21, DynamoDB replicates TTL deletes to every replica table. The initial TTL delete does not consume write capacity units in the Region where the item expires. However, each replicated delete consumes a replicated write capacity unit in provisioned mode, or a replicated write unit in on-demand mode, in each replica Region. Teams sizing capacity for a global table with TTL should plan for this replicated delete traffic in the other Regions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
+          "title": "Using time to live (TTL) in DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0048",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A team is deciding which of its Amazon DynamoDB workloads should read through DynamoDB Accelerator (DAX). Which workloads are good fits for DAX?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A real-time bidding service that needs the fastest reads",
+          "correct": true,
+          "rationale": "DAX suits applications that need the fastest possible reads, such as real-time bidding, with microsecond latency."
+        },
+        {
+          "id": "b",
+          "text": "A ledger service that cannot tolerate eventually consistent reads",
+          "correct": false,
+          "rationale": "DAX serves eventually consistent data, so it is not suited to applications that require strongly consistent reads."
+        },
+        {
+          "id": "c",
+          "text": "A sensor pipeline that writes heavily and rarely rereads",
+          "correct": false,
+          "rationale": "Write-intensive workloads with few repeated reads give low cache hit rates and add replication load on the DAX cluster."
+        },
+        {
+          "id": "d",
+          "text": "A read-heavy app that wants to provision fewer RCUs",
+          "correct": true,
+          "rationale": "Offloading repeated reads to DAX reduces the read capacity units the table needs."
+        },
+        {
+          "id": "e",
+          "text": "An Aurora database that needs a SQL query result cache",
+          "correct": false,
+          "rationale": "DAX works only with DynamoDB. Cache Aurora results with ElastiCache."
+        }
+      ],
+      "explanation": "DynamoDB Accelerator (DAX) is an in-memory cache, API-compatible with DynamoDB, that serves eventually consistent reads in microseconds. It suits applications that need the fastest reads, that read a few items far more than others, that are read-intensive and cost-sensitive, or that repeatedly read a large dataset. It is not ideal for applications that require strongly consistent reads, that are write-intensive, or that have few repeated reads, because DAX performs best with cache hit rates above 90%.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html",
+          "title": "In-memory acceleration with DynamoDB Accelerator (DAX) - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0049",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "An Amazon DynamoDB table uses the order date, rounded to the day, as its partition key and an order ID as its sort key. On busy days, writes are throttled even though total consumed capacity is below the table's provisioned level. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use eventually consistent reads for all requests",
+          "correct": false,
+          "rationale": "Read consistency affects read cost only. It does not change how writes are distributed."
+        },
+        {
+          "id": "b",
+          "text": "Raise the table's provisioned write capacity further",
+          "correct": false,
+          "rationale": "Total capacity is not the problem. Every write for the day still targets one partition key value."
+        },
+        {
+          "id": "c",
+          "text": "Add a global secondary index keyed on order ID",
+          "correct": false,
+          "rationale": "A GSI adds another write for each item and does not change the base table partition key."
+        },
+        {
+          "id": "d",
+          "text": "Append a suffix to the date to spread out writes",
+          "correct": true,
+          "rationale": "Adding a suffix creates many partition key values per day, so writes spread across partitions instead of one hot key."
+        }
+      ],
+      "explanation": "The partition key determines where DynamoDB stores data. A key with few distinct values, such as a creation date rounded to the day, sends all of a day's writes to one partition key value, creating a hot partition that throttles even when the table has spare capacity overall. AWS rates this key design as bad for uniformity. The fix is to distribute writes across more distinct partition key values, for example by adding a suffix to the date, so requests spread across the partitioned space.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-uniform-load.html",
+          "title": "Designing partition keys to distribute your workload in DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0050",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A retailer's application database handles orders well, but analysts now need to run complex analytical queries over years of sales data at large scale. Which AWS service is designed for this analytics (OLAP) workload?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon DynamoDB",
+          "correct": false,
+          "rationale": "DynamoDB is a key-value database for transactional, key-based access, not large-scale analytical queries."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Redshift",
+          "correct": true,
+          "rationale": "Amazon Redshift is a fully managed data warehouse designed for large-scale analytics workloads."
+        },
+        {
+          "id": "c",
+          "text": "Amazon ElastiCache",
+          "correct": false,
+          "rationale": "ElastiCache is an in-memory cache and real-time store, not a data warehouse."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Neptune",
+          "correct": false,
+          "rationale": "Neptune is a graph database for relationship queries, not analytics over years of sales data."
+        }
+      ],
+      "explanation": "Online transaction processing (OLTP) databases, such as Amazon Aurora, Amazon RDS and Amazon DynamoDB, handle many small reads and writes for live applications. Storing and analyzing massive amounts of data quickly, an online analytical processing (OLAP) need, calls for a data warehouse. Amazon Redshift is a fully managed, cloud-based data warehouse designed for large-scale analytics. Keeping analytics in a warehouse also stops heavy reports from competing with the application database for capacity.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    }
+  ]
+}

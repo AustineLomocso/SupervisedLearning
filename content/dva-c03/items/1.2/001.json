@@ -879,6 +879,222 @@
           "title": "Using AWS Lambda with Amazon DynamoDB - AWS Lambda"
         }
       ]
+    },
+    {
+      "id": "dva-c03-1.2-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer attaches an AWS Lambda function to two private subnets and a security group so it can query an Amazon ElastiCache cluster. Which resource does the Lambda service create to connect the function to the VPC?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An internet gateway attached to the VPC",
+          "correct": false,
+          "rationale": "An internet gateway routes traffic between public subnets and the internet. Lambda does not create one, and it would not connect the function to private resources."
+        },
+        {
+          "id": "b",
+          "text": "A VPC peering connection to the Lambda VPC",
+          "correct": false,
+          "rationale": "Lambda does not peer its own VPC with yours. The function reaches your VPC through network interfaces that Lambda manages."
+        },
+        {
+          "id": "c",
+          "text": "A Hyperplane elastic network interface",
+          "correct": true,
+          "rationale": "Lambda creates and manages a Hyperplane ENI for each subnet and security group combination, and the function uses it to reach resources in the VPC."
+        },
+        {
+          "id": "d",
+          "text": "An interface VPC endpoint for Lambda",
+          "correct": false,
+          "rationale": "An interface endpoint lets clients inside a VPC call the Lambda API privately. It does not give the function access to resources in the VPC."
+        }
+      ],
+      "explanation": "Every Lambda function runs in a VPC that the Lambda service owns. To reach resources in your own VPC, you attach the function to subnets and security groups, and Lambda creates a Hyperplane elastic network interface (ENI) for that combination. The ENI is a managed interface between the function and your resources; you do not configure it directly. Other functions that use the same subnets and security groups can share the ENI, so reusing a combination avoids creating new interfaces. Lambda needs EC2 network-interface permissions in the execution role to create these ENIs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
+          "title": "Giving Lambda Event Functions access to resources in an Amazon VPC - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A function has the environment variables DB_HOST and DB_NAME. To turn on debug logging, a developer runs aws lambda update-function-configuration with --environment Variables={LOG_LEVEL=debug}. The next invocations fail because DB_HOST is undefined. What caused the failure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The command replaced the whole set of variables",
+          "correct": true,
+          "rationale": "The Variables structure in update-function-configuration replaces all existing variables, so keys left out of the request are removed."
+        },
+        {
+          "id": "b",
+          "text": "Environment variables need a new published version",
+          "correct": false,
+          "rationale": "Changes to the unpublished version take effect without publishing. Publishing only locks the variables for the new version."
+        },
+        {
+          "id": "c",
+          "text": "LOG_LEVEL is a reserved key that resets the others",
+          "correct": false,
+          "rationale": "LOG_LEVEL is not reserved. Lambda rejects reserved keys such as AWS_REGION; it does not reset other variables."
+        },
+        {
+          "id": "d",
+          "text": "The total size of the variables exceeded the limit",
+          "correct": false,
+          "rationale": "Three short variables are far below the 4 KB limit, and exceeding it makes the update fail rather than remove variables."
+        }
+      ],
+      "explanation": "When you set environment variables with update-function-configuration, the Variables structure you send replaces the entire existing set. Any key you leave out is removed. To add LOG_LEVEL safely, the developer must include DB_HOST and DB_NAME in the same request. Reading the current configuration first with get-function-configuration, and passing its revision ID back, also makes sure the values do not change between the read and the update. Environment variables let the same code behave differently per environment without code changes, but each update must carry the complete set.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+          "title": "Working with Lambda environment variables - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0023",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "An asynchronously invoked AWS Lambda function processes insurance claims. When an event fails every retry, both the operations team and the fraud team must be notified. Each notification must include the original request and the function's error response. Which actions should the developer take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Configure an Amazon SNS FIFO topic as the function's on-failure destination",
+          "correct": false,
+          "rationale": "FIFO topics and FIFO queues are not supported as destinations, so Lambda would report delivery failures."
+        },
+        {
+          "id": "b",
+          "text": "Configure an Amazon SNS standard topic as the on-failure destination",
+          "correct": true,
+          "rationale": "An on-failure destination receives the request and the response, and a standard topic can deliver a copy to each team."
+        },
+        {
+          "id": "c",
+          "text": "Configure an Amazon SQS standard queue as the dead-letter queue",
+          "correct": false,
+          "rationale": "A dead-letter queue receives only the event content, without the function's response, and a queue suits a single consumer."
+        },
+        {
+          "id": "d",
+          "text": "Grant sns:Publish to Lambda in the function's resource-based policy",
+          "correct": false,
+          "rationale": "A resource-based policy controls who can invoke the function. It does not let the function send records to other services."
+        },
+        {
+          "id": "e",
+          "text": "Grant sns:Publish on the topic in the function's execution role",
+          "correct": true,
+          "rationale": "Lambda sends destination records with the execution role, so that role needs sns:Publish on the topic."
+        }
+      ],
+      "explanation": "On-failure destinations receive a JSON invocation record with the request payload, the response and the reason the record was sent. A dead-letter queue receives only the event content. Supported destinations are standard SQS queues, standard SNS topics, S3 buckets (on failure only), Lambda functions and EventBridge event buses; FIFO queues and FIFO topics are not supported. An SNS standard topic fans out to several subscribers, so both teams get a copy. Lambda sends the record using the function's execution role, so that role needs sns:Publish on the topic.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+          "title": "Capturing records of Lambda asynchronous invocations - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0024",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer adds filter criteria to an AWS Lambda event source mapping for an Amazon Kinesis data stream. The pattern must match only records whose JSON payload has a status field equal to \"FAILED\". Under which top-level key must the developer nest the status field in the filter pattern?",
+      "options": [
+        {
+          "id": "a",
+          "text": "body",
+          "correct": false,
+          "rationale": "body is the data key for Amazon SQS records, so a Kinesis pattern using it would never match."
+        },
+        {
+          "id": "b",
+          "text": "data",
+          "correct": true,
+          "rationale": "Kinesis records carry their payload under the data key, so the pattern nests status inside data."
+        },
+        {
+          "id": "c",
+          "text": "dynamodb",
+          "correct": false,
+          "rationale": "dynamodb is the data key for DynamoDB stream records, not for Kinesis records."
+        },
+        {
+          "id": "d",
+          "text": "value",
+          "correct": false,
+          "rationale": "value is the data key for Amazon MSK and self-managed Apache Kafka records."
+        }
+      ],
+      "explanation": "Event filtering patterns can match metadata properties and data properties of a record. The key that holds the data differs by event source: Kinesis and Amazon MQ use data, Amazon SQS uses body, DynamoDB uses dynamodb, and Amazon MSK and self-managed Apache Kafka use value. A pattern such as { \"data\": { \"status\": [ \"FAILED\" ] } } therefore matches Kinesis records whose payload has that status. With the wrong key the pattern never matches, and records are skipped instead of reaching the function. Filters use the same syntax as Amazon EventBridge event patterns.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
+          "title": "Control which events Lambda sends to your Event Function - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "An account has a concurrency limit of 1,000. A developer reserves 400 concurrency for a reporting function that rarely runs more than 50 copies at once. Soon after, other functions in the account are throttled during traffic peaks. What explains the throttling?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reserved concurrency also adds provisioned environments",
+          "correct": false,
+          "rationale": "Reserved concurrency does not pre-initialize environments; that is provisioned concurrency, and it would not throttle other functions."
+        },
+        {
+          "id": "b",
+          "text": "The reporting function exceeded its reserved concurrency",
+          "correct": false,
+          "rationale": "Exceeding a reservation throttles only the function that owns it, not the other functions in the account."
+        },
+        {
+          "id": "c",
+          "text": "Reserved concurrency raises the account limit for one function",
+          "correct": false,
+          "rationale": "Reserved concurrency does not raise any limit. It carves units out of the existing account pool."
+        },
+        {
+          "id": "d",
+          "text": "Unused reserved units stay unavailable to other functions",
+          "correct": true,
+          "rationale": "No other function can use reserved units, even when the reporting function is idle, so the rest share only 600."
+        }
+      ],
+      "explanation": "Reserved concurrency sets both a minimum and a maximum for one function. The reserved units are taken out of the account's pool, and no other function can use them, even when the reserving function is idle. Here the other functions share only the remaining 600 units, so they throttle at peaks. A better setting is a reservation close to the reporting function's real peak, estimated from the ConcurrentExecutions metric or as average requests per second multiplied by average duration. Reserved concurrency has no extra charge, unlike provisioned concurrency.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
+          "title": "Configuring reserved concurrency for an Event Function - AWS Lambda"
+        }
+      ]
     }
   ]
 }
