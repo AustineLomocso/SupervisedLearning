@@ -1,0 +1,1092 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "1.1",
+  "items": [
+    {
+      "id": "dva-c03-1.1-0026",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "An orders service and an invoicing service, owned by different teams, read and write the same tables in one shared database. When the orders team changed a column, the invoicing service failed. The teams want changes to one service to stop breaking the other. Which change addresses the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a read replica of the database for the invoicing service",
+          "correct": false,
+          "rationale": "A replica still exposes the same schema, so a column change still breaks the invoicing service."
+        },
+        {
+          "id": "b",
+          "text": "Deploy both services together as a single release unit",
+          "correct": false,
+          "rationale": "Joint releases make the services more tightly coupled and closer to a monolith."
+        },
+        {
+          "id": "c",
+          "text": "Restrict the invoicing service to fewer of the shared tables",
+          "correct": false,
+          "rationale": "Any table the services still share keeps the dependency, so a schema change can still break invoicing."
+        },
+        {
+          "id": "d",
+          "text": "Give each service its own data store and publish events",
+          "correct": true,
+          "rationale": "Correct. Each service then depends only on a published event contract, not on the other service’s internal schema."
+        }
+      ],
+      "explanation": "Sharing data through a common database is a classic form of tight coupling. Each service then depends on the other’s internal schema, so a change made by one team can break another team’s code. The AWS Well-Architected guidance lists shared databases as an anti-pattern for loosely coupled systems. In a loosely coupled design, each service owns its data and exposes changes only through a versioned, published interface, such as an API or events sent through Amazon EventBridge or Amazon SQS. Each team can then change its own schema freely.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html",
+          "title": "REL04-BP02 Implement loosely coupled dependencies - Reliability Pillar"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A sports app publishes each score update once. The push notification, leaderboard and archive services must each receive every update at the same time and process it in parallel, and the publisher must not need to know about them. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Send each update to one SQS queue that all three services poll",
+          "correct": false,
+          "rationale": "Consumers of one queue compete for messages, so each update reaches only one of the services."
+        },
+        {
+          "id": "b",
+          "text": "Publish to an SNS topic with one subscription per service",
+          "correct": true,
+          "rationale": "Correct. An SNS topic fans each message out to every subscriber endpoint for parallel processing."
+        },
+        {
+          "id": "c",
+          "text": "Have a Step Functions workflow call each service one after another",
+          "correct": false,
+          "rationale": "The workflow calls the services in turn, not in parallel, and it must be changed for every new service."
+        },
+        {
+          "id": "d",
+          "text": "Write each update to a shared table that the services scan",
+          "correct": false,
+          "rationale": "A shared data store is a tight-coupling anti-pattern, and scanning a table is polling, not push delivery."
+        }
+      ],
+      "explanation": "Amazon SNS provides push-based, many-to-many messaging. A publisher sends a message to a topic once, and SNS delivers a copy to every subscribed endpoint, such as Lambda functions, SQS queues or HTTP endpoints, so subscribers can work in parallel. The publisher knows only the topic, not the subscribers, which keeps the components loosely coupled. A single SQS queue works differently: its consumers compete, and each message is processed by one consumer. When several services each need every message, fan out through an SNS topic, often with one SQS queue per subscriber.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html",
+          "title": "REL04-BP02 Implement loosely coupled dependencies - Reliability Pillar"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0028",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A pricing service receives quote requests through an Amazon SQS queue. Clients wait up to 3 seconds for a quote and then give up. After a 10-minute outage, the workers spend a long time processing the backlog of old requests, and new requests also wait. How should the developer improve this behavior?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Have the workers discard requests older than the client timeout",
+          "correct": true,
+          "rationale": "Correct. Requests that clients have abandoned are stale, so skipping them lets workers answer current requests sooner."
+        },
+        {
+          "id": "b",
+          "text": "Switch to a FIFO queue so the backlog is processed strictly in order",
+          "correct": false,
+          "rationale": "Strict ordering makes new requests wait behind every stale one, which makes the problem worse."
+        },
+        {
+          "id": "c",
+          "text": "Increase the queue’s message retention period",
+          "correct": false,
+          "rationale": "Longer retention keeps stale requests even longer. It does nothing to help workers reach fresh requests."
+        },
+        {
+          "id": "d",
+          "text": "Make clients resend each request until a quote arrives",
+          "correct": false,
+          "rationale": "Resending adds duplicate requests to the backlog and increases the load on recovering workers."
+        }
+      ],
+      "explanation": "Queues decouple producers from consumers and absorb outages, but they also keep work that nobody is waiting for. The AWS Well-Architected guidance notes that in systems where clients wait only seconds, requests older than that threshold are stale: the client has given up. Consumers should drop such requests so they can spend capacity on recent requests that are still valid. Processing a backlog in strict order, retaining it longer or adding client retries all increase the delay for current users after a recovery. Workloads should also handle back pressure rather than ignore it.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html",
+          "title": "REL04-BP02 Implement loosely coupled dependencies - Reliability Pillar"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0029",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A ride-hailing company is redesigning its backend. The team wants to move work to asynchronous, queue-based processing wherever the rider does not need an immediate result. Which operations are good candidates for asynchronous processing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Show the fare estimate before the rider books a trip",
+          "correct": false,
+          "rationale": "The rider needs the estimate to decide whether to book, so the call must return the result at once."
+        },
+        {
+          "id": "b",
+          "text": "Email the rider a receipt after the trip has ended",
+          "correct": true,
+          "rationale": "Correct. The receipt can be sent seconds or minutes later, so the trip service only needs to record the request."
+        },
+        {
+          "id": "c",
+          "text": "Check the rider’s card at booking and show the result",
+          "correct": false,
+          "rationale": "The rider must see at once whether payment was accepted, so this check stays synchronous."
+        },
+        {
+          "id": "d",
+          "text": "Show the drivers that are currently near the rider",
+          "correct": false,
+          "rationale": "The map needs current driver positions right away. A delayed answer would be useless to the rider."
+        },
+        {
+          "id": "e",
+          "text": "Recompute each driver’s monthly rating summary",
+          "correct": true,
+          "rationale": "Correct. No user is waiting for this result, so it can be queued and processed in the background."
+        }
+      ],
+      "explanation": "Asynchronous processing suits any interaction that does not need an immediate response and where an acknowledgment that the request was registered is enough. The producer writes a message to a durable layer, such as an Amazon SQS queue, and returns, while consumers do the work at their own pace. This isolates failures and lets each side scale on its own. Operations whose results a user is actively waiting for, such as price estimates, payment checks and live lookups, stay synchronous. Receipts, reports and recalculations are classic asynchronous work.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html",
+          "title": "REL04-BP02 Implement loosely coupled dependencies - Reliability Pillar"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0030",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "During flash sales, an order API receives bursts of requests far above what the fulfillment service can handle, and orders fail. Customers only need confirmation that an order was received, and fulfillment can happen minutes later. Which design should a developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Call the fulfillment service synchronously for each order",
+          "correct": false,
+          "rationale": "Synchronous calls pass every burst straight to the fulfillment service, which is the cause of the failures."
+        },
+        {
+          "id": "b",
+          "text": "Increase the timeout of the API’s backend integration",
+          "correct": false,
+          "rationale": "A longer timeout keeps callers waiting but does not add capacity, so orders still fail during bursts."
+        },
+        {
+          "id": "c",
+          "text": "Buffer orders in an SQS queue that workers process",
+          "correct": true,
+          "rationale": "Correct. The queue absorbs bursts durably, and workers drain it at the rate the fulfillment service can handle."
+        },
+        {
+          "id": "d",
+          "text": "Have clients retry failed orders immediately",
+          "correct": false,
+          "rationale": "Immediate retries add more traffic during a burst and make the overload worse."
+        }
+      ],
+      "explanation": "A queue between tiers is the standard way to absorb load spikes. The API writes each order to an Amazon SQS queue and confirms receipt at once. Workers read from the queue at a steady rate that the fulfillment service can sustain, so a burst becomes a temporary backlog instead of a wave of errors. This works because the customer needs only an acknowledgment, not the fulfillment result. The queue stores messages redundantly, so orders are not lost while the backlog drains, and the two tiers can scale independently.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html",
+          "title": "REL04-BP02 Implement loosely coupled dependencies - Reliability Pillar"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0031",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "After a brief service outage, thousands of clients that failed at the same moment all retry at exactly the same intervals. Each retry wave causes a spike of traffic that overloads the recovering service again. Which change to the clients’ retry logic addresses this problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Retry at a fixed interval of one second",
+          "correct": false,
+          "rationale": "A fixed interval keeps all the clients retrying together, so the spikes continue."
+        },
+        {
+          "id": "b",
+          "text": "Raise max attempts so retries continue longer",
+          "correct": false,
+          "rationale": "More attempts add more synchronized retry waves. They do not spread the traffic out."
+        },
+        {
+          "id": "c",
+          "text": "Add random jitter to the exponential backoff",
+          "correct": true,
+          "rationale": "Correct. Jitter randomizes each wait, so the retries spread across the backoff window instead of arriving together."
+        },
+        {
+          "id": "d",
+          "text": "Remove the delay so retries finish sooner",
+          "correct": false,
+          "rationale": "Retrying without delay sends even more simultaneous traffic to a service that is still recovering."
+        }
+      ],
+      "explanation": "Exponential backoff makes each retry wait longer than the last, but if every client computes the same delay, they still retry in lockstep. This synchronized burst is called the thundering herd problem. Jitter adds randomness to each delay. With full jitter, used by the AWS SDKs, each wait is a random value between zero and the current backoff limit, so retries arrive as a steady trickle instead of spikes. The AWS SDKs apply exponential backoff with full jitter automatically, which is one reason to rely on SDK retries instead of custom loops.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html",
+          "title": "Retry behavior - AWS SDKs and Tools"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0032",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "An application uses an AWS SDK in standard retry mode with default settings. During a long service disruption, almost every call returns HTTP 503. After some time, the developer sees that the SDK returns the 503 errors immediately without retrying them. What explains this behavior?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The retry quota is depleted, so the SDK fails fast",
+          "correct": true,
+          "rationale": "Correct. Standard mode spends tokens on retries. When sustained failures drain the bucket, the SDK stops retrying."
+        },
+        {
+          "id": "b",
+          "text": "The SDK now classifies HTTP 503 as non-retryable",
+          "correct": false,
+          "rationale": "HTTP 503 without a recognized error code is always a transient, retryable error."
+        },
+        {
+          "id": "c",
+          "text": "The adaptive rate limiter is blocking first attempts",
+          "correct": false,
+          "rationale": "The client-side rate limiter exists only in adaptive mode, and this client uses standard mode."
+        },
+        {
+          "id": "d",
+          "text": "The SDK lowered max attempts to 1 for the outage",
+          "correct": false,
+          "rationale": "The SDK does not change the configured max attempts. The value stays at its configured default."
+        }
+      ],
+      "explanation": "Standard retry mode includes a retry quota, a token bucket held by each SDK client. Every retry costs tokens, successful retries give their tokens back, and requests that succeed on the first try slowly refill the bucket. During normal operation the bucket stays full and has no visible effect. During a sustained disruption, failed retries drain it, and once it is empty the SDK returns errors immediately. This fail-fast behavior frees threads and connections and reduces retry traffic so the service can recover. Retries resume automatically as requests start succeeding again.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html",
+          "title": "Retry behavior - AWS SDKs and Tools"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0033",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A Step Functions Task state has a Catch that routes all errors to a NotifySupport state. The NotifySupport state needs the original order data plus the error details, but it receives only the error object. How should the developer fix the catcher?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set the catcher’s ResultPath field to $",
+          "correct": false,
+          "rationale": "A ResultPath of $ is the default. It replaces the whole input with the error output, which causes the problem."
+        },
+        {
+          "id": "b",
+          "text": "Add a Retry with MaxAttempts set to 0",
+          "correct": false,
+          "rationale": "A retrier with MaxAttempts 0 never retries. It does not change what the catcher passes to the next state."
+        },
+        {
+          "id": "c",
+          "text": "Change ErrorEquals to States.TaskFailed",
+          "correct": false,
+          "rationale": "This changes which errors are caught, not the data sent to NotifySupport."
+        },
+        {
+          "id": "d",
+          "text": "Set the catcher’s ResultPath to $.error",
+          "correct": true,
+          "rationale": "Correct. The error output is added to the original input under error, and the combined object goes to NotifySupport."
+        }
+      ],
+      "explanation": "When a Step Functions catcher handles an error, the error output becomes the result of the state. The catcher’s ResultPath decides where that result goes. If ResultPath is omitted, it defaults to $, which replaces the entire input with the error output, so the next state loses the original data. Setting ResultPath to a field such as $.error adds the error output to the original input instead. This lets a fallback state, such as one that notifies support or queues work for manual review, degrade gracefully with all the context it needs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html",
+          "title": "Handling errors in Step Functions workflows - AWS Step Functions"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0034",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A developer is adding fallback error handling to an AWS Step Functions state machine. The developer wants failed steps to move to recovery states through a Catch field. In which state types can the developer define a Catch field?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Task state that invokes a Lambda function",
+          "correct": true,
+          "rationale": "Correct. Task states support both Retry and Catch fields."
+        },
+        {
+          "id": "b",
+          "text": "Pass state that injects fixed input data",
+          "correct": false,
+          "rationale": "Pass states cannot encounter runtime errors and do not support a Catch field."
+        },
+        {
+          "id": "c",
+          "text": "Map state that processes items of an array",
+          "correct": true,
+          "rationale": "Correct. Map states support Retry and Catch fields."
+        },
+        {
+          "id": "d",
+          "text": "Wait state that pauses for a set number of seconds",
+          "correct": false,
+          "rationale": "Wait states cannot encounter runtime errors and do not support a Catch field."
+        },
+        {
+          "id": "e",
+          "text": "Parallel state that runs branches together",
+          "correct": true,
+          "rationale": "Correct. Parallel states support Retry and Catch fields for errors from their branches."
+        },
+        {
+          "id": "f",
+          "text": "Choice state that branches on the input value",
+          "correct": false,
+          "rationale": "Choice states only select the next state. Catchers are available only in Task, Parallel and Map states."
+        }
+      ],
+      "explanation": "By default, an error in any state fails the whole Step Functions execution. To handle errors, Task, Parallel and Map states can define a Retry field with retriers and a Catch field with catchers. Retriers run first; if they cannot resolve the error, Step Functions checks the catchers in order and moves to the state named in the matching catcher’s Next field. Pass and Wait states cannot encounter runtime errors, and Choice states, although they can fail, do not accept catchers. Catchers also do not cover top-level execution failures.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html",
+          "title": "Handling errors in Step Functions workflows - AWS Step Functions"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0035",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "An Amazon API Gateway REST API method marks the customerId query string parameter as required, and a request validator for parameters is enabled. Requests that omit customerId are rejected as expected. However, requests such as ?customerId=abc still reach the backend, although IDs must be numeric. What is the reason?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The validator checks only the request body, not query strings",
+          "correct": false,
+          "rationale": "Parameter validation covers the URI, query string and headers, which is why missing IDs are already rejected."
+        },
+        {
+          "id": "b",
+          "text": "Validation checks only that values are present and not blank",
+          "correct": true,
+          "rationale": "Correct. API Gateway checks that required parameters are present and not blank, not their type or format."
+        },
+        {
+          "id": "c",
+          "text": "Validators apply only to requests that include an API key",
+          "correct": false,
+          "rationale": "Request validation is independent of API keys and usage plans."
+        },
+        {
+          "id": "d",
+          "text": "The method needs a mapping template before validation can run",
+          "correct": false,
+          "rationale": "Validation runs before the integration request and does not depend on mapping templates."
+        }
+      ],
+      "explanation": "API Gateway basic request validation can check two things. First, it checks that required request parameters in the URI, query string and headers are included and not blank. It checks only that they exist, not their type or format. Second, it can validate the request body against a JSON schema model for the request’s content type. A failed check returns a 400 error without calling the backend. To enforce a format such as a numeric ID, the developer must validate the value in the backend or send it in a body validated by a model.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-method-request-validation.html",
+          "title": "Request validation for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0036",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "An Amazon API Gateway REST API validates POST bodies against a JSON schema model defined for the application/json content type. Some older clients send the same JSON with a Content-Type of text/plain, and their invalid bodies reach the backend without being validated. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a mapping template for the text/plain content type",
+          "correct": false,
+          "rationale": "Mapping templates transform payloads for the integration. They do not validate the body against a model."
+        },
+        {
+          "id": "b",
+          "text": "Enable validation of request parameters as well",
+          "correct": false,
+          "rationale": "Parameter validation checks the URI, query string and headers. It does not cover the body."
+        },
+        {
+          "id": "c",
+          "text": "Set the content type of the model to $default",
+          "correct": true,
+          "rationale": "Correct. A model with the $default content type is used for any content type, so every body is validated."
+        },
+        {
+          "id": "d",
+          "text": "Use parameter mapping to rewrite the Content-Type header",
+          "correct": false,
+          "rationale": "Parameter mapping changes the integration request after validation, so the body still goes unvalidated."
+        }
+      ],
+      "explanation": "API Gateway validates a request body against the model configured for the request’s content type. If no model matches the incoming Content-Type, API Gateway skips body validation and forwards the request. This is why text/plain requests bypass a model defined only for application/json. Setting the model’s content type to $default makes API Gateway use the same model whatever the content type, so all bodies are checked. When validation fails, API Gateway returns a 400 error and does not call the backend, which saves backend work on bad requests.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-method-request-validation.html",
+          "title": "Request validation for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0037",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A REST API in Amazon API Gateway uses a non-proxy integration to a legacy backend. A developer must make several changes to requests and responses. Which changes require a mapping template instead of parameter mapping?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rename fields inside the JSON request body",
+          "correct": true,
+          "rationale": "Correct. Parameter mapping cannot change the payload, so changing body fields needs a mapping template."
+        },
+        {
+          "id": "b",
+          "text": "Rename the x-version request header to app-version",
+          "correct": false,
+          "rationale": "Parameter mapping can modify integration request headers without any VTL."
+        },
+        {
+          "id": "c",
+          "text": "Add a static CORS header to the method response",
+          "correct": false,
+          "rationale": "Parameter mapping can set static response header values, such as CORS headers."
+        },
+        {
+          "id": "d",
+          "text": "Override the response status code based on the body",
+          "correct": true,
+          "rationale": "Correct. Conditional overrides of status codes need a VTL mapping template."
+        },
+        {
+          "id": "e",
+          "text": "Send a query string value to the backend as a header",
+          "correct": false,
+          "rationale": "Parameter mapping can map query string parameters to integration request headers."
+        }
+      ],
+      "explanation": "API Gateway offers two transformation features for REST APIs. Parameter mapping changes integration request path parameters, query strings and headers, and response headers, and it needs no scripting. It cannot touch the body. Mapping templates are Velocity Template Language scripts, applied based on the Content-Type, that can map parameters and also the request or response body, and they can conditionally override parameters and status codes. AWS recommends parameter mapping when it is enough, and mapping templates when the body must change or when conditional logic is needed in a non-proxy integration.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/rest-api-data-transformations.html",
+          "title": "Data transformations for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0038",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A developer writes code that uploads large files to Amazon S3 with the CreateMultipartUpload, UploadPart and CompleteMultipartUpload API calls. Which information must the code keep for each uploaded part so that it can complete the upload?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The byte offset and the MD5 hash of the part",
+          "correct": false,
+          "rationale": "The complete request does not take byte offsets. Parts are identified by their part numbers."
+        },
+        {
+          "id": "b",
+          "text": "The part number and the ETag returned for it",
+          "correct": true,
+          "rationale": "Correct. CompleteMultipartUpload needs the upload ID and a list of part numbers with their ETag values."
+        },
+        {
+          "id": "c",
+          "text": "The presigned URL that was used for the part",
+          "correct": false,
+          "rationale": "A presigned URL only authorizes a request. S3 does not use it to assemble the object."
+        },
+        {
+          "id": "d",
+          "text": "The version ID that S3 returned for the part",
+          "correct": false,
+          "rationale": "Parts do not get version IDs. A version is created only when the upload completes."
+        }
+      ],
+      "explanation": "A multipart upload has three steps. CreateMultipartUpload returns an upload ID. Each UploadPart call sends a part with a part number from 1 to 10,000 and returns an ETag for that part. CompleteMultipartUpload sends the upload ID and the list of part numbers with their ETags, and S3 joins the parts in ascending part-number order. AWS advises applications to keep their own list of part numbers and ETags rather than rebuild it from a listing. Uploading a new part with an existing part number overwrites the earlier part.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+          "title": "Uploading and copying objects using multipart upload in Amazon S3 - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0039",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A company’s Amazon S3 bill includes storage for parts of multipart uploads that clients started but never finished because they crashed. The developer wants to stop paying for these parts. Which actions will achieve this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable S3 Versioning on the bucket",
+          "correct": false,
+          "rationale": "Versioning keeps object versions. It does not remove parts of uploads that were never completed."
+        },
+        {
+          "id": "b",
+          "text": "Wait for S3 to expire the incomplete parts on its own",
+          "correct": false,
+          "rationale": "An initiated multipart upload has no expiry. Its parts stay, and are billed, until it is completed or stopped."
+        },
+        {
+          "id": "c",
+          "text": "Add an AbortIncompleteMultipartUpload lifecycle rule",
+          "correct": true,
+          "rationale": "Correct. The rule stops incomplete uploads after a set number of days and deletes their parts."
+        },
+        {
+          "id": "d",
+          "text": "Turn on S3 default encryption for the bucket",
+          "correct": false,
+          "rationale": "Encryption settings protect stored data. They do not delete leftover parts."
+        },
+        {
+          "id": "e",
+          "text": "Call AbortMultipartUpload for each stale upload ID",
+          "correct": true,
+          "rationale": "Correct. Stopping an upload deletes its parts, and S3 stops billing for that storage."
+        }
+      ],
+      "explanation": "After a multipart upload is initiated, S3 keeps every uploaded part, and bills for its storage, until the upload is completed or stopped. There is no automatic expiry, so crashed clients leave parts behind. A developer can stop an upload with AbortMultipartUpload, using an upload ID found with ListMultipartUploads; S3 then deletes the parts. To handle this automatically, AWS recommends a bucket lifecycle rule with the AbortIncompleteMultipartUpload action, which stops uploads that are still incomplete a set number of days after they started.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+          "title": "Uploading and copying objects using multipart upload in Amazon S3 - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0040",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A developer’s code uploads objects with multipart upload to an S3 bucket that uses SSE-KMS with a customer managed key. The IAM role has s3:PutObject and kms:GenerateDataKey. CreateMultipartUpload succeeds, but UploadPart fails with an access denied error. Which permission should the developer add?",
+      "options": [
+        {
+          "id": "a",
+          "text": "kms:Decrypt on the KMS key",
+          "correct": true,
+          "rationale": "Correct. Multipart uploads with a KMS key need kms:Decrypt for UploadPart, because S3 must read the encrypted parts."
+        },
+        {
+          "id": "b",
+          "text": "s3:AbortMultipartUpload on the bucket",
+          "correct": false,
+          "rationale": "This permission allows stopping an upload. It is not needed to upload parts."
+        },
+        {
+          "id": "c",
+          "text": "s3:ListBucketMultipartUploads on the bucket",
+          "correct": false,
+          "rationale": "This permission lists in-progress uploads. It does not affect UploadPart calls."
+        },
+        {
+          "id": "d",
+          "text": "kms:Encrypt on the KMS key",
+          "correct": false,
+          "rationale": "S3 uses data keys from kms:GenerateDataKey for encryption. The missing permission is the one used to read parts."
+        }
+      ],
+      "explanation": "Multipart uploads to a bucket encrypted with an AWS KMS key need more than s3:PutObject. The requester needs kms:GenerateDataKey for CreateMultipartUpload and kms:Decrypt for UploadPart and UploadPartCopy, because Amazon S3 must decrypt and read data from the encrypted parts before it completes the upload. If the role and key are in the same account, the developer must check both the key policy and the IAM policy.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+          "title": "Uploading and copying objects using multipart upload in Amazon S3 - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0041",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "A fleet of sensors sends readings to an Amazon Kinesis data stream that has several shards. A consumer must receive all readings from a given sensor from the same shard. Which partition key should the producer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A random UUID generated for each reading",
+          "correct": false,
+          "rationale": "A new random key for each reading spreads one sensor’s readings across many shards."
+        },
+        {
+          "id": "b",
+          "text": "The timestamp at which each reading was taken",
+          "correct": false,
+          "rationale": "Timestamps differ for each reading, so a sensor’s readings hash to different shards."
+        },
+        {
+          "id": "c",
+          "text": "The stream’s name combined with a counter",
+          "correct": false,
+          "rationale": "A changing counter gives each record a different key, so records spread across shards."
+        },
+        {
+          "id": "d",
+          "text": "The unique device ID of the sensor",
+          "correct": true,
+          "rationale": "Correct. Records with the same partition key hash to the same shard, so each sensor’s readings stay together."
+        }
+      ],
+      "explanation": "Kinesis Data Streams uses the partition key of each record to choose a shard. It applies an MD5 hash to the key, producing a 128-bit integer, and uses that value to map the record to a shard. As a result, all records with the same partition key go to the same shard. Choosing an entity identifier, such as a device ID, keeps that entity’s records together, while many distinct keys spread the load across shards. A producer that must choose the shard directly can use ExplicitHashKey instead.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecords.html",
+          "title": "PutRecords - Amazon Kinesis Data Streams Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0042",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 5,
+      "stem": "A ledger service sends account events to an Amazon Kinesis data stream with PutRecords, using the account ID as the partition key. After throttling, the code resends only the failed entries. Consumers sometimes read an account’s events out of order. Events for each account must be read in the exact order they were written. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Resend the whole batch whenever any record fails",
+          "correct": false,
+          "rationale": "Resending successful records creates duplicates and still does not guarantee order."
+        },
+        {
+          "id": "b",
+          "text": "Use PutRecord to write to the account’s shard",
+          "correct": true,
+          "rationale": "Correct. PutRecords does not guarantee order. PutRecord to the same shard keeps the order of writes."
+        },
+        {
+          "id": "c",
+          "text": "Add a random suffix to each account’s partition key",
+          "correct": false,
+          "rationale": "Random suffixes spread one account’s events across shards, which removes per-shard ordering."
+        },
+        {
+          "id": "d",
+          "text": "Increase the retention period of the data stream",
+          "correct": false,
+          "rationale": "Retention controls how long records stay readable. It does not affect the order of writes."
+        }
+      ],
+      "explanation": "Kinesis processes every record in a PutRecords request, and one record’s failure does not stop the rest. When the code later resends only the failed entries, those entries land after records that were written successfully, so PutRecords does not guarantee ordering. AWS states that when records must be read in the same order they were written, the producer should use PutRecord instead and write to the same shard. Keeping the account ID as the partition key routes all of an account’s events to one shard, where sequence numbers preserve the order.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecords.html",
+          "title": "PutRecords - Amazon Kinesis Data Streams Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0043",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 6,
+      "stem": "A developer is building a lightweight client that calls the Amazon DynamoDB low-level API directly over HTTPS, without an AWS SDK. The client sends signed POST requests with a JSON body. How does each request tell DynamoDB which operation, such as GetItem, to run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A path such as /GetItem in the request URL",
+          "correct": false,
+          "rationale": "Low-level requests are posted to the root path, so the URL path does not name the operation."
+        },
+        {
+          "id": "b",
+          "text": "An Action=GetItem query string parameter",
+          "correct": false,
+          "rationale": "DynamoDB’s JSON protocol does not use an Action query string parameter."
+        },
+        {
+          "id": "c",
+          "text": "An X-Amz-Target header with the operation",
+          "correct": true,
+          "rationale": "Correct. The X-Amz-Target header holds the operation name with the API version, such as DynamoDB_20120810.GetItem."
+        },
+        {
+          "id": "d",
+          "text": "An Operation field inside the JSON body",
+          "correct": false,
+          "rationale": "The body holds only the operation’s parameters, such as TableName and Key."
+        }
+      ],
+      "explanation": "The DynamoDB low-level API is the protocol-level interface that the AWS SDKs build on. Every request is an HTTP or HTTPS POST to the service endpoint, carries a Signature Version 4 Authorization header, and uses JSON as the wire format with the Content-Type application/x-amz-json-1.0. The X-Amz-Target header names the operation together with the API version, for example DynamoDB_20120810.GetItem. The JSON body holds only the operation’s parameters. The SDKs construct these requests and parse the responses, which is why most developers never see this format.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.LowLevelAPI.html",
+          "title": "DynamoDB low-level API - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0044",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A developer is writing a custom client for the DynamoDB low-level API. An item must store an address attribute as a DynamoDB map with a string attribute named street and a number attribute named floor, so that each nested value keeps its own DynamoDB type. Which JSON should the client send for the attribute?",
+      "options": [
+        {
+          "id": "a",
+          "text": "{\"M\": {\"street\": {\"S\": \"Elm\"}, \"floor\": {\"N\": \"3\"}}}",
+          "correct": true,
+          "rationale": "Correct. A map uses the M descriptor, and every nested value carries its own type descriptor, with numbers as strings."
+        },
+        {
+          "id": "b",
+          "text": "{\"M\": {\"street\": \"Elm\", \"floor\": \"3\"}}",
+          "correct": false,
+          "rationale": "Values inside a map must also be wrapped in type descriptors. Plain JSON values are not accepted."
+        },
+        {
+          "id": "c",
+          "text": "{\"M\": {\"street\": {\"S\": \"Elm\"}, \"floor\": {\"S\": \"3\"}}}",
+          "correct": false,
+          "rationale": "The nested values are wrapped correctly, but floor uses the S descriptor, so it is stored as a string, not a number."
+        },
+        {
+          "id": "d",
+          "text": "{\"L\": [{\"S\": \"Elm\"}, {\"N\": \"3\"}]}",
+          "correct": false,
+          "rationale": "L creates an ordered list of values, so the attribute names street and floor would be lost."
+        }
+      ],
+      "explanation": "The DynamoDB low-level API sends JSON on the wire, but DynamoDB does not store items as JSON. Every attribute value must be wrapped in a data type descriptor, such as S, N, B, BOOL, NULL, M, L, SS, NS or BS. Descriptors apply at every level: a map (M) is an object whose values are themselves descriptor-wrapped attribute values, and a list (L) is an array of such values. Numbers are sent as strings to preserve precision. Serializing a nested object as a single string loses the nested types and the ability to address each nested attribute.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.LowLevelAPI.html",
+          "title": "DynamoDB low-level API - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0045",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 7,
+      "stem": "An Amazon S3 event notification invokes a Lambda function that inserts one row into a database for each uploaded object. Occasionally, the same upload produces two rows. The developer must prevent duplicate rows. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Send the notifications to an SNS topic instead",
+          "correct": false,
+          "rationale": "Changing the destination does not change S3’s at-least-once delivery, so duplicates can still arrive."
+        },
+        {
+          "id": "b",
+          "text": "Turn on S3 Versioning for the bucket",
+          "correct": false,
+          "rationale": "Versioning keeps prior object versions. It does not stop an event from being delivered more than once."
+        },
+        {
+          "id": "c",
+          "text": "Add a suffix filter to the notification",
+          "correct": false,
+          "rationale": "A filter limits which objects raise events. It does not prevent repeated delivery of the same event."
+        },
+        {
+          "id": "d",
+          "text": "Make the handler’s database insert idempotent",
+          "correct": true,
+          "rationale": "Correct. A write keyed on the object that fails if the row exists makes repeated events harmless."
+        }
+      ],
+      "explanation": "Amazon S3 event notifications are designed to be delivered at least once, usually within seconds, but sometimes later. At-least-once delivery means a handler can receive the same event more than once, so event-driven code must be idempotent: processing an event twice must have the same effect as processing it once. A common technique is a conditional write keyed on a unique value from the event, such as the bucket, object key and version, so that a duplicate insert is rejected. Changing destinations or filters does not change the delivery guarantee.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html",
+          "title": "Amazon S3 Event Notifications - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0046",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 7,
+      "stem": "A team wants every Amazon SNS subscription in its application account to keep undeliverable messages for reprocessing. A developer tries to set each subscription’s redrive policy to an SQS queue owned by a central logging account, and the configuration fails. Which approach meets the requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attach the central queue to the SNS topic itself",
+          "correct": false,
+          "rationale": "Dead-letter queues attach to subscriptions, not topics, because deliveries happen per subscription."
+        },
+        {
+          "id": "b",
+          "text": "Use a queue in the subscription’s account and Region",
+          "correct": true,
+          "rationale": "Correct. A subscription’s dead-letter queue must be in the same AWS account and Region as the subscription."
+        },
+        {
+          "id": "c",
+          "text": "Use a second SNS topic as the dead-letter target",
+          "correct": false,
+          "rationale": "An SNS dead-letter queue is an Amazon SQS queue. A topic cannot be the redrive target."
+        },
+        {
+          "id": "d",
+          "text": "Raise the retry count in the delivery policy instead",
+          "correct": false,
+          "rationale": "More retries do not save messages that fail with client-side errors, which SNS never retries."
+        }
+      ],
+      "explanation": "An Amazon SNS dead-letter queue is an ordinary Amazon SQS queue attached to a subscription through a redrive policy whose deadLetterTargetArn names the queue. The queue must be in the same AWS account and Region as the subscription. For a FIFO topic, the subscription needs a FIFO queue. Without a dead-letter queue, SNS discards messages that fail with client-side errors, such as a deleted endpoint, and messages whose server-side retries run out. A team that wants central analysis can forward messages later, but the queue itself must be local.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html",
+          "title": "Amazon SNS dead-letter queues - Amazon Simple Notification Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0047",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 8,
+      "stem": "A bank is rolling out Kiro to its enterprise developers. The security team requires that Kiro data be encrypted with keys that the bank manages. What should the administrators do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add encryption rules to a project steering file",
+          "correct": false,
+          "rationale": "Steering files give Kiro persistent project knowledge. They do not control how Kiro encrypts its data."
+        },
+        {
+          "id": "b",
+          "text": "Create an agent hook that encrypts saved files",
+          "correct": false,
+          "rationale": "Agent hooks run agent actions on file events. They do not set the keys that protect Kiro data."
+        },
+        {
+          "id": "c",
+          "text": "Configure customer managed keys for Kiro",
+          "correct": true,
+          "rationale": "Correct. For enterprise users, Kiro lets administrators create customer managed keys to encrypt their data."
+        },
+        {
+          "id": "d",
+          "text": "Rely on the automated abuse detection feature",
+          "correct": false,
+          "rationale": "Abuse detection monitors for misuse of the service. It does not encrypt data with the bank’s keys."
+        }
+      ],
+      "explanation": "Kiro is an agentic coding service built on Amazon Bedrock. It turns prompts into specs, code, documentation and tests, and it supports agent hooks and steering files. For governance, Kiro gives administrators of enterprise users the option to create customer managed keys to encrypt their data, which meets requirements to control encryption keys. Steering files and agent hooks shape how Kiro works on code, and automated abuse detection is a protection AWS operates, but none of them lets a customer choose the keys that protect Kiro data.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/documentation-overview/kiro/",
+          "title": "Kiro Documentation"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0048",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 8,
+      "stem": "A team uses Kiro to maintain a documentation index that lists every source module. Whenever a developer deletes a source file, the team wants Kiro to remove that module’s entry from the index automatically, without anyone asking. Which Kiro feature should the team configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An agent hook triggered by file deletion",
+          "correct": true,
+          "rationale": "Correct. Agent hooks run predefined agent actions automatically when files are saved, created or deleted."
+        },
+        {
+          "id": "b",
+          "text": "A steering file that describes the index",
+          "correct": false,
+          "rationale": "Steering files give Kiro persistent knowledge, but they do not trigger any action when a file is deleted."
+        },
+        {
+          "id": "c",
+          "text": "A spec for the documentation feature",
+          "correct": false,
+          "rationale": "Specs formalize requirements and plans for building complex features. They do not react to file events."
+        },
+        {
+          "id": "d",
+          "text": "A chat request after each file is deleted",
+          "correct": false,
+          "rationale": "Asking in chat works, but someone must remember each time, so it is not automatic."
+        }
+      ],
+      "explanation": "Kiro offers several ways to guide AI-assisted development. Agent hooks are automated triggers that run predefined agent actions when specific events occur, such as saving, creating or deleting a file. They suit repetitive upkeep, like updating tests, documentation or indexes. Steering files hold persistent project knowledge in Markdown so Kiro follows team conventions in every interaction, but they do not start actions. Specs turn a prompt into structured artifacts for building a complex feature. Chat is interactive and depends on a person asking.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/documentation-overview/kiro/",
+          "title": "Kiro Documentation"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0049",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 9,
+      "stem": "A developer uses the Amazon Bedrock Converse API for a support chatbot. The model must always answer as a polite support agent, and every response must be limited in length. The developer wants request fields that work the same way across models. Which changes meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Send the persona in a message whose role is system",
+          "correct": false,
+          "rationale": "Messages take only the user or assistant role. System instructions go in the separate system field."
+        },
+        {
+          "id": "b",
+          "text": "Put the persona instructions in the system field",
+          "correct": true,
+          "rationale": "Correct. The system field holds system prompts that set instructions, context or a persona for the model."
+        },
+        {
+          "id": "c",
+          "text": "Set maxTokens in the inferenceConfig field",
+          "correct": true,
+          "rationale": "Correct. maxTokens is one of the base inference parameters that Converse supports for all models."
+        },
+        {
+          "id": "d",
+          "text": "Attach a guardrail in guardrailConfig to cap length",
+          "correct": false,
+          "rationale": "Guardrails detect and filter harmful content. They are not used to cap the number of generated tokens."
+        },
+        {
+          "id": "e",
+          "text": "Define the persona as a tool in the toolConfig field",
+          "correct": false,
+          "rationale": "toolConfig defines tools the model can call to get information, not instructions about its persona."
+        }
+      ],
+      "explanation": "The Converse API gives one request shape for every Amazon Bedrock model that supports messages. The messages array holds the conversation, with each message marked as user or assistant. The system field holds system prompts that give the model instructions, context or a persona. The inferenceConfig field sets base inference parameters common to all models: maxTokens, stopSequences, temperature and topP. Parameters that only some models support go in additionalModelRequestFields. Guardrails filter content, and toolConfig defines tools for the model to use.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
+          "title": "Inference using Converse API - Amazon Bedrock"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0050",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 9,
+      "stem": "An application calls the Amazon Bedrock Converse operation successfully. To show answers as they are generated, a developer switches the code to ConverseStream, and the calls now fail with an access denied error. The IAM role allows only bedrock:InvokeModel on the model. What should the developer change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Grant bedrock:InvokeModel on every model in the account",
+          "correct": false,
+          "rationale": "InvokeModel already works for this model. Allowing more models does not grant streaming access."
+        },
+        {
+          "id": "b",
+          "text": "Switch to InvokeModelWithResponseStream calls",
+          "correct": false,
+          "rationale": "That operation needs the same missing streaming permission, and it loses the consistent Converse format."
+        },
+        {
+          "id": "c",
+          "text": "Add a system prompt that asks for streamed output",
+          "correct": false,
+          "rationale": "Prompts shape what the model says. They cannot change IAM authorization for an operation."
+        },
+        {
+          "id": "d",
+          "text": "Allow bedrock:InvokeModelWithResponseStream",
+          "correct": true,
+          "rationale": "Correct. ConverseStream requires permission for the bedrock:InvokeModelWithResponseStream action."
+        }
+      ],
+      "explanation": "The Converse API has two operations. Converse returns the whole response at once and requires permission for bedrock:InvokeModel. ConverseStream returns the response as a stream of events, such as messageStart, contentBlockDelta, messageStop and metadata, and requires permission for bedrock:InvokeModelWithResponseStream. Code that moves from Converse to ConverseStream to display partial text therefore needs an IAM policy update. Streaming improves perceived latency for chat interfaces because users see text as it is generated instead of waiting for the full answer.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
+          "title": "Inference using Converse API - Amazon Bedrock"
+        }
+      ]
+    }
+  ]
+}

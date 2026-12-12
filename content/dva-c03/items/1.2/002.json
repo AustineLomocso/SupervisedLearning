@@ -1,0 +1,1104 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "1.2",
+  "items": [
+    {
+      "id": "dva-c03-1.2-0026",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A VPC-connected AWS Lambda function runs in two private subnets and must call a public payment API. The VPC has an internet gateway and a route from its public subnets to it. Where should the developer create the NAT gateway and add the 0.0.0.0/0 route to it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create it in a private subnet; route from the public subnets",
+          "correct": false,
+          "rationale": "A NAT gateway in a private subnet has no path to the internet gateway, and the function's subnets would still lack a route."
+        },
+        {
+          "id": "b",
+          "text": "Create it in a public subnet; route from the private subnets",
+          "correct": true,
+          "rationale": "The NAT gateway needs the public subnet's route to the internet gateway, and the function's private subnets send outbound traffic to it."
+        },
+        {
+          "id": "c",
+          "text": "Create it in a private subnet; route from the private subnets",
+          "correct": false,
+          "rationale": "The route is in the right place, but a NAT gateway in a private subnet cannot reach the internet gateway."
+        },
+        {
+          "id": "d",
+          "text": "Create it in a public subnet; route from the public subnets",
+          "correct": false,
+          "rationale": "Public subnets already route to the internet gateway. The function's private subnets would still have no route out."
+        }
+      ],
+      "explanation": "A VPC-connected function can reach only what its VPC can reach, and it never receives a public IP address, so putting it in a public subnet does not help. To provide outbound internet access, create a NAT gateway in a public subnet, which has a route to the internet gateway. Then add a 0.0.0.0/0 route in the private subnets' route table that points to the NAT gateway. The function stays in the private subnets. AWS suggests subnets in at least two Availability Zones and a NAT gateway per zone. For IPv6, private subnets use an egress-only internet gateway instead.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html",
+          "title": "Enable internet access for VPC-connected Lambda Event Functions - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A developer adds a Lambda layer containing shared configuration files to a Python AWS Lambda function packaged as a .zip archive. In which directory of the execution environment will the function find the layer contents?",
+      "options": [
+        {
+          "id": "a",
+          "text": "/tmp",
+          "correct": false,
+          "rationale": "/tmp is scratch space that the function writes to at runtime. Lambda does not extract layers there."
+        },
+        {
+          "id": "b",
+          "text": "/var/task",
+          "correct": false,
+          "rationale": "This directory holds the function's own deployment package code, not layer content."
+        },
+        {
+          "id": "c",
+          "text": "/opt",
+          "correct": true,
+          "rationale": "Lambda extracts every layer attached to the function into the /opt directory."
+        },
+        {
+          "id": "d",
+          "text": "/var/runtime",
+          "correct": false,
+          "rationale": "This directory holds the runtime libraries that Lambda provides, not layer content."
+        }
+      ],
+      "explanation": "A layer is a .zip archive of supplementary code or data, such as libraries, a custom runtime or configuration files. When a function uses a layer, Lambda extracts its contents into the /opt directory of the execution environment. Each supported runtime includes paths under /opt, so libraries packaged in the expected folder structure can be imported directly. A function can use up to five layers, and each reference names an exact layer version, which is an immutable snapshot. Layers work only with functions deployed as .zip archives.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
+          "title": "Managing Lambda Event Function dependencies with layers - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0028",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A developer wants to add a dead-letter queue to an asynchronously invoked AWS Lambda function so that discarded events can be reviewed later. Which resource can the developer choose as the dead-letter queue?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Amazon SNS standard topic",
+          "correct": true,
+          "rationale": "A dead-letter queue can be a standard SNS topic or a standard SQS queue."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon SQS FIFO queue",
+          "correct": false,
+          "rationale": "FIFO queues are not supported as dead-letter queues for Lambda functions."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon EventBridge event bus",
+          "correct": false,
+          "rationale": "An event bus can be an on-failure destination, but not a dead-letter queue."
+        },
+        {
+          "id": "d",
+          "text": "An Amazon S3 bucket",
+          "correct": false,
+          "rationale": "An S3 bucket can be an on-failure destination, but not a dead-letter queue."
+        }
+      ],
+      "explanation": "A dead-letter queue (DLQ) catches asynchronous events that fail all processing attempts or expire. It can be an Amazon SQS standard queue or an Amazon SNS standard topic; FIFO queues and FIFO topics are not supported. Choose a queue when one consumer will process failed events, and a topic when several should act on them. A DLQ receives only the event content, with attributes such as RequestID, ErrorCode and ErrorMessage. On-failure destinations support more targets, including EventBridge event buses and S3 buckets, and include response details.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+          "title": "Capturing records of Lambda asynchronous invocations - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0029",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer builds a REST API in Amazon API Gateway with a Lambda proxy integration for a mobile app's profile lookups. How does API Gateway invoke the AWS Lambda function for each request?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Asynchronously, placing the request in an event queue",
+          "correct": false,
+          "rationale": "API Gateway does not queue requests for later. The client is waiting for an HTTP response."
+        },
+        {
+          "id": "b",
+          "text": "Through an event source mapping that polls the API",
+          "correct": false,
+          "rationale": "Event source mappings poll queues and streams. API Gateway pushes each request to the function."
+        },
+        {
+          "id": "c",
+          "text": "In batches collected over a short batching window",
+          "correct": false,
+          "rationale": "Batching windows belong to event source mappings. API Gateway sends one request per invocation."
+        },
+        {
+          "id": "d",
+          "text": "Synchronously, waiting for the function's response",
+          "correct": true,
+          "rationale": "API Gateway invokes the function synchronously, waits for the result and relays it to the caller."
+        }
+      ],
+      "explanation": "API Gateway invokes a Lambda function synchronously. For each HTTP request it sends an event with a JSON representation of the request, waits for the function to return, and relays the result to the caller. With a proxy integration, the event has a defined structure that includes headers, path, method and body, and the function must return a response in a specific format with a status code, headers and body. Event source mappings, by contrast, poll queues and streams and invoke functions with batches of records.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html",
+          "title": "Invoking a Lambda Event Function using an Amazon API Gateway endpoint - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0030",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A VPC-connected AWS Lambda function must open connections over IPv6 to an internal service in the same VPC. The function uses dual-stack subnets that have both IPv4 and IPv6 CIDR blocks. The IPv6 connections fail. What should the developer change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add an egress-only internet gateway route to the subnets",
+          "correct": false,
+          "rationale": "An egress-only internet gateway carries IPv6 traffic to the internet. The service here is inside the VPC."
+        },
+        {
+          "id": "b",
+          "text": "Move the function into IPv6-only subnets of the same VPC",
+          "correct": false,
+          "rationale": "Lambda does not support outbound IPv6 connections from IPv6-only subnets."
+        },
+        {
+          "id": "c",
+          "text": "Associate the subnets with a route table that has a gateway",
+          "correct": false,
+          "rationale": "Routing changes do not help, because outbound IPv6 is a setting on the function and it is off by default."
+        },
+        {
+          "id": "d",
+          "text": "Allow IPv6 traffic for dual-stack subnets on the function",
+          "correct": true,
+          "rationale": "Outbound IPv6 is off by default. Turning on this setting (Ipv6AllowedForDualStack) lets the function use IPv6 in dual-stack subnets."
+        }
+      ],
+      "explanation": "Lambda can connect to resources in dual-stack VPC subnets over IPv6, but the option is turned off by default. Turn it on with Allow IPv6 traffic for dual-stack subnets in the console, or Ipv6AllowedForDualStack=true in the VPC configuration of create-function or update-function-configuration. Every subnet connected to the function must have both an IPv4 and an IPv6 CIDR block. Lambda does not support outbound IPv6 from IPv6-only subnets or from functions that are not connected to a VPC. An egress-only internet gateway is needed only when IPv6 traffic must reach the internet.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
+          "title": "Giving Lambda Event Functions access to resources in an Amazon VPC - AWS Lambda"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc-internet.html",
+          "title": "Enable internet access for VPC-connected Lambda Event Functions - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0031",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A team moves a Python AWS Lambda function from a .zip archive to a container image so it can bundle larger dependencies. The function previously used two Lambda layers for shared libraries. How should the team provide those libraries to the container image function?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Install the libraries into the container image",
+          "correct": true,
+          "rationale": "Container image functions cannot use layers, so the runtime and all dependencies are packaged into the image."
+        },
+        {
+          "id": "b",
+          "text": "Attach the same two layer versions to the image function",
+          "correct": false,
+          "rationale": "Layers can be used only with functions deployed as .zip file archives."
+        },
+        {
+          "id": "c",
+          "text": "Load the libraries from environment variables at startup",
+          "correct": false,
+          "rationale": "Environment variables hold small string settings, not library code."
+        },
+        {
+          "id": "d",
+          "text": "Publish the libraries as a Lambda extension for the image",
+          "correct": false,
+          "rationale": "Extensions plug in tools such as monitoring agents. They are not a way to deliver application libraries."
+        }
+      ],
+      "explanation": "Lambda layers can be used only with functions deployed as .zip file archives. For a function defined as a container image, you package the runtime and all code dependencies into the image when you build it, so the libraries that lived in layers are installed in the image instead. Layers remain useful for .zip functions: they shrink deployment packages, separate dependencies from function logic and let many functions share one library. Environment variables hold small string settings, and extensions add tools such as monitoring agents.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
+          "title": "Managing Lambda Event Function dependencies with layers - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0032",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "An AWS Lambda function has two aliases, prod and beta, that both point to the same published version. Failed asynchronous events from prod must go to the operations team's queue, and failed events from beta must go to the developers' queue. Which configuration meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A dead-letter queue configured on each published version",
+          "correct": false,
+          "rationale": "Dead-letter queues are set only at the function level, and every version uses the settings of $LATEST."
+        },
+        {
+          "id": "b",
+          "text": "An on-failure destination configured on each alias",
+          "correct": true,
+          "rationale": "Destinations can be configured on a function, a version or an alias, so each alias can use its own queue."
+        },
+        {
+          "id": "c",
+          "text": "One dead-letter queue on the function, filtered by alias",
+          "correct": false,
+          "rationale": "A function has one dead-letter queue, and Lambda offers no way to split its events by alias."
+        },
+        {
+          "id": "d",
+          "text": "One on-success destination shared by both aliases",
+          "correct": false,
+          "rationale": "An on-success destination records successful invocations, not failed ones, and one target cannot separate the teams."
+        }
+      ],
+      "explanation": "Destinations, like the other asynchronous error-handling settings, can be configured on a function, a function version or an alias. That lets each alias send failure records to its own target, so prod and beta can use different queues. A dead-letter queue can be added or removed only at the function level, and every version uses the same dead-letter queue settings as the unpublished version ($LATEST). On-failure destinations also include details about the function's response, which a dead-letter queue does not. On-success destinations record only successful invocations.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+          "title": "Capturing records of Lambda asynchronous invocations - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0033",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A company is building an API in Amazon API Gateway for an AWS Lambda function. Before the function runs, a mapping template must transform the incoming request body into a different JSON shape. Which API Gateway setup supports this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An HTTP API with a Lambda proxy integration",
+          "correct": false,
+          "rationale": "HTTP APIs pass the request to the function in a fixed structure; transform templates are a REST API feature."
+        },
+        {
+          "id": "b",
+          "text": "A REST API with a custom Lambda integration",
+          "correct": true,
+          "rationale": "A custom integration can send only the body or apply a transform template to it before invoking the function."
+        },
+        {
+          "id": "c",
+          "text": "A REST API with a Lambda proxy integration",
+          "correct": false,
+          "rationale": "A proxy integration passes the whole request as-is in a defined structure, without a transform template."
+        },
+        {
+          "id": "d",
+          "text": "A WebSocket API with a persistent connection",
+          "correct": false,
+          "rationale": "WebSocket APIs provide full-duplex connections. They do not address request transformation for this API."
+        }
+      ],
+      "explanation": "REST APIs support custom Lambda integrations. With a custom integration, API Gateway can send only the request body to the function, or apply a transform template to the body first, and you define integration and method responses to convert the output. With a proxy integration, API Gateway passes the whole request in a defined structure and the function must return a formatted response. HTTP APIs are lighter and lower latency, with automatic deployments and built-in CORS configuration, but REST APIs offer more customization, integration and management features.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html",
+          "title": "Invoking a Lambda Event Function using an Amazon API Gateway endpoint - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0034",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A security review finds that a VPC-connected AWS Lambda function's code can call EC2 network-interface APIs because its execution role includes the AWSLambdaVPCAccessExecutionRole policy. The Lambda service must still be able to create and delete the function's network interfaces at any time. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deny the EC2 actions using lambda:SourceFunctionArn",
+          "correct": true,
+          "rationale": "This condition key applies only to calls made by the function code, so the deny blocks the code while Lambda keeps managing ENIs."
+        },
+        {
+          "id": "b",
+          "text": "Remove the VPC access policy once the function is Active",
+          "correct": false,
+          "rationale": "Lambda needs these permissions later to delete or recreate ENIs, for example after the function becomes inactive."
+        },
+        {
+          "id": "c",
+          "text": "Deny the EC2 actions with no condition on the statement",
+          "correct": false,
+          "rationale": "An unconditional deny also blocks the Lambda service from managing the network interfaces."
+        },
+        {
+          "id": "d",
+          "text": "Move the EC2 permissions into the function resource policy",
+          "correct": false,
+          "rationale": "A resource-based policy controls who can invoke the function. It does not grant permissions to the function."
+        }
+      ],
+      "explanation": "Lambda uses the EC2 permissions in a function's execution role to create and delete Hyperplane ENIs. Those permissions are also implicitly available to the function's code. To apply least privilege, add a deny statement for the EC2 network-interface actions with the lambda:SourceFunctionArn condition key. That key applies only to API calls made by the function code during execution, so the deny blocks the code while the Lambda service keeps managing ENIs. Removing the permissions entirely would stop Lambda from deleting or recreating ENIs later, such as after a function becomes inactive.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
+          "title": "Giving Lambda Event Functions access to resources in an Amazon VPC - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0035",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "After adding a partner monitoring extension to an AWS Lambda function, a developer wants to measure how much extra time the extension runs after the handler has finished each invocation. Which CloudWatch metric should the developer check?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Duration",
+          "correct": false,
+          "rationale": "Duration measures how long the function code runs. It does not isolate the time extensions spend after the handler returns."
+        },
+        {
+          "id": "b",
+          "text": "DestinationDeliveryFailures",
+          "correct": false,
+          "rationale": "This metric counts failures to send records to asynchronous invocation destinations."
+        },
+        {
+          "id": "c",
+          "text": "ProvisionedConcurrencySpilloverInvocations",
+          "correct": false,
+          "rationale": "This metric counts invocations that run on standard concurrency when provisioned concurrency is in use."
+        },
+        {
+          "id": "d",
+          "text": "PostRuntimeExtensionsDuration",
+          "correct": true,
+          "rationale": "This metric measures the extra time that extensions take after the function finishes running."
+        }
+      ],
+      "explanation": "Extensions run inside the execution environment and share its CPU, memory and storage with the function. An external extension can keep running after the handler returns, for example to flush telemetry, and Lambda charges for that time. The PostRuntimeExtensionsDuration metric measures the extra time extensions take after the function finishes. Each extension must also complete its initialization before the first invocation, so a slow extension adds latency. To understand the impact of a specific extension, run versions of the function with and without it side by side.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-extensions.html",
+          "title": "Augment Lambda Event Functions using Lambda extensions - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0036",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "An AWS Lambda function processes messages from an Amazon SQS standard queue through an event source mapping. A few malformed messages fail every time and keep returning to the queue. The developer configured a dead-letter queue on the function, but it stays empty. How should the developer capture the failing messages?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add an on-failure destination for asynchronous invocations",
+          "correct": false,
+          "rationale": "The SQS event source mapping invokes the function synchronously, so asynchronous invocation settings never apply."
+        },
+        {
+          "id": "b",
+          "text": "Set the function's reserved concurrency to zero",
+          "correct": false,
+          "rationale": "This stops all processing. The malformed messages would stay in the queue and still not be captured."
+        },
+        {
+          "id": "c",
+          "text": "Increase the function timeout to its maximum value",
+          "correct": false,
+          "rationale": "Malformed messages fail regardless of timeout, so they would keep returning to the queue."
+        },
+        {
+          "id": "d",
+          "text": "Configure a dead-letter queue on the source SQS queue",
+          "correct": true,
+          "rationale": "For an SQS event source, AWS advises configuring the dead-letter queue on the queue itself, not on the function."
+        }
+      ],
+      "explanation": "A function's dead-letter queue applies only to asynchronous invocations. With an Amazon SQS event source, Lambda polls the queue and invokes the function synchronously with batches, so that setting is never used. Instead, configure a dead-letter queue on the source queue itself, so Amazon SQS moves messages that keep failing out of the main queue and stops the endless retries. When a failed message becomes visible again, its receive count increases. Partial batch responses can also keep successful messages in the same batch from being processed again.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+          "title": "Capturing records of Lambda asynchronous invocations - AWS Lambda"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
+          "title": "Handling errors for an SQS event source in Lambda - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0037",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A startup needs a lightweight, low-latency HTTP endpoint in front of an AWS Lambda function. A browser app on another domain calls it, and the team wants API Gateway to add the CORS headers instead of writing them in function code. Which option meets these needs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An HTTP API with CORS configured on the API",
+          "correct": true,
+          "rationale": "HTTP APIs are the lightweight, low-latency option and can add CORS headers to responses through API configuration."
+        },
+        {
+          "id": "b",
+          "text": "A REST API with a custom Lambda integration",
+          "correct": false,
+          "rationale": "REST APIs are the feature-rich option, and a custom integration adds mapping work the scenario does not need."
+        },
+        {
+          "id": "c",
+          "text": "A WebSocket API with a route for each method",
+          "correct": false,
+          "rationale": "WebSocket APIs keep persistent, full-duplex connections, which a simple HTTP endpoint does not need."
+        },
+        {
+          "id": "d",
+          "text": "A REST API that returns CORS headers from code",
+          "correct": false,
+          "rationale": "This puts the CORS headers in function code, which the team wants to avoid."
+        }
+      ],
+      "explanation": "API Gateway offers HTTP APIs and REST APIs for invoking Lambda functions. HTTP APIs are the newer, lightweight, low-latency option built on the API Gateway version 2 API. They add automatic deployments, a $default stage and CORS configuration, which makes API Gateway add CORS headers to outgoing responses instead of the function code. REST APIs offer more customization, such as custom integrations, more authorization options and X-Ray tracing, but this scenario asks for a lightweight endpoint with managed CORS. WebSocket APIs suit persistent, full-duplex connections.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html",
+          "title": "Invoking a Lambda Event Function using an Amazon API Gateway endpoint - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0038",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A VPC-connected AWS Lambda function that builds quarterly reports was not invoked for several weeks. The first invocation after that period fails, and the console shows the function in the Pending state. What is the most likely explanation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lambda deleted the function's subnets and security groups",
+          "correct": false,
+          "rationale": "Lambda never deletes your subnets or security groups. It manages only its own network interfaces."
+        },
+        {
+          "id": "b",
+          "text": "The function's execution role expired after the idle period",
+          "correct": false,
+          "rationale": "IAM roles do not expire from inactivity, and a role problem would not move the function to Pending."
+        },
+        {
+          "id": "c",
+          "text": "Lambda reclaimed the unused ENI and is creating it again",
+          "correct": true,
+          "rationale": "After a long idle period Lambda reclaims unused Hyperplane ENIs, and the function is Pending until an ENI is ready again."
+        },
+        {
+          "id": "d",
+          "text": "The function's reserved concurrency was reset to zero",
+          "correct": false,
+          "rationale": "Lambda does not change reserved concurrency on its own, and zero concurrency throttles rather than sets Pending."
+        }
+      ],
+      "explanation": "When a VPC-connected function stays idle for 14 days, Lambda reclaims its unused Hyperplane ENIs and sets the function state to Inactive. The next invocation attempt fails, and the function re-enters the Pending state while Lambda creates or allocates an ENI again. Once the ENI is ready, the function becomes Active. New functions also wait in Pending while their first ENI is created, which can take several minutes. AWS recommends designs that do not rely on ENIs persisting, and the execution role must keep the permissions Lambda needs to recreate them.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html",
+          "title": "Giving Lambda Event Functions access to resources in an Amazon VPC - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0039",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A Python AWS Lambda function is deployed to several AWS Regions from the same code. The code must build Region-specific Amazon S3 bucket names without hard-coding the Region. What is the simplest way for the code to find the Region it runs in?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set an AWS_REGION environment variable on each function",
+          "correct": false,
+          "rationale": "AWS_REGION is a reserved key, so Lambda does not accept it in the function configuration."
+        },
+        {
+          "id": "b",
+          "text": "Read the AWS_REGION variable that the runtime sets",
+          "correct": true,
+          "rationale": "The runtime sets AWS_REGION during initialization, so the code can read it with no extra configuration."
+        },
+        {
+          "id": "c",
+          "text": "Store the Region in a Lambda layer for each Region",
+          "correct": false,
+          "rationale": "This needs a separate layer per Region and more packaging work than reading a built-in variable."
+        },
+        {
+          "id": "d",
+          "text": "Call the EC2 DescribeRegions API during each invocation",
+          "correct": false,
+          "rationale": "DescribeRegions lists Regions; it does not say which one the function runs in, and it adds an API call."
+        }
+      ],
+      "explanation": "Lambda runtimes set several environment variables during initialization, such as AWS_REGION, AWS_LAMBDA_FUNCTION_NAME, AWS_LAMBDA_FUNCTION_MEMORY_SIZE and _HANDLER. These keys are reserved: code reads them with the language's standard method, for example os.environ['AWS_REGION'] in Python, but you cannot set them in the function configuration. Your own variables must use other keys. Reading the reserved variable needs no extra configuration, no extra API call and no per-Region packaging, so the same code works unchanged in every Region.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+          "title": "Working with Lambda environment variables - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0040",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A developer configures an Amazon S3 bucket as the on-failure destination for an asynchronously invoked AWS Lambda function. The execution role allows s3:PutObject and s3:ListBucket. The bucket uses default encryption with a customer managed AWS KMS key, and failure records are not being written. Which additional permission does the execution role need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "kms:Decrypt",
+          "correct": false,
+          "rationale": "Lambda writes records to the bucket and does not read them back, so decrypt permission does not fix the delivery."
+        },
+        {
+          "id": "b",
+          "text": "kms:GenerateDataKeyPair",
+          "correct": false,
+          "rationale": "Data key pairs are asymmetric keys for client-side use. Writing an encrypted S3 object needs a symmetric data key."
+        },
+        {
+          "id": "c",
+          "text": "kms:GenerateDataKey",
+          "correct": true,
+          "rationale": "Writing an object to a bucket encrypted with a KMS key requires a data key, so the role needs kms:GenerateDataKey."
+        },
+        {
+          "id": "d",
+          "text": "kms:CreateGrant",
+          "correct": false,
+          "rationale": "Grants delegate key use to other principals. The function only needs to encrypt the records it writes."
+        }
+      ],
+      "explanation": "Lambda writes failure records to an S3 destination using the function's execution role, which needs s3:PutObject and s3:ListBucket. When the bucket encrypts objects with an AWS KMS key, writing an object also needs a data key, so the role needs kms:GenerateDataKey. Without it, deliveries fail and Lambda reports the DestinationDeliveryFailures metric. S3 destinations are available for on-failure records only. AWS also advises limiting s3:PutObject to buckets in your own account, so records cannot reach a bucket that someone recreates with the same name elsewhere.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
+          "title": "Capturing records of Lambda asynchronous invocations - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0041",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A developer uses add-permission so that only the GET method on the /orders resource in the prod stage of an Amazon API Gateway REST API can invoke an AWS Lambda function. The API ID is a1b2c3d4e5. Which values belong in the permission statement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Principal lambda.amazonaws.com",
+          "correct": false,
+          "rationale": "The caller is API Gateway, so the principal must be the API Gateway service, not Lambda."
+        },
+        {
+          "id": "b",
+          "text": "Principal apigateway.amazonaws.com",
+          "correct": true,
+          "rationale": "API Gateway is the service that invokes the function, so it is the principal in the statement."
+        },
+        {
+          "id": "c",
+          "text": "Action lambda:InvokeFunction",
+          "correct": true,
+          "rationale": "lambda:InvokeFunction is the action that lets API Gateway call the function."
+        },
+        {
+          "id": "d",
+          "text": "Action lambda:GetFunction",
+          "correct": false,
+          "rationale": "GetFunction returns function details. It does not allow API Gateway to invoke the function."
+        },
+        {
+          "id": "e",
+          "text": "Source ARN with a1b2c3d4e5/prod/GET/orders",
+          "correct": true,
+          "rationale": "This source ARN limits the grant to the GET method on /orders in the prod stage."
+        },
+        {
+          "id": "f",
+          "text": "Source ARN with a1b2c3d4e5/*/GET/orders for every stage",
+          "correct": false,
+          "rationale": "The asterisk allows the method in every stage, which is broader than the prod-only requirement."
+        }
+      ],
+      "explanation": "API Gateway gets permission to invoke a function from the function's resource-based policy, not from an execution role. The add-permission command adds a statement whose principal is apigateway.amazonaws.com and whose action is lambda:InvokeFunction. The source ARN narrows which API calls are allowed; its last part follows the pattern API ID/stage/method/resource, so a1b2c3d4e5/prod/GET/orders allows only that method, resource and stage. Asterisks widen the grant, for example to all stages or all methods. When you add the API in the console or AWS SAM, Lambda updates the policy for you.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html",
+          "title": "Invoking a Lambda Event Function using an Amazon API Gateway endpoint - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0042",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A developer is adding environment variables to an AWS Lambda function. Which of these keys will Lambda accept in the function configuration?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DB_HOST",
+          "correct": true,
+          "rationale": "It starts with a letter and uses only letters and an underscore, and it is not reserved."
+        },
+        {
+          "id": "b",
+          "text": "2FA_SECRET",
+          "correct": false,
+          "rationale": "Keys must start with a letter, so a key that starts with a digit is rejected."
+        },
+        {
+          "id": "c",
+          "text": "AWS_REGION",
+          "correct": false,
+          "rationale": "AWS_REGION is reserved because the runtime sets it, so it cannot be set in configuration."
+        },
+        {
+          "id": "d",
+          "text": "LOG_LEVEL",
+          "correct": true,
+          "rationale": "It starts with a letter and uses only letters and an underscore, and it is not reserved."
+        },
+        {
+          "id": "e",
+          "text": "api-key",
+          "correct": false,
+          "rationale": "Keys may contain only letters, numbers and underscores, so the hyphen makes it invalid."
+        }
+      ],
+      "explanation": "Environment variable keys must start with a letter, be at least two characters long and contain only letters, numbers and underscores. They also cannot be keys that Lambda reserves, such as AWS_REGION, _HANDLER or AWS_LAMBDA_FUNCTION_NAME, which runtimes set during initialization. DB_HOST and LOG_LEVEL meet every rule. 2FA_SECRET starts with a digit and api-key contains a hyphen, so both are rejected. The total size of all variables cannot exceed 4 KB. Secrets such as API keys belong in AWS Secrets Manager rather than in environment variables.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html",
+          "title": "Working with Lambda environment variables - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0043",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "An AWS Lambda function processes batches from an Amazon SQS queue with ReportBatchItemFailures turned on. A developer is reviewing possible handler responses. Which responses cause Lambda to treat the entire batch as failed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A response that returns an empty batchItemFailures list",
+          "correct": false,
+          "rationale": "An empty list tells Lambda that every message succeeded, so the whole batch is deleted."
+        },
+        {
+          "id": "b",
+          "text": "An itemIdentifier with a message ID not in the batch",
+          "correct": true,
+          "rationale": "An identifier that does not match a message in the batch makes Lambda treat the batch as a complete failure."
+        },
+        {
+          "id": "c",
+          "text": "A response that returns a null batchItemFailures list",
+          "correct": false,
+          "rationale": "A null list is treated as complete success, the same as an empty list."
+        },
+        {
+          "id": "d",
+          "text": "A batchItemFailures list holding two valid message IDs",
+          "correct": false,
+          "rationale": "Valid IDs produce a partial failure: only those two messages become visible again."
+        },
+        {
+          "id": "e",
+          "text": "An itemIdentifier whose value is null",
+          "correct": true,
+          "rationale": "A null itemIdentifier makes the response invalid, so Lambda treats the batch as a complete failure."
+        }
+      ],
+      "explanation": "With ReportBatchItemFailures, the handler returns the IDs of failed messages in batchItemFailures, and only those messages become visible again. Lambda treats the batch as a complete success if batchItemFailures is empty or null, or if the response itself is empty or null. It treats the batch as a complete failure if the response is invalid JSON, or if an itemIdentifier is empty, null, uses a bad key name or names a message ID that is not in the batch. Throwing an exception also fails the whole batch.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
+          "title": "Handling errors for an SQS event source in Lambda - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0044",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "An AWS Lambda function sends a welcome email when a new customer item is written to an Amazon DynamoDB table. The function receives every stream record, including updates and deletes, and wastes invocations. Which filter pattern on the event source mapping invokes the function only for new items?",
+      "options": [
+        {
+          "id": "a",
+          "text": "{ \"eventName\": [ \"MODIFY\" ] }",
+          "correct": false,
+          "rationale": "MODIFY records describe updates to existing items, not new items."
+        },
+        {
+          "id": "b",
+          "text": "{ \"body\": { \"eventName\": [ \"INSERT\" ] } }",
+          "correct": false,
+          "rationale": "body is the data key for Amazon SQS records, so this pattern never matches DynamoDB records."
+        },
+        {
+          "id": "c",
+          "text": "{ \"eventName\": [ \"INSERT\" ] }",
+          "correct": true,
+          "rationale": "DynamoDB stream records for new items have the eventName INSERT, so only they pass this filter."
+        },
+        {
+          "id": "d",
+          "text": "{ \"eventName\": [ \"REMOVE\" ] }",
+          "correct": false,
+          "rationale": "REMOVE records describe deleted items, the opposite of what the function needs."
+        }
+      ],
+      "explanation": "Event filtering on a DynamoDB event source mapping evaluates each stream record before Lambda invokes the function. Patterns can match metadata properties, such as eventName, and data inside the dynamodb key. A stream record has the eventName INSERT for a new item, MODIFY for an update and REMOVE for a delete, so { \"eventName\": [ \"INSERT\" ] } passes only new items. For DynamoDB, the stream iterator moves past records that do not match, so no code is needed to discard them. The body key applies only to Amazon SQS records.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
+          "title": "Control which events Lambda sends to your Event Function - AWS Lambda"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html",
+          "title": "Using AWS Lambda with Amazon DynamoDB - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0045",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A team writes AWS Lambda functions in Go and deploys each one as a compiled executable in a .zip archive. To shorten cold starts, a developer proposes moving the shared dependencies into a Lambda layer. What does AWS recommend for these Go functions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the dependencies into a layer to shrink each package",
+          "correct": false,
+          "rationale": "For Go, a layer forces the function to load extra assemblies during Init, which can lengthen cold starts."
+        },
+        {
+          "id": "b",
+          "text": "Use one layer per dependency so each loads on demand",
+          "correct": false,
+          "rationale": "More layers make the same problem worse, because the dependencies are still loaded during initialization."
+        },
+        {
+          "id": "c",
+          "text": "Compile the dependencies into the function executable",
+          "correct": true,
+          "rationale": "AWS recommends keeping Go and Rust dependencies inside the executable rather than in layers."
+        },
+        {
+          "id": "d",
+          "text": "Download the dependencies from Amazon S3 during Init",
+          "correct": false,
+          "rationale": "Downloading dependencies at startup adds work to every cold start instead of removing it."
+        }
+      ],
+      "explanation": "Layers help many runtimes by keeping deployment packages small and letting functions share dependencies. For Go and Rust, though, AWS recommends against layers. These functions are delivered as an executable that already includes the compiled code and its dependencies. Putting dependencies in a layer forces the function to load extra assemblies manually during the Init phase, which can increase cold start times. For best performance, Go and Rust functions keep their dependencies in the deployment package itself. Layers still suit runtimes such as Python and Node.js.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html",
+          "title": "Managing Lambda Event Function dependencies with layers - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0046",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "An AWS Lambda function reads from an Amazon SQS queue with ReportBatchItemFailures turned on. A few messages fail validation, and the handler throws an exception whenever a batch contains one. The team notices that overall processing slows each time this happens. Which change keeps these failures from reducing the processing rate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Return the failed IDs in batchItemFailures instead",
+          "correct": true,
+          "rationale": "When the handler returns a response, Lambda does not back off, even if the response lists failed messages."
+        },
+        {
+          "id": "b",
+          "text": "Lower the batch size so fewer messages share a batch",
+          "correct": false,
+          "rationale": "The handler would still throw, so Lambda would still back off and reduce the mapping's concurrency."
+        },
+        {
+          "id": "c",
+          "text": "Lengthen the queue visibility timeout for retries",
+          "correct": false,
+          "rationale": "This only changes when failed messages reappear. Exceptions would still cause Lambda to back off."
+        },
+        {
+          "id": "d",
+          "text": "Raise the reserved concurrency of the function",
+          "correct": false,
+          "rationale": "Backoff reduces the concurrency Lambda allocates to the mapping, whatever the function's reservation is."
+        }
+      ],
+      "explanation": "When a function invoked from an SQS event source mapping fails, Lambda backs off by reducing the concurrency allocated to the mapping, which slows processing. With ReportBatchItemFailures turned on, if the function returns a response, Lambda does not apply backoff, even when the response lists failed messages. Throwing an exception or timing out still triggers backoff and also marks the entire batch as failed. So when some failures are expected, the handler should catch them and return the failed message IDs in batchItemFailures; only those messages return to the queue.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
+          "title": "Handling errors for an SQS event source in Lambda - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0047",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A developer wants AWS Lambda to discard irrelevant records before it invokes a function, by adding filter criteria to an event source mapping. Which event sources support this feature?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon S3 event notifications",
+          "correct": false,
+          "rationale": "Amazon S3 invokes functions directly, not through an event source mapping, so mapping filters do not apply."
+        },
+        {
+          "id": "b",
+          "text": "Amazon DocumentDB change streams",
+          "correct": false,
+          "rationale": "Lambda does not support event filtering for Amazon DocumentDB."
+        },
+        {
+          "id": "c",
+          "text": "Amazon SQS queues",
+          "correct": true,
+          "rationale": "Amazon SQS event source mappings support filter criteria, and unmatched messages are removed from the queue."
+        },
+        {
+          "id": "d",
+          "text": "Amazon API Gateway REST APIs",
+          "correct": false,
+          "rationale": "API Gateway invokes functions synchronously per request and does not use an event source mapping."
+        },
+        {
+          "id": "e",
+          "text": "Amazon Kinesis data streams",
+          "correct": true,
+          "rationale": "Kinesis event source mappings support filter criteria on record metadata and the data key."
+        }
+      ],
+      "explanation": "Event filtering is a feature of event source mappings, the Lambda pollers that read from queues and streams. It is supported for Amazon SQS, Amazon Kinesis Data Streams, Amazon DynamoDB Streams, Amazon MQ, Amazon MSK and self-managed Apache Kafka. Lambda does not support event filtering for Amazon DocumentDB. Services that push events to Lambda directly, such as Amazon S3 notifications or API Gateway, do not use event source mappings, so this feature does not apply to them. By default, a mapping can have up to five filters, which are ORed together.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html",
+          "title": "Control which events Lambda sends to your Event Function - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0048",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A developer must choose the memory setting for an AWS Lambda function that uses the arm64 architecture. The team wants measurements from live invocations at several memory sizes so it can compare duration and cost before deciding. Which approach meets this need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Opt in to memory recommendations from AWS Compute Optimizer",
+          "correct": false,
+          "rationale": "Compute Optimizer supports only functions that use the x86_64 architecture, so it cannot help this function."
+        },
+        {
+          "id": "b",
+          "text": "Run the open source AWS Lambda Power Tuning tool",
+          "correct": true,
+          "rationale": "The tool runs the function at several memory sizes with live calls and measures the performance of each."
+        },
+        {
+          "id": "c",
+          "text": "Turn on provisioned concurrency at each memory size",
+          "correct": false,
+          "rationale": "Provisioned concurrency reduces cold starts. It does not measure or compare memory settings."
+        },
+        {
+          "id": "d",
+          "text": "Set the memory to the maximum and lower it after errors",
+          "correct": false,
+          "rationale": "This is guesswork without measurements, and errors are a poor signal for right-sizing memory."
+        }
+      ],
+      "explanation": "Memory is the main lever for Lambda performance because CPU is allocated in proportion to it. The open source AWS Lambda Power Tuning tool uses AWS Step Functions to run the function at several memory allocations in your account, making live calls, and reports the performance of each so you can pick a setting. AWS Compute Optimizer can also recommend memory settings, but it supports only functions that use the x86_64 architecture, so it does not help an arm64 function. CloudWatch duration and memory metrics help with ongoing monitoring.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
+          "title": "Configure Lambda Event Function memory - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0049",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "An AWS Lambda function processes an Amazon SQS FIFO queue of account ledger updates with ReportBatchItemFailures turned on. Updates for an account must be applied in order. In a batch of ten messages, the fourth message fails. How should the handler respond?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Return only the fourth message ID and process the rest",
+          "correct": false,
+          "rationale": "Processing the later messages first would apply them out of order once the fourth message is retried."
+        },
+        {
+          "id": "b",
+          "text": "Throw an exception after processing the last message",
+          "correct": false,
+          "rationale": "An exception fails the whole batch, so messages already applied would be processed again."
+        },
+        {
+          "id": "c",
+          "text": "Stop and return the fourth through tenth message IDs",
+          "correct": true,
+          "rationale": "For FIFO queues, the function stops at the first failure and returns it with every unprocessed message."
+        },
+        {
+          "id": "d",
+          "text": "Return an empty batchItemFailures list to retry later",
+          "correct": false,
+          "rationale": "An empty list tells Lambda that the whole batch succeeded, so the failed message would be deleted."
+        }
+      ],
+      "explanation": "Partial batch responses let a handler return only the IDs of messages that need to be retried. With a FIFO queue, ordering matters, so AWS advises the function to stop processing at the first failure and return that message and every unprocessed message after it in batchItemFailures. Those messages become visible again and are retried in order. Returning only the failed ID would let later messages be applied first. An empty or null batchItemFailures list tells Lambda the whole batch succeeded, and throwing an exception fails the entire batch.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
+          "title": "Handling errors for an SQS event source in Lambda - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.2-0050",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A developer creates an event source mapping so an AWS Lambda function charges customers when orders appear in a DynamoDB stream. The mapping must not miss records written while it is being created, and a record processed twice must never charge a customer twice. Which actions meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use TRIM_HORIZON as the mapping's starting position",
+          "correct": true,
+          "rationale": "Polling can take minutes to start after creation, and TRIM_HORIZON makes sure records from that time are not missed."
+        },
+        {
+          "id": "b",
+          "text": "Use LATEST as the mapping's starting position",
+          "correct": false,
+          "rationale": "LATEST can miss records written while the mapping is being created or updated."
+        },
+        {
+          "id": "c",
+          "text": "Raise the ParallelizationFactor of the mapping to 10",
+          "correct": false,
+          "rationale": "This adds concurrent batches per shard for throughput. It neither prevents misses nor removes duplicates."
+        },
+        {
+          "id": "d",
+          "text": "Make the charging logic in the handler idempotent",
+          "correct": true,
+          "rationale": "Records are processed at least once, so idempotent code keeps a duplicate from charging a customer twice."
+        },
+        {
+          "id": "e",
+          "text": "Set the function's reserved concurrency to 1",
+          "correct": false,
+          "rationale": "Limiting concurrency does not change at-least-once delivery, so duplicate records can still arrive."
+        }
+      ],
+      "explanation": "Stream polling is eventually consistent while an event source mapping is created or updated, and it can take several minutes to start. With LATEST as the starting position, records written in that time can be missed, so AWS recommends TRIM_HORIZON to make sure no events are missed. Event source mappings also process each record at least once, and duplicates can occur, so the function code should be idempotent, for example by recording which order IDs were already charged. Concurrency settings do not change these delivery guarantees.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html",
+          "title": "Using AWS Lambda with Amazon DynamoDB - AWS Lambda"
+        }
+      ]
+    }
+  ]
+}

@@ -875,6 +875,222 @@
           "title": "Inference using Converse API - Amazon Bedrock"
         }
       ]
+    },
+    {
+      "id": "dva-c03-1.1-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A travel website shows the price of a booking converted into the visitor’s currency. The conversion takes a few milliseconds, and the page cannot render until it has the converted price. Which design should a developer use for this call?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Queue each request in Amazon SQS and have the page poll for the result",
+          "correct": false,
+          "rationale": "A queue adds delay and polling for a result the page needs at once. Asynchronous processing suits work where an acknowledgment is enough."
+        },
+        {
+          "id": "b",
+          "text": "Call an API Gateway API that invokes a Lambda function synchronously",
+          "correct": true,
+          "rationale": "Correct. The caller needs the answer immediately and the work is fast, so a synchronous request and response is the right pattern."
+        },
+        {
+          "id": "c",
+          "text": "Publish each request to an Amazon EventBridge bus for a converter rule",
+          "correct": false,
+          "rationale": "EventBridge delivers events asynchronously to targets and returns no result to the publisher, so the page would never get its price."
+        },
+        {
+          "id": "d",
+          "text": "Publish each request to an Amazon SNS topic that emails the price",
+          "correct": false,
+          "rationale": "SNS pushes messages to subscribers asynchronously. An email cannot supply a value the page needs in order to render."
+        }
+      ],
+      "explanation": "Choose synchronous or asynchronous communication by asking whether the caller needs the result now. When a user is waiting for a value, such as a converted price, and the work finishes quickly, a synchronous call through Amazon API Gateway to an AWS Lambda function returns the answer in the same response. Asynchronous patterns, such as an Amazon SQS queue or an Amazon EventBridge event, fit work where an acknowledgment that the request was registered is enough and the processing can happen later. Using an asynchronous pattern for an immediate lookup only adds latency and complexity.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html",
+          "title": "REL04-BP02 Implement loosely coupled dependencies - Reliability Pillar"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A nightly batch job uses one AWS SDK client to write millions of items to a single Amazon DynamoDB table. The job is often throttled, and it does not matter if the job takes longer. The developer wants the SDK itself to slow down its request rate when throttling occurs. Which configuration meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set retry_mode to legacy so the SDK uses its original retry logic",
+          "correct": false,
+          "rationale": "Legacy mode exists only for backward compatibility. It has no client-side rate limiter and varies between SDKs."
+        },
+        {
+          "id": "b",
+          "text": "Set max_attempts to 1 so throttled requests return at once",
+          "correct": false,
+          "rationale": "A max attempts value of 1 disables retries. Throttled writes would fail instead of slowing down."
+        },
+        {
+          "id": "c",
+          "text": "Keep standard mode and add more worker threads to the job",
+          "correct": false,
+          "rationale": "More threads send more requests to the same table and increase throttling. Standard mode does not delay first attempts."
+        },
+        {
+          "id": "d",
+          "text": "Set retry_mode to adaptive for the SDK client",
+          "correct": true,
+          "rationale": "Correct. Adaptive mode adds a client-side rate limiter that tracks throttling and slows the rate of requests, including first attempts."
+        }
+      ],
+      "explanation": "AWS SDKs offer standard, adaptive and legacy retry modes. Standard mode, the default, retries transient and throttling errors with exponential backoff and jitter, but it never delays an initial request. Adaptive mode adds a client-side rate limiter that reacts to throttling responses and can delay or block new requests from that client. AWS recommends adaptive mode for a client that targets a single resource, expects frequent throttling and tolerates extra latency, such as a batch job writing to one table. It is a poor default for clients that serve many resources, because throttling on one slows them all.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html",
+          "title": "Retry behavior - AWS SDKs and Tools"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A team fronts a backend service with an Amazon API Gateway REST API. Clients send a header named x-version, but the backend expects the same value in a header named app-version. The developer wants the simplest solution that requires no scripting. What should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Parameter mapping in the integration request",
+          "correct": true,
+          "rationale": "Correct. Parameter mapping can change integration request headers, query strings and path parameters without any VTL."
+        },
+        {
+          "id": "b",
+          "text": "A VTL mapping template on the integration request",
+          "correct": false,
+          "rationale": "A mapping template could set the header, but it requires writing a Velocity Template Language script."
+        },
+        {
+          "id": "c",
+          "text": "A request validator that requires the x-version header",
+          "correct": false,
+          "rationale": "A validator only checks that a required header is present. It does not rename or move the value."
+        },
+        {
+          "id": "d",
+          "text": "A JSON schema model that includes an app-version field",
+          "correct": false,
+          "rationale": "Models describe the request body for validation. They do not change headers sent to the backend."
+        }
+      ],
+      "explanation": "API Gateway REST APIs offer two ways to transform requests and responses. Parameter mapping changes integration request path parameters, query strings and headers, and response headers, without any scripting, but it cannot change the request body. Mapping templates are Velocity Template Language (VTL) scripts that can also reshape the body and override status codes, and they need a non-proxy integration. AWS recommends parameter mapping whenever it is enough. Renaming a header from x-version to app-version is a direct parameter mapping task, so a mapping template adds needless script.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/rest-api-data-transformations.html",
+          "title": "Data transformations for REST APIs in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0024",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A developer writes code that sends batches of records to an Amazon Kinesis data stream with the PutRecords API. The code must match each result in the response to the record that produced it, and it must log where each stored record was written. Which behaviors of the PutRecords response can the code rely on?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Failed records are left out of the response Records array",
+          "correct": false,
+          "rationale": "The response Records array always has the same number of entries as the request, and it includes failed records."
+        },
+        {
+          "id": "b",
+          "text": "Response entries appear in the request’s record order",
+          "correct": true,
+          "rationale": "Correct. Each response entry matches a request record by natural ordering, from top to bottom."
+        },
+        {
+          "id": "c",
+          "text": "A single failed record makes the whole call return HTTP 500",
+          "correct": false,
+          "rationale": "A partly failed request still returns HTTP 200. The failures appear in FailedRecordCount and in each entry."
+        },
+        {
+          "id": "d",
+          "text": "Each stored record’s entry has a ShardId and SequenceNumber",
+          "correct": true,
+          "rationale": "Correct. A successful entry shows the shard that holds the record and the sequence number assigned to it."
+        },
+        {
+          "id": "e",
+          "text": "Every entry includes an ErrorCode field that reads None on success",
+          "correct": false,
+          "rationale": "Only failed entries carry ErrorCode and ErrorMessage. Successful entries carry ShardId and SequenceNumber instead."
+        }
+      ],
+      "explanation": "PutRecords writes up to hundreds of records in one request and returns a Records array with exactly one entry per request record, in the same order. That ordering lets code pair each result with its input by index. A successful entry contains the ShardId where the record is stored and a SequenceNumber that is unique in the stream. A failed entry contains an ErrorCode, such as ProvisionedThroughputExceededException or InternalFailure, and an ErrorMessage. Because the call can return HTTP 200 while some records fail, the code must inspect the entries rather than rely on exceptions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecords.html",
+          "title": "PutRecords - Amazon Kinesis Data Streams Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.1-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 7,
+      "stem": "A Lambda function is triggered by Amazon S3 Event Notifications for every object created in a bucket. It writes a resized .jpg thumbnail of each uploaded .jpg photo back to the same bucket. After deployment, invocations and objects grow without end. Which change stops this behavior?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Raise the reserved concurrency of the function",
+          "correct": false,
+          "rationale": "More concurrency lets the loop run faster. The function would still trigger itself with each thumbnail it writes."
+        },
+        {
+          "id": "b",
+          "text": "Add a .jpg suffix filter to the notification",
+          "correct": false,
+          "rationale": "The thumbnails are also .jpg files, so they still match the filter and trigger the function again."
+        },
+        {
+          "id": "c",
+          "text": "Write the thumbnails to a second bucket",
+          "correct": true,
+          "rationale": "Correct. Objects written to another bucket do not raise events on the source bucket, so the loop is broken."
+        },
+        {
+          "id": "d",
+          "text": "Send the notifications to an SQS queue instead",
+          "correct": false,
+          "rationale": "A queue only delays the processing. Each thumbnail is still a new object that raises another event."
+        }
+      ],
+      "explanation": "An S3 event notification fires for every matching object, including objects the event handler itself creates. If a function triggered by uploads writes its output to the same bucket, each output triggers another invocation, creating a recursive loop that grows cost and object count. AWS recommends two fixes: write the output to a different bucket, or scope the trigger to a prefix used only for incoming objects, such as uploads/. A suffix filter helps only when inputs and outputs have different extensions, and changing the destination type does not change which objects raise events.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html",
+          "title": "Amazon S3 Event Notifications - Amazon Simple Storage Service"
+        }
+      ]
     }
   ]
 }

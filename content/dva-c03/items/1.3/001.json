@@ -907,6 +907,232 @@
           "title": "Best practices for querying and scanning data in DynamoDB - Amazon DynamoDB"
         }
       ]
+    },
+    {
+      "id": "dva-c03-1.3-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A company stores invoices in an Amazon S3 bucket. Invoices are read often for 30 days, rarely for the next 60 days, and must then be archived for one year before they are deleted. The developer wants Amazon S3 to move and delete the objects automatically. What should the developer configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An S3 Replication rule that copies each object to an archive bucket",
+          "correct": false,
+          "rationale": "Replication copies objects to another bucket. It does not change storage classes over time or delete objects after a retention period."
+        },
+        {
+          "id": "b",
+          "text": "An S3 Event Notification that invokes an AWS Lambda function each day",
+          "correct": false,
+          "rationale": "Event notifications react to bucket events. Moving and deleting aging objects this way means writing and running custom code that S3 Lifecycle already provides."
+        },
+        {
+          "id": "c",
+          "text": "An S3 Lifecycle rule with transition and expiration actions",
+          "correct": true,
+          "rationale": "Transition actions move objects to cheaper storage classes as they age, and an expiration action deletes them when the retention period ends."
+        },
+        {
+          "id": "d",
+          "text": "An S3 Inventory report that lists every object older than 90 days",
+          "correct": false,
+          "rationale": "An inventory report only lists objects. It does not move or delete anything."
+        }
+      ],
+      "explanation": "An S3 Lifecycle configuration is a set of rules that Amazon S3 applies to a group of objects. Transition actions move objects to lower-cost storage classes as they age, for example to S3 Standard-IA after 30 days and to S3 Glacier Flexible Retrieval for archiving. Expiration actions delete objects when they are no longer needed, such as at the end of a retention period. Combining both action types in one configuration manages the complete lifecycle of the objects with no code to write, schedule or run.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html",
+          "title": "Managing the lifecycle of objects - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0022",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A developer is designing secondary indexes for a new Amazon DynamoDB table and must document how global secondary indexes (GSIs) and local secondary indexes (LSIs) differ. Which statements are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A GSI can be added to a table after the table is created",
+          "correct": true,
+          "rationale": "GSIs can be created with the table, added to an existing table later, or deleted."
+        },
+        {
+          "id": "b",
+          "text": "A GSI must always use the same partition key as the base table",
+          "correct": false,
+          "rationale": "A GSI can use any scalar base table attribute as its partition key. Sharing the table partition key is a rule for LSIs."
+        },
+        {
+          "id": "c",
+          "text": "An LSI query can request strongly consistent reads",
+          "correct": true,
+          "rationale": "Queries on an LSI can choose eventual or strong consistency. GSI queries support eventual consistency only."
+        },
+        {
+          "id": "d",
+          "text": "An LSI has its own read and write capacity settings",
+          "correct": false,
+          "rationale": "LSI reads and writes draw on the base table capacity. It is a GSI that has its own throughput settings."
+        },
+        {
+          "id": "e",
+          "text": "An LSI caps indexed items per partition key value at 10 GB",
+          "correct": true,
+          "rationale": "For each partition key value, the total size of all indexed items in a table with an LSI must be 10 GB or less. GSIs have no such limit."
+        },
+        {
+          "id": "f",
+          "text": "A table can have an unlimited number of LSIs",
+          "correct": false,
+          "rationale": "A table can have at most five local secondary indexes."
+        }
+      ],
+      "explanation": "A global secondary index can use a different partition key and sort key from the base table, so its queries span all partitions. It can be added or deleted at any time, has its own throughput, and supports only eventually consistent reads. A local secondary index keeps the base table partition key with a different sort key. It must be created with the table, shares the table capacity, supports strongly consistent reads, and limits indexed data to 10 GB per partition key value. A table can have up to five LSIs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html",
+          "title": "Improving data access with secondary indexes in DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "An application stores page-view events in an Amazon DynamoDB table and reads them through a DynamoDB Accelerator (DAX) cluster. Each item uses the event timestamp as a top-level attribute name, such as \"2026-11-30T10:00:00Z\": \"viewed\". Over several months, memory use on the DAX cluster keeps growing even though cached items expire. What should the developer change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store each timestamp as a value under a fixed name",
+          "correct": true,
+          "rationale": "DAX keeps metadata for every top-level attribute name indefinitely. Using a fixed attribute name with the timestamp as its value stops the metadata from growing."
+        },
+        {
+          "id": "b",
+          "text": "Lower the item cache TTL setting on the DAX cluster nodes",
+          "correct": false,
+          "rationale": "The attribute-name metadata stays even after items expire or are evicted, so a shorter TTL does not stop the growth."
+        },
+        {
+          "id": "c",
+          "text": "Switch the application to strongly consistent reads",
+          "correct": false,
+          "rationale": "Changing the read consistency does not address the attribute-name metadata that is driving memory growth."
+        },
+        {
+          "id": "d",
+          "text": "Add more nodes to the DAX cluster as its memory grows",
+          "correct": false,
+          "rationale": "More nodes only delay the problem. An unbounded number of attribute names keeps adding metadata."
+        }
+      ],
+      "explanation": "DAX clusters maintain metadata about the attribute names of the items they store, and they keep it indefinitely, even after an item expires or is evicted from the cache. Applications that use an unbounded number of top-level attribute names, such as timestamps, UUIDs or session IDs, can exhaust the memory of the cluster over time. The limitation applies to attribute names, not values. Storing the timestamp as the value of a fixed attribute, such as CreationDate, keeps the set of attribute names small and stable.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html",
+          "title": "In-memory acceleration with DynamoDB Accelerator (DAX) - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0024",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A startup is building a fraud detection feature that must follow chains of relationships between accounts, devices and payments to spot suspicious patterns with minimal latency. Which AWS database is optimized for this access pattern?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Timestream",
+          "correct": false,
+          "rationale": "Timestream is optimized for timestamped data and trend lines, not for traversing relationships."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Neptune",
+          "correct": true,
+          "rationale": "Neptune is a graph database optimized for traversing large numbers of relationships, with use cases such as fraud detection and social networks."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Keyspaces",
+          "correct": false,
+          "rationale": "Amazon Keyspaces (for Apache Cassandra) is a wide-column store for high-throughput reads and writes, not relationship traversal."
+        },
+        {
+          "id": "d",
+          "text": "Amazon ElastiCache",
+          "correct": false,
+          "rationale": "ElastiCache is an in-memory store for caching and real-time data, not a graph model for following relationships."
+        }
+      ],
+      "explanation": "AWS offers purpose-built databases for different data models. Highly connected data, such as social networks, recommendation engines and fraud rings, fits a graph database. Amazon Neptune is optimized for traversing and evaluating large numbers of relationships and identifying patterns with minimal latency. A relational or key-value store would need many joins or lookups to follow the same chains of relationships, which grows slow and complex as the network grows.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-1.3-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A Query on an Amazon DynamoDB table returns 10 items whose combined size is 40.8 KB. The request uses the default read consistency. How many read capacity units (RCUs) does the Query consume?",
+      "options": [
+        {
+          "id": "a",
+          "text": "11 RCUs",
+          "correct": false,
+          "rationale": "Eleven RCUs is the cost of a strongly consistent read of 44 KB. Query reads are eventually consistent by default."
+        },
+        {
+          "id": "b",
+          "text": "22 RCUs",
+          "correct": false,
+          "rationale": "Twenty-two RCUs is the cost of a transactional read of 44 KB, which uses two read units per 4 KB."
+        },
+        {
+          "id": "c",
+          "text": "5.5 RCUs",
+          "correct": true,
+          "rationale": "The total size is rounded up to 44 KB, which is 11 units of 4 KB. An eventually consistent read needs half a unit each, so 5.5 RCUs."
+        },
+        {
+          "id": "d",
+          "text": "10.2 RCUs",
+          "correct": false,
+          "rationale": "This divides the exact 40.8 KB by 4 KB with no rounding and assumes a strongly consistent read. DynamoDB rounds the total up to 44 KB, and Query is eventually consistent by default."
+        }
+      ],
+      "explanation": "DynamoDB charges a Query as a single read operation. It adds up the sizes of all items returned and rounds that total up to the next 4 KB boundary, so 40.8 KB becomes 44 KB. A strongly consistent read of 4 KB costs one read unit, an eventually consistent read costs half a unit, and a transactional read costs two. Query uses eventual consistency by default, so 44 KB costs 11 / 2 = 5.5 RCUs. GetItem and BatchGetItem, by contrast, round each item separately.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html",
+          "title": "DynamoDB read and write operations - Amazon DynamoDB"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html",
+          "title": "DynamoDB read consistency - Amazon DynamoDB"
+        }
+      ]
     }
   ]
 }
