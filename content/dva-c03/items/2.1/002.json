@@ -1,0 +1,1100 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "2.1",
+  "items": [
+    {
+      "id": "dva-c03-2.1-0026",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A web app signs users in through an Amazon Cognito user pool and sends the results to its own API. Which credentials does the user pool issue to the app after a successful sign-in?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Temporary AWS access keys plus an AWS session token for each user",
+          "correct": false,
+          "rationale": "AWS credentials come from an identity pool through AWS STS; a user pool does not issue them."
+        },
+        {
+          "id": "b",
+          "text": "ID, access and refresh tokens in JSON web token format",
+          "correct": true,
+          "rationale": "A user pool is an OIDC identity provider and authorization server that issues ID, access and refresh tokens."
+        },
+        {
+          "id": "c",
+          "text": "A SAML 2.0 assertion that the app sends to AWS STS",
+          "correct": false,
+          "rationale": "A user pool can accept SAML assertions from enterprise IdPs, but it issues JWTs to the app."
+        },
+        {
+          "id": "d",
+          "text": "An X.509 client certificate for IAM Roles Anywhere",
+          "correct": false,
+          "rationale": "Roles Anywhere certificates come from your own PKI for workloads, not from Cognito sign-in."
+        }
+      ],
+      "explanation": "An Amazon Cognito user pool is a user directory that follows the OpenID Connect standard. After sign-in it issues JSON web tokens: an ID token that authenticates the user and carries profile claims, an access token with scopes that authorize API calls, and a refresh token that obtains new tokens. Your API, or Amazon API Gateway, verifies these tokens. If the app must call AWS services directly, it exchanges a user pool token with an identity pool for temporary AWS credentials.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html",
+          "title": "What is Amazon Cognito? - Amazon Cognito"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer is adding Google as a social identity provider to an Amazon Cognito user pool. What must the developer obtain by registering the app with Google and then enter in the user pool's provider settings?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A services ID, a team ID, a key ID and a private key",
+          "correct": false,
+          "rationale": "These four values are what Sign in with Apple requires, not Google."
+        },
+        {
+          "id": "b",
+          "text": "An IAM OIDC provider ARN and a certificate thumbprint",
+          "correct": false,
+          "rationale": "An IAM OIDC provider is used for AssumeRoleWithWebIdentity, not for user pool social sign-in."
+        },
+        {
+          "id": "c",
+          "text": "A client ID and a client secret from Google",
+          "correct": true,
+          "rationale": "Google and Login with Amazon require the app client ID and client secret issued when you register with the provider."
+        },
+        {
+          "id": "d",
+          "text": "The identity pool ID and an authenticated role ARN",
+          "correct": false,
+          "rationale": "These belong to an identity pool configuration; the user pool needs the provider's client credentials."
+        }
+      ],
+      "explanation": "To add social sign-in to a Cognito user pool, you first register your application with the provider to receive a client ID and client secret. Facebook calls them an App ID and App Secret; Sign in with Apple instead uses a services ID, team ID, key ID and private key. You then add the provider to the user pool with those values, the authorized scopes such as profile email openid, and attribute mappings, and enable the provider on the app client. Amazon Cognito handles the token exchange and issues its own user pool tokens to the app.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/tutorial-create-user-pool-social-idp.html",
+          "title": "Add social sign-in to your user pool - Amazon Cognito"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0028",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A developer configures Facebook as an identity provider in an Amazon Cognito user pool that uses managed login. When users choose Continue with Facebook, Facebook rejects the request because of an invalid redirect URI. Which value should the developer add to Valid OAuth Redirect URIs in Facebook Login settings?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The app's own callback URL, such as https://www.example.com/",
+          "correct": false,
+          "rationale": "The app's callback URL receives the user pool's response; Facebook returns users to the user pool first."
+        },
+        {
+          "id": "b",
+          "text": "The Amazon Cognito identity pool endpoint for the AWS Region",
+          "correct": false,
+          "rationale": "Identity pools are not part of user pool social sign-in and do not receive the Facebook response."
+        },
+        {
+          "id": "c",
+          "text": "The user pool domain with the /oauth2/idpresponse path",
+          "correct": true,
+          "rationale": "Facebook must redirect back to the user pool's /oauth2/idpresponse endpoint so Cognito can complete the exchange."
+        },
+        {
+          "id": "d",
+          "text": "The cognito-identity.amazonaws.com service principal name",
+          "correct": false,
+          "rationale": "This is a principal used in IAM trust policies, not a URL that a provider can redirect to."
+        }
+      ],
+      "explanation": "With user pool federation, Amazon Cognito sits between your app and the social provider. The provider sends the user back to the user pool, not directly to your app, so each provider must list the user pool domain with the /oauth2/idpresponse endpoint as an allowed redirect or return URL. Google, Amazon and Apple need the same endpoint. After Cognito processes the provider response, it redirects the user to your app's callback URL with user pool tokens or an authorization code.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/tutorial-create-user-pool-social-idp.html",
+          "title": "Add social sign-in to your user pool - Amazon Cognito"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0029",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A role is used by Amazon Cognito identity pool A. Its trust policy allows sts:AssumeRoleWithWebIdentity for cognito-identity.amazonaws.com with a cognito-identity.amazonaws.com:aud condition set to pool A's ID. The developer sets the same role as the authenticated role of new identity pool B in the same account. Users of pool B get \"Not authorized to perform sts:AssumeRoleWithWebIdentity\". What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow sts:AssumeRole on the role in its permissions policy",
+          "correct": false,
+          "rationale": "The error comes from the trust policy; permissions policies define what the role can do after it is assumed."
+        },
+        {
+          "id": "b",
+          "text": "Remove the aud condition so that any identity pool is trusted",
+          "correct": false,
+          "rationale": "IAM refuses to save an identity pool trust policy without an aud condition, and removing it would trust every pool."
+        },
+        {
+          "id": "c",
+          "text": "Change the amr condition in the trust policy to unauthenticated",
+          "correct": false,
+          "rationale": "Pool B users are authenticated; trusting only guests would still fail for them and weaken the role."
+        },
+        {
+          "id": "d",
+          "text": "Add pool B's ID to the aud condition in the role's trust policy",
+          "correct": true,
+          "rationale": "Listing both identity pool IDs in the aud condition lets the role be reused safely across the two pools."
+        }
+      ],
+      "explanation": "Identity pool tokens carry an aud claim equal to the identity pool ID. A role trusted by cognito-identity.amazonaws.com must include a condition such as cognito-identity.amazonaws.com:aud that limits which identity pools can assume it; IAM returns an error if you try to save the trust policy without it. To reuse one role across pools, list every pool ID in the aud condition. When a role does not trust the requesting pool, AWS STS returns AccessDenied for sts:AssumeRoleWithWebIdentity, so check the trust policy first.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
+          "title": "IAM roles - Amazon Cognito"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0030",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An app uses an Amazon Cognito identity pool for AWS credentials. Users from many departments must read only their own department's folder in an S3 bucket. The team wants one IAM role for all users, not one role per department. Which approach meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Role-based access control rules that pick a role per department",
+          "correct": false,
+          "rationale": "Rules that choose a role per department require a separate role for each department, which the team wants to avoid."
+        },
+        {
+          "id": "b",
+          "text": "Attributes for access control with an aws:PrincipalTag condition",
+          "correct": true,
+          "rationale": "The identity pool maps a department claim to a session tag, and one policy compares aws:PrincipalTag to the folder."
+        },
+        {
+          "id": "c",
+          "text": "An s3:prefix condition on the cognito-identity.amazonaws.com:sub variable",
+          "correct": false,
+          "rationale": "The sub variable is each user's identity ID, so it gives per-user folders, not department folders."
+        },
+        {
+          "id": "d",
+          "text": "An IAM user per department whose keys are embedded in the app",
+          "correct": false,
+          "rationale": "Embedding long-term access keys in an app is insecure and conflicts with using the identity pool."
+        }
+      ],
+      "explanation": "Identity pools support two authorization models. Role-based access control chooses an IAM role for each user from claims or user pool groups, which suits a small number of distinct permission sets. Attributes for access control maps claims from the user's token to principal tags on the temporary session. Policies then compare aws:PrincipalTag with resource names or tags, so one role can serve many departments: a user whose session has Department = marketing reaches only marketing data.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html",
+          "title": "What is Amazon Cognito? - Amazon Cognito"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0031",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A developer limits a role to some attributes of an Amazon DynamoDB table whose primary key is UserId (partition key) and GameTitle (sort key). The policy allows Query with ForAllValues:StringEquals on dynamodb:Attributes set to TopScore and Wins, and requires dynamodb:Select to be SPECIFIC_ATTRIBUTES. Every Query is denied. What should the developer change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add UserId and GameTitle to the dynamodb:Attributes list",
+          "correct": true,
+          "rationale": "When you use dynamodb:Attributes, the list must name every primary key and index key attribute so DynamoDB can run the request."
+        },
+        {
+          "id": "b",
+          "text": "Change the operator on dynamodb:Attributes to ForAnyValue",
+          "correct": false,
+          "rationale": "ForAnyValue would allow requests that also touch hidden attributes, weakening the restriction without fixing the cause."
+        },
+        {
+          "id": "c",
+          "text": "Remove the dynamodb:Select condition from the policy",
+          "correct": false,
+          "rationale": "The Select condition is needed so that queries cannot return all attributes; it is not why queries are denied."
+        },
+        {
+          "id": "d",
+          "text": "Allow dynamodb:ReturnValues to be ALL_NEW for the Query action",
+          "correct": false,
+          "rationale": "ReturnValues applies to write operations, not Query, and ALL_NEW would expose hidden attributes."
+        }
+      ],
+      "explanation": "The dynamodb:Attributes condition key lists the top-level attributes that a request accesses. When you restrict a role with it, the DynamoDB guide warns that you must include the names of all primary key and index key attributes for the table and for any secondary indexes in the policy. Otherwise DynamoDB cannot use those key attributes to perform the requested action. Pair dynamodb:Attributes with dynamodb:Select = SPECIFIC_ATTRIBUTES for reads and restricted dynamodb:ReturnValues for writes, so requests cannot return attributes outside the list.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/specifying-conditions.html",
+          "title": "Using IAM policy conditions for fine-grained access control - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0032",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "Users of an app may change only the Nickname and Avatar attributes of their own items in an Amazon DynamoDB table. They must not be able to remove or overwrite any other attribute of those items. Which write action should the role's policy allow, together with a dynamodb:Attributes condition?",
+      "options": [
+        {
+          "id": "a",
+          "text": "dynamodb:PutItem",
+          "correct": false,
+          "rationale": "PutItem replaces the entire item, so it could erase attributes the user may not touch."
+        },
+        {
+          "id": "b",
+          "text": "dynamodb:BatchWriteItem",
+          "correct": false,
+          "rationale": "BatchWriteItem performs puts and deletes, which replace or remove whole items."
+        },
+        {
+          "id": "c",
+          "text": "dynamodb:DeleteItem",
+          "correct": false,
+          "rationale": "DeleteItem removes the whole item, including attributes the user must not change."
+        },
+        {
+          "id": "d",
+          "text": "dynamodb:UpdateItem",
+          "correct": true,
+          "rationale": "UpdateItem changes only the named attributes, so a dynamodb:Attributes condition can limit it to Nickname and Avatar."
+        }
+      ],
+      "explanation": "Attribute-level restrictions in DynamoDB work only with actions that touch individual attributes. UpdateItem modifies the attributes named in the request, so a dynamodb:Attributes condition can restrict it to an allow list. PutItem, DeleteItem and BatchWriteItem replace or remove the whole item, which would let a user wipe out attributes they are not allowed to access, so the DynamoDB guide says not to grant them in such policies. Also restrict dynamodb:ReturnValues to NONE, UPDATED_OLD or UPDATED_NEW so UpdateItem cannot return hidden attributes.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/specifying-conditions.html",
+          "title": "Using IAM policy conditions for fine-grained access control - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0033",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A photo app gives each user AWS credentials from an Amazon Cognito identity pool. Users must be able to list, upload and download objects only under a prefix in one S3 bucket that matches their own identity ID. Which policy statements should the authenticated role include?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow s3:ListBucket on the bucket with an s3:prefix condition of ${cognito-identity.amazonaws.com:sub}/*",
+          "correct": true,
+          "rationale": "This lets each user list only keys under their own identity ID prefix."
+        },
+        {
+          "id": "b",
+          "text": "Allow s3:ListBucket on the bucket with no condition, so that the app can page through all of the results",
+          "correct": false,
+          "rationale": "Without a prefix condition, users could list every other user's object keys."
+        },
+        {
+          "id": "c",
+          "text": "Allow s3:GetObject and s3:PutObject on bucket/${cognito-identity.amazonaws.com:sub}/*",
+          "correct": true,
+          "rationale": "The policy variable resolves to each caller's identity ID, limiting reads and writes to their own prefix."
+        },
+        {
+          "id": "d",
+          "text": "Allow s3:GetObject and s3:PutObject on bucket/* with an aws:SourceIp condition",
+          "correct": false,
+          "rationale": "A network condition does not separate users, so every user could read and overwrite others' objects."
+        },
+        {
+          "id": "e",
+          "text": "Allow s3:GetObject and s3:PutObject with a dynamodb:LeadingKeys condition",
+          "correct": false,
+          "rationale": "dynamodb:LeadingKeys is a DynamoDB condition key and has no effect on Amazon S3 requests."
+        }
+      ],
+      "explanation": "Every identity in an identity pool assumes the same role, so per-user isolation comes from policy variables. ${cognito-identity.amazonaws.com:sub} resolves to the caller's identity ID at request time. Use it in the resource ARN for object actions such as s3:GetObject and s3:PutObject, and in an s3:prefix condition for s3:ListBucket, which applies to the bucket rather than to objects. Each user then reaches only the keys under their own identity ID. The same idea in DynamoDB uses dynamodb:LeadingKeys.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
+          "title": "IAM roles - Amazon Cognito"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0034",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A developer uses the AWS CLI to create an IAM role that trusts ec2.amazonaws.com, then runs aws ec2 run-instances and passes the role's name as the IAM instance profile. The launch fails because no instance profile with that name exists. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pass the role's full ARN in the launch request instead of its name",
+          "correct": false,
+          "rationale": "Instances take an instance profile, not a role, so the role ARN is not accepted in its place."
+        },
+        {
+          "id": "b",
+          "text": "Create an instance profile, add the role, and pass the profile",
+          "correct": true,
+          "rationale": "With the CLI or API, the instance profile must be created and given the role as separate steps; launches reference the profile."
+        },
+        {
+          "id": "c",
+          "text": "Attach the role to the instance's security group after launch",
+          "correct": false,
+          "rationale": "Security groups control network traffic and cannot carry IAM roles or credentials."
+        },
+        {
+          "id": "d",
+          "text": "Add the role's access keys to the instance user data script",
+          "correct": false,
+          "rationale": "Roles have no long-term access keys, and placing credentials in user data defeats the purpose of a role."
+        }
+      ],
+      "explanation": "An Amazon EC2 instance receives a role through an instance profile, a container that holds the role and delivers its temporary credentials through instance metadata. The IAM console creates and manages an instance profile with the same name as the role automatically, so the step is mostly invisible. With the AWS CLI or API, you must create the instance profile, add the role to it, and then specify the instance profile name when you launch the instance. The launching user also needs iam:PassRole for that role.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html",
+          "title": "Use an IAM role to grant permissions to applications running on Amazon EC2 instances - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0035",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "Several microservices run as containers on one fleet of Amazon EC2 instances managed by Amazon ECS. Each service needs different AWS permissions, and the security team requires least privilege for every service. How should the developer provide credentials?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attach one IAM role per service to each instance's profile",
+          "correct": false,
+          "rationale": "Only one role can be assigned to an EC2 instance at a time, so the services would share it."
+        },
+        {
+          "id": "b",
+          "text": "Give the one instance role the combined permissions of all services",
+          "correct": false,
+          "rationale": "Every container would receive every service's permissions, which breaks least privilege."
+        },
+        {
+          "id": "c",
+          "text": "Store a separate IAM user's access keys in each container image",
+          "correct": false,
+          "rationale": "Long-term keys in images are hard to update and conflict with using temporary role credentials."
+        },
+        {
+          "id": "d",
+          "text": "Assign a separate IAM role to each service's ECS task definition",
+          "correct": true,
+          "rationale": "Amazon ECS can give each task its own role, distinct from the instance role, for least-privilege access."
+        }
+      ],
+      "explanation": "Only one IAM role can be assigned to an Amazon EC2 instance at a time, and all applications on that instance share its permissions. When several workloads with different needs share instances, the instance role cannot give each one least privilege. Amazon ECS solves this by assigning IAM roles to tasks: each task gets credentials for its own role, separate from the role of the EC2 instance it runs on. The AWS SDK in the container discovers and refreshes these temporary credentials automatically.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html",
+          "title": "Use an IAM role to grant permissions to applications running on Amazon EC2 instances - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0036",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company runs a WordPress plugin on a hosting provider outside AWS. The plugin uploads media to Amazon S3 but cannot use IAM roles or any temporary credential mechanism. Which approach follows AWS guidance for this workload?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the AWS account root user's access keys in the plugin",
+          "correct": false,
+          "rationale": "Root user credentials must be protected and never used for workloads."
+        },
+        {
+          "id": "b",
+          "text": "Use an IAM Roles Anywhere certificate configured in the plugin",
+          "correct": false,
+          "rationale": "Roles Anywhere delivers role credentials, which this plugin cannot use."
+        },
+        {
+          "id": "c",
+          "text": "Use an IAM user's access keys and update them when needed",
+          "correct": true,
+          "rationale": "For workloads that cannot use roles, AWS allows IAM user access keys, updated when needed and reviewed with last used information."
+        },
+        {
+          "id": "d",
+          "text": "Use an IAM Identity Center user's sign-in password in the plugin",
+          "correct": false,
+          "rationale": "Identity Center is for human users signing in; a password does not sign API requests."
+        }
+      ],
+      "explanation": "AWS recommends temporary credentials from IAM roles for workloads, and IAM Roles Anywhere or web identity federation for workloads outside AWS. The IAM best practices also list cases that need long-term credentials, such as workloads that cannot use IAM roles, like some WordPress plugins, and third-party clients that do not support IAM Identity Center. For those, use IAM user access keys with least-privilege permissions, update them when needed, for example when an employee leaves, and use access last used information to remove keys safely.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0037",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A customer opens an Amazon S3 presigned GET URL one minute before it expires. The object is large, and the download takes ten minutes over a stable connection. What happens to the download?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It stops as soon as the URL's expiration time passes",
+          "correct": false,
+          "rationale": "S3 does not cut off a transfer at the expiration time; it checks expiry only when the request is made."
+        },
+        {
+          "id": "b",
+          "text": "It completes, because S3 checks expiry when the request arrives",
+          "correct": true,
+          "rationale": "S3 evaluates the expiration time at the time of the HTTP request, so a download that has started can finish."
+        },
+        {
+          "id": "c",
+          "text": "It is refused at once, because the time left is too short to finish",
+          "correct": false,
+          "rationale": "S3 does not estimate transfer time; the request is valid because it arrived before expiry."
+        },
+        {
+          "id": "d",
+          "text": "It completes, because S3 extends the URL during a transfer",
+          "correct": false,
+          "rationale": "S3 never extends a presigned URL; a new request after expiry fails."
+        }
+      ],
+      "explanation": "Amazon S3 checks the expiration date and time of a presigned URL when the HTTP request is made. A download that starts just before expiry continues even if the expiration time passes during the transfer. If the connection drops and the client tries to resume after the expiration time, the new request fails and the application must issue a new URL. Amazon CloudFront signed URLs behave the same way, and any Range GET sent after expiry fails.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+          "title": "Download and upload objects with presigned URLs - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0038",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A video site uses Amazon CloudFront signed URLs. Links only need an expiration time, with no start time or IP address restriction, and the team wants the shortest possible URLs. Which kind of signed URL policy should the developer use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A custom policy with a wildcard in the Resource value",
+          "correct": false,
+          "rationale": "Custom policies embed a base64-encoded policy in the URL, which makes it longer, and the extra features are not needed."
+        },
+        {
+          "id": "b",
+          "text": "A canned policy that sets only the expiration time",
+          "correct": true,
+          "rationale": "A canned policy supports an expiration time only and does not embed the policy statement, so URLs stay shorter."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon S3 presigned URL created for the origin object",
+          "correct": false,
+          "rationale": "An S3 presigned URL grants access to the bucket, not through the CloudFront distribution."
+        },
+        {
+          "id": "d",
+          "text": "An origin access control attached to the S3 origin",
+          "correct": false,
+          "rationale": "OAC signs CloudFront's requests to the origin; it does not control viewer access to links."
+        }
+      ],
+      "explanation": "CloudFront signed URLs use either a canned or a custom policy. A canned policy sets only the date and time when access ends, and CloudFront rebuilds the policy from the URL, so the URL is shorter. A custom policy can also set a start time and allowed IP ranges, and can reuse one policy for many files with wildcards, but it embeds a base64-encoded policy, which makes the URL longer. You can use both kinds for the same distribution.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html",
+          "title": "Use signed URLs - Amazon CloudFront"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0039",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A company shares reports through Amazon S3 presigned URLs that clients reach through the public S3 endpoint. The security team requires S3 to reject a presigned URL request whose signature is more than 10 minutes old and any request that does not come from the company's public IP range. Which bucket policy conditions should the developer use in Deny statements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "aws:SourceVpce, compared with the company's endpoint ID",
+          "correct": false,
+          "rationale": "This key applies to requests through a VPC endpoint, but these requests use the public S3 endpoint."
+        },
+        {
+          "id": "b",
+          "text": "s3:signatureAge, with NumericGreaterThan set to 600000",
+          "correct": true,
+          "rationale": "s3:signatureAge is in milliseconds, so denying values above 600000 rejects signatures older than 10 minutes."
+        },
+        {
+          "id": "c",
+          "text": "aws:MultiFactorAuthPresent, with a Bool value of false",
+          "correct": false,
+          "rationale": "Presigned URL requests are not MFA sign-ins, so this does not check signature age or network."
+        },
+        {
+          "id": "d",
+          "text": "aws:SourceIp, with NotIpAddress for the company range",
+          "correct": true,
+          "rationale": "For the public S3 endpoint, aws:SourceIp restricts requests to the specified network range."
+        },
+        {
+          "id": "e",
+          "text": "aws:SecureTransport, with a Bool value of false",
+          "correct": false,
+          "rationale": "This key enforces HTTPS; it checks neither the age of a signature nor the caller's network."
+        }
+      ],
+      "explanation": "Presigned URLs are bearer tokens, so S3 lets you limit them with bucket or access point policy conditions. For SigV4 requests, s3:signatureAge measures in milliseconds how long ago the request was signed; a Deny with NumericGreaterThan 600000 rejects signatures older than 10 minutes, whatever expiry the URL claims. Network path restrictions use aws:SourceIp for the public endpoint, or aws:SourceVpc and aws:SourceVpce for requests through a VPC endpoint. These restrictions apply to all requests to the bucket, not only presigned ones.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+          "title": "Download and upload objects with presigned URLs - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0040",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A backend role generates presigned GET URLs for objects in a private S3 bucket. URL generation succeeds, but customers who open the links receive 403 Forbidden errors. The role's policy allows only s3:PutObject on the bucket, and the bucket policy has no Deny. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a CORS rule to the bucket that allows all origins",
+          "correct": false,
+          "rationale": "CORS controls browser cross-origin access, not whether the signer is authorized to read objects."
+        },
+        {
+          "id": "b",
+          "text": "Increase the expiration time used to presign the URLs",
+          "correct": false,
+          "rationale": "The links fail immediately, so a longer expiration time does not help."
+        },
+        {
+          "id": "c",
+          "text": "Allow s3:GetObject on the bucket's objects for the role",
+          "correct": true,
+          "rationale": "A presigned URL acts with the signer's permissions, so the role must be allowed to perform GetObject."
+        },
+        {
+          "id": "d",
+          "text": "Enable S3 Versioning so that presigned requests resolve",
+          "correct": false,
+          "rationale": "Versioning keeps object versions and does not affect authorization of presigned requests."
+        }
+      ],
+      "explanation": "Anyone with valid credentials can create a presigned URL, because signing happens locally and S3 is not called. The URL only works if the signer has permission to perform the operation it is based on, because S3 evaluates the request as if the signing principal made it. A role that may only upload can produce GET URLs that S3 rejects with 403 Forbidden. Grant the signing role s3:GetObject on the objects and confirm that no bucket policy explicitly denies access.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+          "title": "Download and upload objects with presigned URLs - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0041",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "An app creates Amazon CloudFront signed URLs for files, then appends a ?lang=en query string to each URL before sending it to the browser. Every request with the extra parameter returns HTTP 403. Requests without the parameter work. How should the developer fix this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add the query string to the URL before the URL is signed",
+          "correct": true,
+          "rationale": "Query string parameters must be part of the signed portion of the URL; adding them after signing causes a 403."
+        },
+        {
+          "id": "b",
+          "text": "Forward the lang query string to the origin in the cache policy",
+          "correct": false,
+          "rationale": "Forwarding affects caching and the origin request, not the signature check, which fails first."
+        },
+        {
+          "id": "c",
+          "text": "Switch the signed URLs from a canned policy to a custom policy",
+          "correct": false,
+          "rationale": "Both policy types reject a query string that was added after signing."
+        },
+        {
+          "id": "d",
+          "text": "Add the signing public key to a second trusted key group",
+          "correct": false,
+          "rationale": "The key is already trusted, since unmodified URLs work; the signature fails because the URL changed."
+        }
+      ],
+      "explanation": "A CloudFront signed URL signature covers the URL as it was when you signed it. When the unsigned URL has query string parameters, include them in the portion of the URL that you sign. If you add a query string to a signed URL after signing, CloudFront returns HTTP 403 because the signature no longer matches. CloudFront validates the signature with the public key from a trusted key group, then checks the policy statement, such as expiry, before serving the file.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html",
+          "title": "Use signed URLs - Amazon CloudFront"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0042",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A custom client with no AWS SDK signs requests with Signature Version 4. It uses the access key ID and secret access key returned by an AssumeRole call, and AWS rejects every request as not authenticated. Which other value must the client include in its signed requests?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The RoleSessionName chosen in the AssumeRole call",
+          "correct": false,
+          "rationale": "The session name is part of the assumed-role ARN, but it is not sent to authenticate requests."
+        },
+        {
+          "id": "b",
+          "text": "The security token returned with the credentials",
+          "correct": true,
+          "rationale": "Temporary credentials work only with their security (session) token, which is included in signed requests."
+        },
+        {
+          "id": "c",
+          "text": "The ExternalId value from the role's trust policy",
+          "correct": false,
+          "rationale": "An external ID is checked only when the role is assumed, not on later API calls."
+        },
+        {
+          "id": "d",
+          "text": "The secret access key, placed in a request header",
+          "correct": false,
+          "rationale": "The secret access key is never sent; it is used only to compute the signature."
+        }
+      ],
+      "explanation": "Signature Version 4 authenticates a request by computing a signature from request elements with a signing key derived from the secret access key; the secret itself is never sent. Long-term IAM user keys need only the access key ID and the signature. Temporary credentials, such as those from AssumeRole, consist of an access key ID, a secret access key and a security token, and the token must accompany every signed request. Without it AWS cannot validate the temporary access key ID, so the request fails.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html",
+          "title": "AWS Signature Version 4 for API requests - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
+          "title": "AssumeRole - AWS Security Token Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0043",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A developer builds a custom HTTP client that signs AWS API requests with Signature Version 4. Which protections does the SigV4 signing process give these requests?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It verifies the identity of the requester",
+          "correct": true,
+          "rationale": "The signature can be produced only with the requester's secret key, so AWS can confirm who sent the request."
+        },
+        {
+          "id": "b",
+          "text": "It encrypts the full request body for transport",
+          "correct": false,
+          "rationale": "SigV4 signs a hash of the request; it does not encrypt the body. TLS protects data confidentiality."
+        },
+        {
+          "id": "c",
+          "text": "It detects tampering in transit",
+          "correct": true,
+          "rationale": "AWS recomputes the hash of the signed request elements and denies the request if they do not match."
+        },
+        {
+          "id": "d",
+          "text": "It sends the secret access key for comparison",
+          "correct": false,
+          "rationale": "The secret access key is never sent; only the derived signature travels with the request."
+        },
+        {
+          "id": "e",
+          "text": "It limits replay with the request time stamp",
+          "correct": true,
+          "rationale": "In most cases a request must reach AWS within five minutes of its time stamp, or AWS denies it."
+        },
+        {
+          "id": "f",
+          "text": "It grants the requester IAM permissions",
+          "correct": false,
+          "rationale": "Signing only authenticates the caller; IAM policies decide what the caller may do."
+        }
+      ],
+      "explanation": "Signature Version 4 is how AWS authenticates API requests. The client builds a canonical request, derives a signing key scoped to a service, a Region and a day, computes a signature and adds it in the Authorization header or the query string. This verifies the requester, because only the holder of the secret key can produce the signature. It protects integrity, because AWS recomputes the hash of the request elements. It limits replay, because most requests must arrive within five minutes of their time stamp. It does not encrypt data and does not grant permissions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html",
+          "title": "AWS Signature Version 4 for API requests - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0044",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A Lambda function URL with auth type AWS_IAM sits behind an Amazon CloudFront distribution that uses an origin access control (OAC) set to always sign requests. GET requests through CloudFront work, but POST requests with a JSON body fail. The function URL must stay private. What should the developer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the function URL's auth type to NONE",
+          "correct": false,
+          "rationale": "This makes the function URL publicly reachable, which breaks the requirement to keep it private."
+        },
+        {
+          "id": "b",
+          "text": "Set the OAC signing behavior to never sign origin requests",
+          "correct": false,
+          "rationale": "Unsigned requests work only with a public function URL, so CloudFront could no longer reach this one."
+        },
+        {
+          "id": "c",
+          "text": "Send the body's SHA-256 in an x-amz-content-sha256 header",
+          "correct": true,
+          "rationale": "Lambda does not support unsigned payloads, so PUT and POST callers must include the payload hash in this header."
+        },
+        {
+          "id": "d",
+          "text": "Replace the OAC with an origin access identity (OAI)",
+          "correct": false,
+          "rationale": "An OAI is not used for Lambda function URL origins; OAC is the supported mechanism."
+        }
+      ],
+      "explanation": "CloudFront origin access control signs origin requests to a Lambda function URL with SigV4, which lets the function URL use the AWS_IAM auth type and reject direct calls. The function's resource-based policy must allow the cloudfront.amazonaws.com principal for that distribution. For PUT and POST, Lambda does not support unsigned payloads, so the client must compute the SHA-256 hash of the request body and send it in the x-amz-content-sha256 header to CloudFront. GET requests have no body, which is why they work without it.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-lambda.html",
+          "title": "Restrict access to an AWS Lambda function URL origin - Amazon CloudFront"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0045",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "A role's identity-based policy allows s3:* on a bucket in the same account. The bucket policy contains a statement that denies s3:DeleteObject for that role. What happens when the role calls DeleteObject on an object in the bucket?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The call succeeds, because the role's policy allows s3:*",
+          "correct": false,
+          "rationale": "An Allow never overrides an explicit Deny in any applicable policy."
+        },
+        {
+          "id": "b",
+          "text": "The call succeeds, because identity policies take priority",
+          "correct": false,
+          "rationale": "Identity-based and resource-based policies are evaluated together; neither type takes priority."
+        },
+        {
+          "id": "c",
+          "text": "The call fails, because the explicit Deny overrides the Allow",
+          "correct": true,
+          "rationale": "AWS checks every applicable policy for a Deny first, and an explicit Deny always wins."
+        },
+        {
+          "id": "d",
+          "text": "The call fails, because bucket policies cannot name IAM roles",
+          "correct": false,
+          "rationale": "Bucket policies can name IAM roles as principals; the Deny applies because it names this role."
+        }
+      ],
+      "explanation": "AWS evaluates identity-based and resource-based policies together. For a request within one account, AWS first checks all applicable policies for an explicit Deny; if it finds one, the request is denied. Only then does it look for an Allow, which can come from either policy type. A resource owner can therefore use a Deny in a bucket policy to block an action even for principals whose own policies grant broad access. An explicit Deny always overrides an Allow.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html",
+          "title": "Identity-based policies and resource-based policies - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0046",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "In a standalone AWS account that is not part of AWS Organizations, administrators let developers create IAM roles for their Lambda functions. The administrators must cap the maximum permissions that any developer-created role can have, without granting permissions themselves. What should they use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A service control policy attached to the account",
+          "correct": false,
+          "rationale": "Service control policies are managed through AWS Organizations, which this account does not use."
+        },
+        {
+          "id": "b",
+          "text": "An inline session policy passed in each AssumeRole call",
+          "correct": false,
+          "rationale": "Lambda assumes the execution role itself, so developers cannot rely on session policies to cap it."
+        },
+        {
+          "id": "c",
+          "text": "An AWS managed policy for the developer job function",
+          "correct": false,
+          "rationale": "A managed policy grants permissions; it does not set a maximum for roles that developers create."
+        },
+        {
+          "id": "d",
+          "text": "A permissions boundary required on every developer role",
+          "correct": true,
+          "rationale": "A permissions boundary sets the maximum permissions that identity-based policies can grant to a role."
+        }
+      ],
+      "explanation": "When you delegate permissions management, for example letting developers create roles for their workloads, use permissions boundaries to set the maximum permissions you delegate. A permissions boundary is a managed policy that limits what identity-based policies can grant to an IAM user or role, and it grants nothing by itself. Service control policies and resource control policies set guardrails across accounts in AWS Organizations and also grant nothing. Session policies narrow a single role session.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0047",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A team wants to reduce a broad IAM role to least privilege. It needs a fine-grained policy generated from the actions the role has actually used, as recorded in AWS CloudTrail. It also wants new policies checked against the IAM policy grammar and AWS best practices before they are saved. Which features should the team use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "IAM Access Analyzer policy validation",
+          "correct": true,
+          "rationale": "Policy validation runs many policy checks against the policy grammar and best practices and gives recommendations."
+        },
+        {
+          "id": "b",
+          "text": "Permissions boundaries on the role",
+          "correct": false,
+          "rationale": "A permissions boundary caps permissions but neither generates nor validates policies."
+        },
+        {
+          "id": "c",
+          "text": "AWS managed policies for job functions",
+          "correct": false,
+          "rationale": "Managed job function policies are broad starting points and are not generated from the role's activity."
+        },
+        {
+          "id": "d",
+          "text": "Service control policies in AWS Organizations",
+          "correct": false,
+          "rationale": "SCPs set guardrails across accounts; they do not analyze CloudTrail activity or check policies."
+        },
+        {
+          "id": "e",
+          "text": "IAM Access Analyzer policy generation",
+          "correct": true,
+          "rationale": "Policy generation analyzes the services and actions a role used in CloudTrail and generates a fine-grained policy."
+        }
+      ],
+      "explanation": "IAM Access Analyzer helps you move toward least privilege. Policy generation reviews the access activity that AWS CloudTrail logged for an IAM role and generates a fine-grained policy that grants only the services and actions it used; test it before deploying it. Policy validation checks policies against the IAM policy language and best practices, with more than 100 checks and actionable recommendations, both while you write policies in the console and for existing policies. Access Analyzer can also find resources shared publicly or with other accounts.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0048",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 6,
+      "stem": "A role's identity-based policy allows only s3:GetObject on a bucket. A developer calls AssumeRole for the role and passes an inline session policy that allows s3:GetObject and s3:PutObject on the same bucket. What can the resulting session do on that bucket?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both s3:GetObject and s3:PutObject",
+          "correct": false,
+          "rationale": "Session policies cannot grant more permissions than the role's identity-based policy allows."
+        },
+        {
+          "id": "b",
+          "text": "Only s3:GetObject",
+          "correct": true,
+          "rationale": "The session receives the intersection of the role's identity-based policy and the session policy."
+        },
+        {
+          "id": "c",
+          "text": "Only s3:PutObject",
+          "correct": false,
+          "rationale": "PutObject is not allowed by the role's policy, so it falls outside the intersection."
+        },
+        {
+          "id": "d",
+          "text": "Neither action, because the call fails",
+          "correct": false,
+          "rationale": "A session policy that is broader than the role is valid; it simply cannot add permissions."
+        }
+      ],
+      "explanation": "Session policies are optional policies passed in an AssumeRole call, either as one inline JSON policy or as up to 10 managed policy ARNs. The resulting session's permissions are the intersection of the role's identity-based policy and the session policies. A session policy can therefore only narrow what a role session can do; it can never grant more than the role itself allows. This is useful when one role serves several tasks and each session should receive only the subset it needs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
+          "title": "AssumeRole - AWS Security Token Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0049",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "Many administrators assume a shared IAM role. The security team wants AWS CloudTrail to show which person acted through the role, wants that value to carry into any role sessions chained from it, and wants the role's trust policy to be able to require the value. Which AssumeRole parameter should the administrators set?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DurationSeconds",
+          "correct": false,
+          "rationale": "This sets how long the role session lasts; it does not record who acted or carry any identity into chained sessions."
+        },
+        {
+          "id": "b",
+          "text": "SerialNumber",
+          "correct": false,
+          "rationale": "This identifies an MFA device for MFA-protected roles; it does not record identity across chained sessions."
+        },
+        {
+          "id": "c",
+          "text": "SourceIdentity",
+          "correct": true,
+          "rationale": "Source identity is logged in CloudTrail, persists across chained role sessions and can be required with sts:SourceIdentity."
+        },
+        {
+          "id": "d",
+          "text": "PolicyArns",
+          "correct": false,
+          "rationale": "These add managed session policies that narrow permissions; they do not identify who acted."
+        }
+      ],
+      "explanation": "The SourceIdentity parameter of AssumeRole records who is acting through a role. The value appears in AWS CloudTrail logs, persists across chained role sessions, and cannot be changed by later sessions in the chain. A role's trust policy can require callers to set it with the sts:SourceIdentity condition key, and resource policies can check it with aws:SourceIdentity. The RoleSessionName also appears in the assumed-role ARN and logs, but SourceIdentity is the value designed to follow the person through role chaining.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
+          "title": "AssumeRole - AWS Security Token Service"
+        }
+      ]
+    },
+    {
+      "id": "dva-c03-2.1-0050",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 6,
+      "stem": "An application runs on an EC2 instance in Account A with the instance profile role AppRole. It must read an S3 bucket in Account B by assuming the role ReportReader in Account B. ReportReader already has permission to read the bucket. Which steps are required?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Name the ec2.amazonaws.com service principal in the ReportReader trust policy",
+          "correct": false,
+          "rationale": "The application assumes ReportReader with AppRole credentials, so the trust must name AppRole, not the EC2 service."
+        },
+        {
+          "id": "b",
+          "text": "Allow sts:AssumeRole on the ReportReader ARN in AppRole's permissions policy",
+          "correct": true,
+          "rationale": "For cross-account access, the caller's account must also allow the AssumeRole call on that role ARN."
+        },
+        {
+          "id": "c",
+          "text": "Add ReportReader to the instance profile next to AppRole",
+          "correct": false,
+          "rationale": "An instance can have only one role at a time; the application assumes ReportReader at run time instead."
+        },
+        {
+          "id": "d",
+          "text": "Name the AppRole role ARN as a principal in the trust policy of ReportReader",
+          "correct": true,
+          "rationale": "The trust policy of ReportReader must trust AppRole so that its sessions can assume the role."
+        },
+        {
+          "id": "e",
+          "text": "Create an instance profile for the ReportReader role in Account B",
+          "correct": false,
+          "rationale": "Instance profiles deliver a role to instances; ReportReader is assumed through STS, not attached to an instance."
+        }
+      ],
+      "explanation": "Assuming a role in another account needs permission on both sides. The trust policy of the target role must trust the calling principal, here the AppRole role from Account A, and the caller must have an identity-based policy that allows sts:AssumeRole on the target role ARN. Within one account, the trust policy alone can be enough because it acts as a resource-based policy. The application uses AppRole credentials from instance metadata to call AssumeRole, then uses the returned temporary credentials to read the bucket in Account B.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html",
+          "title": "Use an IAM role to grant permissions to applications running on Amazon EC2 instances - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html",
+          "title": "AssumeRole - AWS Security Token Service"
+        }
+      ]
+    }
+  ]
+}
