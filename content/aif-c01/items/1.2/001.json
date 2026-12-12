@@ -8,6 +8,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 1,
+      "objective": 4,
       "stem": "A call center stores recorded customer calls and wants to convert the audio into text transcripts. Which AWS service should the company use?",
       "options": [
         {
@@ -49,6 +50,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 1,
+      "objective": 4,
       "stem": "A company wants its mobile app to read written articles aloud to users in a natural-sounding voice. Which AWS service provides this capability?",
       "options": [
         {
@@ -90,6 +92,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 1,
+      "objective": 4,
       "stem": "A retailer needs to convert product descriptions from English into several other languages for its international websites. Which AWS service is designed for this task?",
       "options": [
         {
@@ -135,6 +138,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 1,
+      "objective": 2,
       "stem": "A company wants to train a model that labels each incoming email as either spam or not spam. Which ML technique does this describe?",
       "options": [
         {
@@ -180,6 +184,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 1,
+      "objective": 2,
       "stem": "A real estate company wants to predict the selling price of a house from its size, location and age. Which ML technique fits this need?",
       "options": [
         {
@@ -225,6 +230,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 1,
+      "objective": 3,
       "stem": "A manufacturer wants to analyze photos from an assembly line to find damaged parts automatically. Which AI application area does this describe?",
       "options": [
         {
@@ -266,6 +272,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 2,
+      "objective": 2,
       "stem": "A marketing team has purchase data for thousands of customers but no predefined segment labels. The team wants to discover natural groups of similar customers. Which technique should it use?",
       "options": [
         {
@@ -311,6 +318,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 2,
+      "objective": 4,
       "stem": "A company wants to determine whether thousands of customer reviews are positive, negative or neutral, and to pull out the product names mentioned. Which AWS service should it use?",
       "options": [
         {
@@ -356,6 +364,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 2,
+      "objective": 1,
       "stem": "A payroll system must compute income tax withholding using a formula defined exactly by law, and the result must be identical every time for the same inputs. Which approach is most appropriate?",
       "options": [
         {
@@ -401,6 +410,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 2,
+      "objective": 1,
       "stem": "A small business manually reviews about ten supplier invoices per month. A consultant proposes building a custom ML model to automate this. Which factor most strongly argues against the proposal?",
       "options": [
         {
@@ -446,6 +456,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 2,
+      "objective": 0,
       "stem": "A support team receives millions of tickets each month and wants to route each ticket to the correct department without hiring more staff. Which benefit of AI/ML does this scenario highlight?",
       "options": [
         {
@@ -491,6 +502,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 2,
+      "objective": 3,
       "stem": "An online streaming company wants to suggest shows to each subscriber based on the viewing history of similar subscribers. Which real-world AI application does this describe?",
       "options": [
         {
@@ -536,6 +548,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 2,
+      "objective": 3,
       "stem": "A utility company wants to use several years of historical electricity usage data to estimate next month's demand. Which AI application does this describe?",
       "options": [
         {
@@ -581,6 +594,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 2,
+      "objective": 4,
       "stem": "A company wants employees to ask natural-language questions and get answers from internal documents stored in several repositories, such as wikis and file shares. Which AWS service is designed for this need?",
       "options": [
         {
@@ -622,6 +636,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 2,
+      "objective": 4,
       "stem": "A data science team needs to build, train and deploy a custom ML model on its own proprietary data when no prebuilt AI service meets the need. Which AWS service should it use?",
       "options": [
         {
@@ -667,6 +682,7 @@
       "type": "single",
       "selectCount": 1,
       "difficulty": 3,
+      "objective": 5,
       "stem": "A bank must explain to regulators and applicants exactly which input factors led to each loan decision, using a structured table of applicant data. Which approach is most appropriate?",
       "options": [
         {
@@ -712,6 +728,7 @@
       "type": "multiple",
       "selectCount": 2,
       "difficulty": 2,
+      "objective": 0,
       "stem": "Which scenarios are good candidates for applying AI/ML?",
       "options": [
         {
@@ -767,6 +784,7 @@
       "type": "multiple",
       "selectCount": 2,
       "difficulty": 3,
+      "objective": 5,
       "stem": "A company is evaluating foundation models (FMs) instead of traditional ML models. For which requirements is an FM the more appropriate choice?",
       "options": [
         {
@@ -818,6 +836,7 @@
       "type": "multiple",
       "selectCount": 2,
       "difficulty": 3,
+      "objective": 1,
       "stem": "A company is reviewing proposed AI projects. For which proposals is deterministic code or the existing manual process preferable to an ML solution?",
       "options": [
         {
@@ -869,6 +888,7 @@
       "type": "multiple",
       "selectCount": 3,
       "difficulty": 3,
+      "objective": 3,
       "stem": "Which examples are real-world applications of AI?",
       "options": [
         {
@@ -921,6 +941,232 @@
         {
           "url": "https://aws.amazon.com/what-is/nlp/",
           "title": "What is Natural Language Processing? - NLP Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "An insurance company uses a model to score each new claim for the likelihood of fraud. Claims adjusters review the highest-scoring claims and make the final decision. Which benefit of AI does this scenario best illustrate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Guaranteeing an exact outcome for every claim",
+          "correct": false,
+          "rationale": "A fraud score is a prediction with a chance of error. The adjusters still decide, so nothing about the outcome is guaranteed."
+        },
+        {
+          "id": "b",
+          "text": "Removing the need for historical claims data",
+          "correct": false,
+          "rationale": "A fraud model learns from historical claims. AI does not remove the need for data; it depends on it."
+        },
+        {
+          "id": "c",
+          "text": "Assisting human decision making",
+          "correct": true,
+          "rationale": "The model prioritizes which claims deserve attention, and people make the final call. This is AI assisting human decisions."
+        },
+        {
+          "id": "d",
+          "text": "Replacing every human reviewer with rules",
+          "correct": false,
+          "rationale": "Human adjusters remain in the process, and the model is learned from data rather than written as fixed rules."
+        }
+      ],
+      "explanation": "AI and machine learning (ML) add value in three common ways: assisting human decisions, scaling work beyond what people could handle, and automating repetitive tasks. In an assistive setup, a model produces a score, ranking or highlight, and a person makes the final decision. This suits high-stakes choices such as fraud investigation, loan review or medical diagnosis, where model output is useful but not certain. Because ML models are probabilistic, keeping a human in the loop lets the organization benefit from fast pattern recognition while a trained reviewer catches mistakes and remains accountable for the outcome.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/machine-learning/",
+          "title": "What is Machine Learning? - ML Technology Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A bank has millions of card transactions with no labels that say which ones were fraudulent. It wants to surface the rare transactions that differ sharply from normal patterns so investigators can review them. Which ML technique fits this need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Regression",
+          "correct": false,
+          "rationale": "Regression predicts a continuous number, such as an amount or a price. It does not find unusual records in unlabeled data."
+        },
+        {
+          "id": "b",
+          "text": "Multiclass classification",
+          "correct": false,
+          "rationale": "Multiclass classification needs labeled examples of each class to learn from. The bank has no fraud labels."
+        },
+        {
+          "id": "c",
+          "text": "Anomaly detection",
+          "correct": true,
+          "rationale": "Anomaly detection is an unsupervised technique that identifies rare items that differ significantly from the rest of the data, such as possible bank fraud."
+        },
+        {
+          "id": "d",
+          "text": "Reinforcement learning",
+          "correct": false,
+          "rationale": "Reinforcement learning trains an agent through trial-and-error rewards in an environment. It is not used to flag outliers in a transaction table."
+        }
+      ],
+      "explanation": "Anomaly detection identifies rare items, events or observations that raise suspicion because they differ significantly from the rest of the data. It is usually framed as an unsupervised problem, so it works even when nobody has labeled which past records were fraudulent. Typical uses include spotting possible bank fraud, medical errors, equipment faults and unusual network activity. If the bank later collects reliable fraud labels, it could also train a supervised classifier. Without labels, though, a classifier has nothing to learn from, and regression only predicts numeric values.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/algorithms-choose.html",
+          "title": "Types of Algorithms - Amazon SageMaker AI"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/unsupervised-learning/",
+          "title": "What Is Unsupervised Learning? - Unsupervised Machine Learning Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A hotel chain wants a chatbot on its website and phone line that lets guests book rooms through a natural conversation in text or voice. Which AWS service is designed to build this kind of conversational interface?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Lex",
+          "correct": true,
+          "rationale": "Amazon Lex builds chatbots and conversational interfaces that understand text and voice input and guide users through tasks such as bookings."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Polly",
+          "correct": false,
+          "rationale": "Amazon Polly converts text into speech. It can voice a reply but does not manage a conversation or understand what guests want."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Comprehend",
+          "correct": false,
+          "rationale": "Amazon Comprehend analyzes text for insights such as sentiment and entities. It does not run a back-and-forth conversation."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Translate",
+          "correct": false,
+          "rationale": "Amazon Translate converts text between languages. It does not build a booking conversation."
+        }
+      ],
+      "explanation": "Amazon Lex is the AWS managed service for building chatbots and conversational interfaces with voice and text. A Lex bot recognizes what the user wants, asks follow-up questions to collect the details it needs, such as dates and room type, and then completes the task. Companies use it for customer self-service in web chat and contact centers. Other AI services can play supporting roles: Amazon Polly can speak responses aloud and Amazon Comprehend can analyze written feedback. Lex is the service that runs the conversation itself.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/nlp/",
+          "title": "What is Natural Language Processing? - NLP Explained - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0024",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A car maker wants drivers to dictate text messages by speaking, so the system converts their spoken words into written text. Which type of AI application does this describe?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Computer vision",
+          "correct": false,
+          "rationale": "Computer vision interprets images and video. Dictation works with audio, not pictures."
+        },
+        {
+          "id": "b",
+          "text": "Speech recognition",
+          "correct": true,
+          "rationale": "Speech recognition converts spoken words into text, which is exactly what voice dictation needs."
+        },
+        {
+          "id": "c",
+          "text": "Recommendation system",
+          "correct": false,
+          "rationale": "A recommendation system suggests items based on users' behavior. It does not transcribe speech."
+        },
+        {
+          "id": "d",
+          "text": "Demand forecasting",
+          "correct": false,
+          "rationale": "Forecasting predicts future values from historical data, such as next month’s sales. It does not process speech."
+        }
+      ],
+      "explanation": "Speech recognition, also called automatic speech recognition, converts spoken audio into text. It powers voice dictation, voice commands, meeting transcripts and video subtitles. It is closely related to natural language processing: once speech becomes text, other NLP tasks such as sentiment analysis or translation can run on it. On AWS, Amazon Transcribe provides automatic speech recognition as a managed service. Recognize the application from the input and output: audio in and text out is speech recognition, while images in point to computer vision.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/nlp/",
+          "title": "What is Natural Language Processing? - NLP Explained - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/transcribe/",
+          "title": "Amazon Transcribe – Speech to Text - AWS"
+        }
+      ]
+    },
+    {
+      "id": "aif-c01-1.2-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A startup wants to predict failures for a newly designed machine that has never been deployed, so no historical sensor or failure records exist yet. What is the main obstacle to building an ML solution now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "There is no suitable data to train a model on",
+          "correct": true,
+          "rationale": "ML learns patterns from data. With no historical records of the machine running or failing, there is nothing to learn from yet."
+        },
+        {
+          "id": "b",
+          "text": "ML models cannot process numeric sensor data",
+          "correct": false,
+          "rationale": "Numeric sensor data is a common ML input, for example in predictive maintenance. The data type is not the problem."
+        },
+        {
+          "id": "c",
+          "text": "Failure prediction can only be solved with clustering",
+          "correct": false,
+          "rationale": "Failure prediction is often a supervised problem. Clustering is not the only option, and the technique is not the obstacle here."
+        },
+        {
+          "id": "d",
+          "text": "Managed AI services cannot make predictions",
+          "correct": false,
+          "rationale": "Many AWS AI services make predictions. Whatever the tool, the model still needs relevant data."
+        }
+      ],
+      "explanation": "Machine learning learns patterns from data, so a project needs enough relevant, good-quality data before a model can be useful. Supervised models also need labeled outcomes, such as records of which machines failed and when. When a product is brand new, those records do not exist yet. Reasonable options are to start collecting sensor data now, rely on engineering rules or manufacturer guidance in the meantime, and revisit ML once enough history has built up. A lack of suitable data, like a poor cost-benefit case, is a common reason AI/ML is not the right choice today.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/what-is/machine-learning/",
+          "title": "What is Machine Learning? - ML Technology Explained - AWS"
+        },
+        {
+          "url": "https://aws.amazon.com/what-is/artificial-intelligence/",
+          "title": "What is AI? - Artificial Intelligence Explained - AWS"
         }
       ]
     }
