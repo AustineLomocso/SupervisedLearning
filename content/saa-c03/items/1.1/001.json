@@ -1,0 +1,924 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "1.1",
+  "items": [
+    {
+      "id": "saa-c03-1.1-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A three-person startup has just opened its first AWS account. The founder signs in with the account email address and password for every task, including launching instances. Which change best follows AWS guidance for protecting this identity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create access keys for the root user to use in automation scripts",
+          "correct": false,
+          "rationale": "AWS strongly recommends never creating root access keys, because they carry full access to every service and to billing."
+        },
+        {
+          "id": "b",
+          "text": "Turn on MFA for the root user and use an administrative identity daily",
+          "correct": true,
+          "rationale": "Correct. MFA adds a second factor to the most privileged sign-in, and a separate administrative identity keeps the root user for the few tasks that need it."
+        },
+        {
+          "id": "c",
+          "text": "Share the root password with each team member so that access is never lost",
+          "correct": false,
+          "rationale": "Sharing root credentials widens exposure. AWS advises limiting them to people with a strict business need."
+        },
+        {
+          "id": "d",
+          "text": "Keep using the root user for daily work, but only from the console",
+          "correct": false,
+          "rationale": "Limiting the root user to the console does not reduce its full privileges. Daily work should use a less privileged identity."
+        }
+      ],
+      "explanation": "The email address and password used to open an account sign in as the root user, which has complete access to every resource and to billing. AWS recommends securing it with MFA, which is now required for root users of every account type, and never creating access keys for it. Day-to-day work should happen through an administrative identity, ideally a federated or IAM Identity Center user with temporary credentials. The root user is then reserved for the small set of tasks that only it can perform.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html",
+          "title": "Root user best practices for your AWS account - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A security team is choosing an MFA type for its remaining IAM users and the root user. The team wants the option that AWS identifies as resistant to phishing and man-in-the-middle attacks. Which MFA type should the team choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Virtual authenticator applications on phones",
+          "correct": false,
+          "rationale": "Virtual authenticator apps generate time-based one-time codes, which AWS describes as less secure than FIDO-based options."
+        },
+        {
+          "id": "b",
+          "text": "Hardware TOTP tokens that show six-digit codes",
+          "correct": false,
+          "rationale": "Hardware TOTP tokens also produce one-time codes that a user can be tricked into typing on a fake page."
+        },
+        {
+          "id": "c",
+          "text": "FIDO security keys or passkeys",
+          "correct": true,
+          "rationale": "Correct. FIDO-based authenticators use public key cryptography and resist phishing, man-in-the-middle and replay attacks."
+        },
+        {
+          "id": "d",
+          "text": "SMS text message codes sent to phones",
+          "correct": false,
+          "rationale": "AWS has ended support for enabling SMS-based MFA and recommends other MFA types instead."
+        }
+      ],
+      "explanation": "AWS supports three MFA families: passkeys and security keys, virtual authenticator applications, and hardware TOTP tokens. Passkeys and security keys follow FIDO standards and use public key cryptography, so a stolen or phished code cannot be replayed. AWS recommends this phishing-resistant MFA wherever possible. TOTP-based options, virtual or hardware, still add a second factor and are acceptable as interim measures. Each root user and IAM user can register up to eight MFA devices, which avoids lockout if one device is lost.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html",
+          "title": "AWS Multi-factor authentication in IAM - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A company manages 60 member accounts with AWS Organizations. The security team requires that no one can sign in as the root user of any member account, even with a recovered password. Rare tasks that need root privileges must still be possible from a central account. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Centralize root access and remove root credentials from member accounts",
+          "correct": true,
+          "rationale": "Correct. Removing the root password, access keys and MFA means member root users cannot sign in or recover a password, while privileged tasks run centrally."
+        },
+        {
+          "id": "b",
+          "text": "Attach an SCP that denies all actions by the root user of each member account",
+          "correct": false,
+          "rationale": "An SCP restricts what the root user can do but does not stop it from signing in or recovering its password."
+        },
+        {
+          "id": "c",
+          "text": "Register MFA for each member root user and lock the devices in a safe",
+          "correct": false,
+          "rationale": "MFA makes root sign-in harder but still possible, so it does not meet the requirement that no one can sign in."
+        },
+        {
+          "id": "d",
+          "text": "Attach a permissions boundary to the root user in every member account",
+          "correct": false,
+          "rationale": "Permissions boundaries apply to IAM users and roles. They cannot be attached to the root user and do not block sign-in."
+        }
+      ],
+      "explanation": "In an organization, each member account still has its own root user. AWS describes two strategies: protect each root user with MFA, or centralize root access and remove root user credentials from member accounts. With centralized root access, the password, access keys, signing certificates and MFA devices are removed, so member accounts cannot sign in as root or recover a root password. Privileged root tasks are performed from the management account or a delegated administrator through short privileged sessions. An SCP can limit root actions but leaves sign-in possible.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html",
+          "title": "Root user best practices for your AWS account - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A company has 15 data analysts who each have an IAM user and all need identical permissions. Analysts often move to other teams, and administrators want to change permissions with the least effort. What should the administrators do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attach the same inline policy to each analyst IAM user",
+          "correct": false,
+          "rationale": "Inline policies on each user must be edited one by one whenever permissions change or people move teams."
+        },
+        {
+          "id": "b",
+          "text": "Create a separate IAM role for each analyst to assume",
+          "correct": false,
+          "rationale": "One role per person multiplies the objects to manage and does not simplify moving people between teams."
+        },
+        {
+          "id": "c",
+          "text": "List each analyst user ARN in every resource-based policy they use",
+          "correct": false,
+          "rationale": "Maintaining user ARNs across many resource policies is error-prone and requires edits on every team change."
+        },
+        {
+          "id": "d",
+          "text": "Add the users to an IAM user group and attach a policy to it",
+          "correct": true,
+          "rationale": "Correct. Every member inherits the group policy, so a team change is just moving the user to another group."
+        }
+      ],
+      "explanation": "An IAM user group is a collection of IAM users that share the permissions of the identity-based policies attached to the group. When someone joins, add them to the group; when they change jobs, remove them from the old group and add them to the new one, with no policy edits. A user can belong to several groups, but groups cannot contain other groups. There is no default group that includes every user, so you must create groups and assign users yourself.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_groups.html",
+          "title": "IAM user groups - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An administrator writes an Amazon S3 bucket policy that names the ARN of the IAM user group \"Auditors\" in the Principal element to give its members read access. The policy is rejected. What is the correct way to grant the auditors read access to the bucket?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the group unique ID instead of its ARN in the Principal element",
+          "correct": false,
+          "rationale": "A group cannot be a principal in any form, so changing the identifier does not make the policy valid."
+        },
+        {
+          "id": "b",
+          "text": "Attach an identity-based policy that allows reads to the Auditors group",
+          "correct": true,
+          "rationale": "Correct. Groups exist to carry identity-based permissions, and every member of the group receives the read access."
+        },
+        {
+          "id": "c",
+          "text": "Place the Auditors group inside a parent group that the policy names",
+          "correct": false,
+          "rationale": "IAM user groups cannot be nested, and a parent group still could not be named as a principal."
+        },
+        {
+          "id": "d",
+          "text": "Change the Principal element to NotPrincipal and keep the group's ARN there",
+          "correct": false,
+          "rationale": "NotPrincipal still requires principals. A group is not an authenticated principal, and NotPrincipal would also invert the meaning."
+        }
+      ],
+      "explanation": "A principal is an authenticated entity, such as an AWS account, IAM user, IAM role or service. IAM user groups relate to permissions, not authentication, so a group cannot be identified as a Principal in a resource-based policy such as a bucket policy. To give a group access, attach an identity-based policy to the group that allows the needed S3 actions on the bucket. Within a single account, that identity-based allow is enough as long as no policy explicitly denies the request.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_groups.html",
+          "title": "IAM user groups - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html",
+          "title": "Identity-based policies and resource-based policies - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An AWS Lambda function produces dashboards and must read objects only under the \"monthly/\" prefix of the \"finance-reports\" bucket. It must not perform any other S3 action or reach any other location. Which statement in the execution role policy provides the LEAST privileged access?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow s3:* on arn:aws:s3:::finance-reports/monthly/*",
+          "correct": false,
+          "rationale": "s3:* allows every S3 action, including writes and deletes, on that prefix, which exceeds the read-only requirement."
+        },
+        {
+          "id": "b",
+          "text": "Allow s3:GetObject on arn:aws:s3:::*/monthly/*",
+          "correct": false,
+          "rationale": "The wildcard bucket name lets the function read a monthly/ prefix in any bucket, not only finance-reports."
+        },
+        {
+          "id": "c",
+          "text": "Allow s3:GetObject on arn:aws:s3:::finance-reports/monthly/*",
+          "correct": true,
+          "rationale": "Correct. It names one read action and the exact bucket and prefix, which is exactly what the function needs."
+        },
+        {
+          "id": "d",
+          "text": "Allow s3:GetObject and s3:ListBucket on arn:aws:s3:::finance-reports/*",
+          "correct": false,
+          "rationale": "This allows reads across the whole bucket and adds a listing action the function does not need."
+        }
+      ],
+      "explanation": "Least privilege means granting only the actions required, on only the resources required, under only the conditions required. In an IAM policy, that means listing specific actions such as s3:GetObject rather than service wildcards, and using precise resource ARNs such as a bucket and prefix rather than wildcards that match other buckets. AWS suggests starting from managed policies while exploring, then narrowing to customer managed policies. IAM Access Analyzer can generate a fine-grained policy from the actions a role actually used.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0007",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "An IAM user named Priya has an identity-based policy that allows s3:GetObject, s3:PutObject and s3:ListBucket on the \"lab-results\" bucket in the same account. A permissions boundary on Priya allows only s3:GetObject and s3:PutObject. The bucket policy explicitly denies s3:PutObject for Priya. Which outcomes will occur when Priya sends requests?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Her s3:GetObject requests to the bucket succeed",
+          "correct": true,
+          "rationale": "Correct. The identity policy and the boundary both allow the action, and no policy denies it."
+        },
+        {
+          "id": "b",
+          "text": "Her s3:ListBucket requests succeed because her identity policy allows them",
+          "correct": false,
+          "rationale": "The permissions boundary does not include s3:ListBucket, so the effective permissions exclude it."
+        },
+        {
+          "id": "c",
+          "text": "Her s3:PutObject requests succeed because the boundary allows them",
+          "correct": false,
+          "rationale": "A boundary only limits permissions, and the explicit deny in the bucket policy overrides every allow."
+        },
+        {
+          "id": "d",
+          "text": "Her s3:PutObject requests to the bucket are denied",
+          "correct": true,
+          "rationale": "Correct. An explicit deny in any applicable policy, here the bucket policy, wins over all allows."
+        },
+        {
+          "id": "e",
+          "text": "Her s3:GetObject requests fail because the bucket policy does not list them",
+          "correct": false,
+          "rationale": "In the same account, an allow in the identity-based policy is enough. The bucket policy does not also need to allow it."
+        }
+      ],
+      "explanation": "AWS first looks for an explicit deny in every applicable policy; if one matches, the request is denied. Within one account, identity-based and resource-based policies are combined as a union, so an allow in either is enough. A permissions boundary works differently: effective permissions are the intersection of the identity-based policies and the boundary, so an action must appear in both. Here GetObject is allowed by both and denied nowhere, ListBucket falls outside the boundary, and PutObject hits an explicit deny.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+          "title": "Policy evaluation logic - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html",
+          "title": "Identity-based policies and resource-based policies - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A batch application on Amazon EC2 instances uploads reports to Amazon S3. It currently reads an access key and secret key from a configuration file on each instance. What is the MOST secure way to give the application access to S3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attach an IAM role with the required S3 permissions to the instances",
+          "correct": true,
+          "rationale": "Correct. AWS delivers the role's temporary credentials to the instance, and the SDK uses them automatically."
+        },
+        {
+          "id": "b",
+          "text": "Store root user access keys in environment variables on the instances",
+          "correct": false,
+          "rationale": "Root access keys have full account access and should never be created, let alone placed on servers."
+        },
+        {
+          "id": "c",
+          "text": "Create an IAM user for each instance and rotate its keys every month",
+          "correct": false,
+          "rationale": "Rotation reduces risk, but long-term keys on servers are still exposed. Roles avoid them entirely."
+        },
+        {
+          "id": "d",
+          "text": "Add an outbound security group rule that allows traffic to Amazon S3",
+          "correct": false,
+          "rationale": "Security groups control network traffic, not API authorization. S3 still needs signed requests with valid credentials."
+        }
+      ],
+      "explanation": "AWS recommends that workloads use IAM roles and temporary credentials instead of long-term access keys. When an application runs on an AWS compute service such as Amazon EC2 or AWS Lambda, AWS delivers the temporary credentials of the attached role to the compute resource. Applications written with an AWS SDK discover and refresh those credentials automatically, so no secret is stored in files, code or environment variables. The role's permissions policy should follow least privilege for the S3 actions the application needs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html",
+          "title": "IAM roles - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "Developers sign in to a tooling account. They occasionally need to update objects in an S3 bucket in the production account by using Switch Role in the console. The company does not want IAM users in the production account. Which configuration meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In the tooling account, create a role that trusts production and allows bucket writes",
+          "correct": false,
+          "rationale": "This reverses the trust. The role must live in the account that owns the bucket, and trust the account the developers use."
+        },
+        {
+          "id": "b",
+          "text": "In the production account, create IAM users for each developer and share the sign-in URL",
+          "correct": false,
+          "rationale": "The company does not want IAM users in production, and separate users add long-term credentials to manage."
+        },
+        {
+          "id": "c",
+          "text": "In production, create a role whose trust policy names the developers' IAM group",
+          "correct": false,
+          "rationale": "An IAM user group cannot be a principal in a trust policy, so the role could not be assumed this way."
+        },
+        {
+          "id": "d",
+          "text": "In production, create a role that trusts the tooling account; allow sts:AssumeRole on it",
+          "correct": true,
+          "rationale": "Correct. The trust policy in the bucket owner's account and the AssumeRole permission in the tooling account complete the delegation."
+        }
+      ],
+      "explanation": "Cross-account delegation with roles needs two halves. In the trusting account that owns the resource, create a role whose trust policy names the trusted account and whose permissions policy allows the required actions on the bucket. In the trusted account, attach a policy that allows sts:AssumeRole on that role ARN to the identities that need it. Users then choose Switch Role in the console or call AssumeRole from the CLI or SDK, and receive temporary credentials. No IAM users are created in the trusting account.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html",
+          "title": "IAM tutorial: Delegate access across AWS accounts using IAM roles - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html",
+          "title": "IAM roles - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company lets a third-party monitoring vendor assume an IAM role in its account. The vendor uses one AWS account to serve many customers. The company wants to prevent another of the vendor's customers from tricking the vendor into using this role. What should the company add?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An IAM user with access keys created only for the vendor",
+          "correct": false,
+          "rationale": "Long-term keys add credential risk and do not tie the vendor's actions to this specific customer."
+        },
+        {
+          "id": "b",
+          "text": "An external ID condition in the role trust policy",
+          "correct": true,
+          "rationale": "Correct. The vendor must pass the unique external ID agreed with this company, which blocks confused deputy misuse."
+        },
+        {
+          "id": "c",
+          "text": "A trust policy condition that requires MFA for the session",
+          "correct": false,
+          "rationale": "MFA proves the caller authenticated strongly but does not show which customer the vendor is acting for."
+        },
+        {
+          "id": "d",
+          "text": "An SCP in the company organization that names the vendor",
+          "correct": false,
+          "rationale": "SCPs limit principals in the company's own member accounts. They do not control a vendor account outside the organization."
+        }
+      ],
+      "explanation": "When a third party serves many customers from one AWS account, any of those customers could give the vendor someone else's role ARN. This is the confused deputy problem. Requiring an external ID in the role trust policy condition fixes it: the company and vendor agree on a unique value, and the vendor must supply it when calling AssumeRole. A role that requires an external ID can be assumed through the API or CLI, but not through Switch Role in the console.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html",
+          "title": "IAM roles - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html",
+          "title": "IAM tutorial: Delegate access across AWS accounts using IAM roles - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0011",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "An engineer signs in to a development account and uses Switch Role in the console to assume an operations role in a production account. Which statements about this role session are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The engineer keeps the development permissions alongside the role permissions",
+          "correct": false,
+          "rationale": "Only one set of permissions is in effect at a time, so the development permissions are set aside."
+        },
+        {
+          "id": "b",
+          "text": "Only the role's permissions apply until the engineer switches back",
+          "correct": true,
+          "rationale": "Correct. Assuming a role temporarily replaces the user's own permissions with the role's."
+        },
+        {
+          "id": "c",
+          "text": "The same switch is available while signed in as the root user",
+          "correct": false,
+          "rationale": "AWS does not allow switching to a role while signed in as the root user."
+        },
+        {
+          "id": "d",
+          "text": "The engineer needs an IAM user in the production account to switch",
+          "correct": false,
+          "rationale": "Cross-account roles exist precisely so that no user is needed in the trusting account."
+        },
+        {
+          "id": "e",
+          "text": "The session uses temporary security credentials, not long-term keys",
+          "correct": true,
+          "rationale": "Correct. A role has no password or access keys; assuming it returns temporary credentials for the session."
+        }
+      ],
+      "explanation": "A role is an identity without long-term credentials. When a user switches to it, AWS STS issues temporary security credentials for a role session. While the session lasts, the user works only with the role's permissions; the original permissions return when the user switches back. Switch Role is unavailable to the root user. If a role is used to assume a second role, called role chaining, the session is limited to one hour regardless of the role's maximum session duration.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html",
+          "title": "IAM tutorial: Delegate access across AWS accounts using IAM roles - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html",
+          "title": "IAM roles - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A company expects to grow to 50 AWS accounts. It wants a prescriptive multi-account landing zone, ongoing preventive and detective guardrails, a dashboard of noncompliant resources and templated provisioning of new accounts. Which solution meets these needs with the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Organizations with custom SCPs and an account creation script",
+          "correct": false,
+          "rationale": "Organizations supplies building blocks, but writing guardrails, detection and provisioning yourself adds effort."
+        },
+        {
+          "id": "b",
+          "text": "AWS IAM Identity Center with permission sets for each account",
+          "correct": false,
+          "rationale": "Identity Center manages workforce access to accounts. It does not provide guardrails, compliance views or account vending."
+        },
+        {
+          "id": "c",
+          "text": "AWS Control Tower with its controls and Account Factory",
+          "correct": true,
+          "rationale": "Correct. Control Tower builds a best-practice landing zone, applies controls, shows drift and noncompliance, and vends accounts."
+        },
+        {
+          "id": "d",
+          "text": "AWS Directory Service with group policies across the accounts",
+          "correct": false,
+          "rationale": "Directory Service provides Active Directory. It does not govern AWS accounts or provision them."
+        }
+      ],
+      "explanation": "AWS Control Tower orchestrates AWS Organizations, AWS Service Catalog and IAM Identity Center to set up a landing zone: a well-architected multi-account environment. It applies controls, sometimes called guardrails, which are preventive, detective or proactive. Account Factory provisions new accounts from pre-approved templates, and the dashboard shows enabled controls and noncompliant resources by account and OU. The same results are possible with Organizations alone, but you would design, build and maintain every piece yourself.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html",
+          "title": "What Is AWS Control Tower? - AWS Control Tower"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "An OU in AWS Organizations has an SCP that allows only Amazon EC2 and Amazon S3 actions; FullAWSAccess was removed. An administrator in a member account attaches AdministratorAccess to an IAM user, but the user's DynamoDB requests are denied. What is the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DynamoDB is not allowed by the SCP, so it is implicitly denied",
+          "correct": true,
+          "rationale": "Correct. An SCP sets the maximum permissions, and an action it does not allow cannot be used even with AdministratorAccess."
+        },
+        {
+          "id": "b",
+          "text": "AdministratorAccess does not include any DynamoDB permissions",
+          "correct": false,
+          "rationale": "AdministratorAccess allows all actions on all resources. The limit comes from the SCP, not from this policy."
+        },
+        {
+          "id": "c",
+          "text": "The user also needs a permissions boundary that allows DynamoDB",
+          "correct": false,
+          "rationale": "A permissions boundary only limits permissions. Adding one cannot lift a restriction imposed by an SCP."
+        },
+        {
+          "id": "d",
+          "text": "The management account must also attach the policy to the user",
+          "correct": false,
+          "rationale": "The management account does not attach IAM policies to member account users. The SCP is what blocks the request."
+        }
+      ],
+      "explanation": "An SCP never grants permissions; it defines the maximum available permissions for IAM users and roles in member accounts. An account has only the permissions allowed by every SCP above it. When FullAWSAccess is replaced by an allow-list SCP, any action not listed is implicitly denied. This applies even when the account administrator attaches AdministratorAccess. Effective permissions are the intersection of what the SCPs allow and what identity-based or resource-based policies allow.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+          "title": "Service control policies (SCPs) - AWS Organizations"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+          "title": "Policy evaluation logic - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0014",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A security engineer is planning service control policies for a company organization that has all features enabled. Which statements about SCPs are correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They do not affect users or roles in the management account",
+          "correct": true,
+          "rationale": "Correct. SCPs apply only to member accounts, including those that are delegated administrators."
+        },
+        {
+          "id": "b",
+          "text": "They grant permissions to every account in the OU they attach to",
+          "correct": false,
+          "rationale": "SCPs never grant permissions. Identity-based or resource-based policies must still allow each action."
+        },
+        {
+          "id": "c",
+          "text": "They restrict the root user of each affected member account",
+          "correct": true,
+          "rationale": "Correct. SCPs apply to every user and role in a member account, including its root user."
+        },
+        {
+          "id": "d",
+          "text": "They limit outside accounts that reach resources via bucket policies",
+          "correct": false,
+          "rationale": "SCPs affect only principals managed by accounts in the organization, not users from outside accounts."
+        },
+        {
+          "id": "e",
+          "text": "They work in organizations that enable only consolidated billing",
+          "correct": false,
+          "rationale": "SCPs require all features. They are not available with consolidated billing alone."
+        },
+        {
+          "id": "f",
+          "text": "They do not restrict actions performed by service-linked roles",
+          "correct": true,
+          "rationale": "Correct. Service-linked roles let AWS services integrate with Organizations and cannot be restricted by SCPs."
+        }
+      ],
+      "explanation": "SCPs are organization policies that set guardrails for IAM users and roles in member accounts, including each member account's root user. They do not apply to the management account or to service-linked roles, and they do not limit principals from accounts outside the organization that reach a resource through its resource-based policy. SCPs never grant permissions; users still need IAM policies. AWS recommends testing an SCP on a small OU before attaching it to the organization root.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+          "title": "Service control policies (SCPs) - AWS Organizations"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0015",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A team wants to grant a partner AWS account access by attaching a policy directly to the resource, with no IAM role in between. Which resources support this kind of policy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An IAM user group in the team account",
+          "correct": false,
+          "rationale": "Groups take identity-based policies only and cannot even be named as principals."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon EC2 security group",
+          "correct": false,
+          "rationale": "Security groups filter network traffic. They do not hold IAM permission policies."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon SQS queue",
+          "correct": true,
+          "rationale": "Correct. SQS queues accept resource-based policies that can grant access to principals in other accounts."
+        },
+        {
+          "id": "d",
+          "text": "An Amazon S3 bucket",
+          "correct": true,
+          "rationale": "Correct. S3 bucket policies are resource-based policies and can name principals in other accounts."
+        },
+        {
+          "id": "e",
+          "text": "An IAM permissions boundary",
+          "correct": false,
+          "rationale": "A permissions boundary limits an IAM user or role. It is not attached to a resource and grants nothing."
+        }
+      ],
+      "explanation": "Resource-based policies are attached to a resource and state which principals can access it and what they can do. Services that support them include Amazon S3 buckets, Amazon SQS queues, Amazon SNS topics, AWS KMS keys and Amazon DynamoDB tables. They are always inline and must include a Principal element. Because they can name principals from other accounts, they provide cross-account access without a role. Identity-based policies, by contrast, attach to users, groups or roles.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html",
+          "title": "Identity-based policies and resource-based policies - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html",
+          "title": "IAM roles - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "An IAM user has an identity-based policy that allows s3:* on all buckets. The \"payroll-archive\" bucket in the same account has a bucket policy that explicitly denies s3:DeleteObject to all principals. What happens when the user tries to delete an object in that bucket?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The delete succeeds because the identity-based allow takes priority",
+          "correct": false,
+          "rationale": "No allow overrides an explicit deny, whichever policy type contains it."
+        },
+        {
+          "id": "b",
+          "text": "The delete succeeds because the user and bucket share one account",
+          "correct": false,
+          "rationale": "Being in the same account combines allows, but an explicit deny still applies."
+        },
+        {
+          "id": "c",
+          "text": "The delete is denied only if an SCP also denies the same action",
+          "correct": false,
+          "rationale": "The bucket policy deny is enough by itself. No other policy needs to repeat it."
+        },
+        {
+          "id": "d",
+          "text": "The delete is denied because the explicit deny overrides the allow",
+          "correct": true,
+          "rationale": "Correct. AWS checks every applicable policy for a deny first, and a matching deny ends evaluation."
+        }
+      ],
+      "explanation": "Identity-based and resource-based policies are evaluated together. AWS first checks every applicable policy for an explicit Deny; if one matches the request, the request is denied no matter how many policies allow it. Only if no deny applies does AWS look for an Allow, and within one account an allow in either policy type is enough. This makes a bucket policy deny a reliable way to protect critical data from users who have broad identity-based permissions.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+          "title": "Policy evaluation logic - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html",
+          "title": "Identity-based policies and resource-based policies - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A job runs under an IAM role in account B. In one session it reads a DynamoDB table in account B and writes results to an S3 bucket in account A. The job must use a single set of credentials that keeps its account B permissions. Which configuration meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Have the job switch to a role in account A that allows s3:PutObject on the bucket there",
+          "correct": false,
+          "rationale": "While using the account A role, the job gives up its account B permissions, so it could not read the table with the same credentials."
+        },
+        {
+          "id": "b",
+          "text": "Bucket policy in A allowing the B role s3:PutObject, plus the same in its role policy",
+          "correct": true,
+          "rationale": "Correct. Cross-account access needs both an allow on the resource in A and an identity-based allow in B, and the role keeps its own permissions."
+        },
+        {
+          "id": "c",
+          "text": "Add a bucket policy in account A that allows the B role to put objects",
+          "correct": false,
+          "rationale": "Across accounts the caller also needs an identity-based allow. The bucket policy alone is not enough."
+        },
+        {
+          "id": "d",
+          "text": "Allow s3:PutObject on the account A bucket in the account B role policy",
+          "correct": false,
+          "rationale": "The identity policy alone does not work across accounts; the bucket owner must also allow the request."
+        }
+      ],
+      "explanation": "Two patterns give cross-account access. With a role, the caller assumes a role in the other account and temporarily gives up its own permissions, because only one set is active at a time. With a resource-based policy, the resource owner names the external principal, and the caller keeps its own permissions. For requests between accounts, both sides must allow the operation: the bucket policy in account A and an identity-based policy in account B. Missing either one makes the request fail.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html",
+          "title": "Identity-based policies and resource-based policies - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html",
+          "title": "IAM tutorial: Delegate access across AWS accounts using IAM roles - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0018",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A company manages all users in an on-premises Microsoft Active Directory. Employees must sign in to the AWS Management Console with their existing AD credentials. The company does not want to synchronize the directory, host federation servers or run another directory in AWS. Which option meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AD Connector pointing to the on-premises domain",
+          "correct": true,
+          "rationale": "Correct. AD Connector is a proxy that forwards sign-in requests to on-premises domain controllers, with no sync or federation servers."
+        },
+        {
+          "id": "b",
+          "text": "Simple AD with copies of the employee accounts",
+          "correct": false,
+          "rationale": "Simple AD is a separate standalone directory, so users would be maintained twice. It also cannot form trusts."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon Cognito user pool for the employees",
+          "correct": false,
+          "rationale": "Cognito user pools are designed for application and SaaS users, not as a proxy to a corporate Active Directory."
+        },
+        {
+          "id": "d",
+          "text": "IAM users that match each Active Directory account",
+          "correct": false,
+          "rationale": "Separate IAM users mean new long-term credentials and manual upkeep, not sign-in with AD credentials."
+        }
+      ],
+      "explanation": "AWS Directory Service offers several ways to use Active Directory. AD Connector is a proxy service: you add one service account to your on-premises domain, and AD Connector forwards authentication requests to your domain controllers. Users keep their existing credentials, which are managed only on premises, and can sign in to the AWS Management Console and compatible AWS applications. There is no directory synchronization and no federation infrastructure to host. AD Connector can also use existing RADIUS-based MFA.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html",
+          "title": "What is AWS Directory Service? - AWS Directory Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0019",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A company uses AD FS as its SAML 2.0 identity provider. Employees run an internal desktop tool that must call AWS APIs with temporary credentials, and AD group membership should decide each user's permissions. The company does not want IAM users. Which approach meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Register AD FS as an OIDC provider; call AssumeRoleWithWebIdentity",
+          "correct": false,
+          "rationale": "AssumeRoleWithWebIdentity accepts JSON web tokens from OIDC providers. AD FS here issues SAML assertions."
+        },
+        {
+          "id": "b",
+          "text": "Create an IAM user for each employee and distribute access keys",
+          "correct": false,
+          "rationale": "This creates long-term credentials and IAM users, which the company wants to avoid."
+        },
+        {
+          "id": "c",
+          "text": "Create a SAML provider and trusting roles; call AssumeRoleWithSAML",
+          "correct": true,
+          "rationale": "Correct. The IdP maps AD groups to roles in its assertions, and AWS STS exchanges each assertion for temporary credentials."
+        },
+        {
+          "id": "d",
+          "text": "Name the AD groups as principals in role trust policies; call AssumeRole",
+          "correct": false,
+          "rationale": "Directory groups are not AWS principals. A SAML-federated role trusts the IAM SAML provider, not individual groups."
+        }
+      ],
+      "explanation": "SAML 2.0 federation lets users authenticated by a corporate IdP such as AD FS access AWS without IAM users. You create a SAML identity provider in IAM from the IdP metadata, then roles whose trust policy names that provider and allows sts:AssumeRoleWithSAML. The IdP's assertions map users or groups to roles. An application sends the assertion, the provider ARN and the role ARN to AssumeRoleWithSAML and receives temporary credentials. The same trust also supports single sign-on to the console.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_saml.html",
+          "title": "SAML 2.0 federation - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0020",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 5,
+      "stem": "A company is moving a database to Amazon RDS for SQL Server and needs Windows Authentication. Employees in the on-premises Active Directory must keep their credentials through a trust, and the AWS directory must support the full set of Microsoft AD features. Which directory option should be used?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AD Connector linked to the on-premises domain controllers",
+          "correct": false,
+          "rationale": "AD Connector suits console and application sign-in, but it is not compatible with RDS for SQL Server."
+        },
+        {
+          "id": "b",
+          "text": "Simple AD, configured with a trust to the on-premises domain",
+          "correct": false,
+          "rationale": "Simple AD supports only basic AD features, cannot form trust relationships and is not compatible with RDS for SQL Server."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Cognito identity pools federated with the corporate directory",
+          "correct": false,
+          "rationale": "Cognito targets application users and does not provide Windows Authentication for SQL Server."
+        },
+        {
+          "id": "d",
+          "text": "AWS Managed Microsoft AD, with a trust to the on-premises domain",
+          "correct": true,
+          "rationale": "Correct. It is an actual Microsoft AD that supports RDS for SQL Server and trusts with on-premises domains."
+        }
+      ],
+      "explanation": "Choosing a directory depends on what the workload needs. AWS Managed Microsoft AD runs actual Microsoft Active Directory managed by AWS, so it supports Active Directory-aware workloads, Amazon RDS for SQL Server and trust relationships with an on-premises domain, letting users keep existing credentials. AD Connector is a lighter proxy for signing in to AWS applications and the console, but it does not work with RDS for SQL Server. Simple AD is a low-cost Samba-based directory without trusts, MFA or RDS for SQL Server support.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html",
+          "title": "What is AWS Directory Service? - AWS Directory Service"
+        }
+      ]
+    }
+  ]
+}

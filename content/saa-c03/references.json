@@ -692,7 +692,7 @@
   {
     "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html",
     "title": "Gateway endpoints - Amazon Virtual Private Cloud",
-    "tasks": ["4.4"]
+    "tasks": ["1.2", "4.4"]
   },
   {
     "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html",
@@ -708,5 +708,95 @@
     "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html",
     "title": "AWS Site-to-Site VPN quotas - AWS Site-to-Site VPN",
     "tasks": ["4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
+    "title": "Encrypting Amazon RDS resources - Amazon Relational Database Service",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html",
+    "title": "Restrict access to an Amazon S3 origin - Amazon CloudFront",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+    "title": "Download and upload objects with presigned URLs - Amazon Simple Storage Service",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html",
+    "title": "Amazon ECS task IAM role - Amazon Elastic Container Service",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html",
+    "title": "Conformance Packs for AWS Config - AWS Config",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html",
+    "title": "Control access to VPC endpoints using endpoint policies - Amazon Virtual Private Cloud",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html",
+    "title": "Share your services through AWS PrivateLink - Amazon Virtual Private Cloud",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html",
+    "title": "AWS Systems Manager Parameter Store - AWS Systems Manager",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa.html",
+    "title": "Adding MFA to a user pool - Amazon Cognito",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/directory_microsoft_ad.html",
+    "title": "AWS Managed Microsoft AD - AWS Directory Service",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+    "title": "Using dead-letter queues in Amazon SQS - Amazon Simple Queue Service",
+    "tasks": ["2.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html",
+    "title": "Amazon SQS FIFO queues - Amazon Simple Queue Service",
+    "tasks": ["2.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/polly/latest/dg/managing-lexicons.html",
+    "title": "Managing lexicons - Amazon Polly",
+    "tasks": ["2.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html",
+    "title": "What is Service Quotas? - Service Quotas",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html",
+    "title": "AWS Direct Connect Resiliency Toolkit - AWS Direct Connect",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DataDurability.html",
+    "title": "Data protection in Amazon S3 - Amazon Simple Storage Service",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html",
+    "title": "Weighted routing - Amazon Route 53",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/disaster-recovery-resiliency.html",
+    "title": "Resilience and disaster recovery in Amazon DynamoDB - Amazon DynamoDB",
+    "tasks": ["2.2"]
   }
 ]

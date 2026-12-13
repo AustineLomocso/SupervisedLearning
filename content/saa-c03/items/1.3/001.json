@@ -1,0 +1,884 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "1.3",
+  "items": [
+    {
+      "id": "saa-c03-1.3-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A payments startup is preparing for its first PCI DSS assessment. The external assessor asks for evidence of the security controls that AWS operates in its data centers, such as the AWS PCI attestation and SOC reports. Where can the startup obtain these documents?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Config conformance pack results",
+          "correct": false,
+          "rationale": "Conformance packs evaluate the startup's own resource configurations. They do not contain AWS's third-party audit reports."
+        },
+        {
+          "id": "b",
+          "text": "AWS Artifact compliance reports",
+          "correct": true,
+          "rationale": "Correct. AWS Artifact offers on-demand downloads of AWS compliance documents such as PCI, ISO and SOC reports."
+        },
+        {
+          "id": "c",
+          "text": "AWS CloudTrail event history",
+          "correct": false,
+          "rationale": "CloudTrail records API activity in the startup's account. It says nothing about controls AWS runs in its facilities."
+        },
+        {
+          "id": "d",
+          "text": "AWS KMS key policy documents",
+          "correct": false,
+          "rationale": "Key policies control who can use a KMS key. They are not audit evidence of AWS's own controls."
+        }
+      ],
+      "explanation": "Under the shared responsibility model, AWS is responsible for security of the cloud and customers for security in the cloud. AWS Artifact is where customers download, at no charge, the reports that third-party auditors issue about AWS: ISO certifications, PCI attestations and SOC reports. Customers pass these to their own auditors as audit artifacts. Artifact also lets customers review and accept agreements with AWS. Evidence about the customer's own configuration must come from the customer, for example from AWS Config.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html",
+          "title": "What is AWS Artifact? - AWS Artifact"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A company runs workloads in 30 AWS accounts across four Regions. The security team must be told when anyone creates an Amazon EBS volume without encryption, and auditors want a single view of encryption compliance for every account and Region. Which solution meets these requirements with the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Download AWS Artifact reports for each account every month",
+          "correct": false,
+          "rationale": "Artifact reports describe AWS's own controls. They do not evaluate the company's EBS volumes."
+        },
+        {
+          "id": "b",
+          "text": "Run a nightly script in each account that lists EBS volumes",
+          "correct": false,
+          "rationale": "A custom script can work but adds code to build and maintain in 30 accounts, and it is not continuous."
+        },
+        {
+          "id": "c",
+          "text": "Deploy AWS Config rules and add a multi-account aggregator",
+          "correct": true,
+          "rationale": "Correct. Config rules flag unencrypted volumes as they are created, and an aggregator collects compliance from all accounts and Regions in one place."
+        },
+        {
+          "id": "d",
+          "text": "Turn on AWS Backup Audit Manager reports in every account",
+          "correct": false,
+          "rationale": "Backup Audit Manager tracks backup activity against backup controls. It does not evaluate whether EBS volumes are encrypted."
+        }
+      ],
+      "explanation": "AWS Config records the configuration of AWS resources and evaluates it continuously against Config rules. When a resource violates a rule, Config marks it noncompliant and can send a notification, without any polling code. Conformance packs bundle rules for deployment, and remediation actions can fix findings. An aggregator gathers configuration and compliance data from many accounts and Regions into a single account and Region, which gives auditors one view. This makes Config the standard answer for proving your own resources meet a compliance requirement.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html",
+          "title": "What Is AWS Config? - AWS Config"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A developer uploads files to a new Amazon S3 bucket without setting any encryption headers, and nobody has changed the bucket's default encryption settings. How are the uploaded objects protected at rest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They are stored unencrypted until encryption is set",
+          "correct": false,
+          "rationale": "Since January 2023, S3 encrypts every new object upload automatically. Objects are never stored unencrypted by default."
+        },
+        {
+          "id": "b",
+          "text": "They are encrypted with a customer managed KMS key",
+          "correct": false,
+          "rationale": "A customer managed key is used only when SSE-KMS is chosen in the request or the bucket's default settings."
+        },
+        {
+          "id": "c",
+          "text": "They are encrypted with a key the client must supply",
+          "correct": false,
+          "rationale": "SSE-C needs the client to send its own key with each request. That never happens by default."
+        },
+        {
+          "id": "d",
+          "text": "They are encrypted with Amazon S3 managed keys",
+          "correct": true,
+          "rationale": "Correct. SSE-S3 is the base level of encryption for every bucket, so new objects are encrypted with S3 managed keys at no extra cost."
+        }
+      ],
+      "explanation": "Amazon S3 now applies server-side encryption with Amazon S3 managed keys (SSE-S3) as the default for every bucket. All new uploads are encrypted automatically, with no extra cost and no performance impact. To use a different method, either specify it in the PUT request (SSE-KMS, DSSE-KMS or SSE-C) or change the bucket's default encryption to SSE-KMS or DSSE-KMS. Choose SSE-KMS when you need key policies to control who can decrypt, and SSE-C or client-side encryption when you must hold the keys yourself.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html",
+          "title": "Protecting data with encryption - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A media company stores 400 million objects in an Amazon S3 bucket encrypted with SSE-S3. A new policy requires SSE-KMS with a customer managed key. The team changed the bucket's default encryption to that key, but an inventory shows the older objects are still SSE-S3. Which approach brings every existing object to SSE-KMS with the LEAST effort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run an S3 Batch Operations job that copies each object in place",
+          "correct": true,
+          "rationale": "Correct. A Batch Operations copy job writes each object back to the same bucket, and the copy is encrypted with the new SSE-KMS default."
+        },
+        {
+          "id": "b",
+          "text": "Add an S3 Lifecycle rule that moves objects to Standard-IA",
+          "correct": false,
+          "rationale": "A Lifecycle transition changes the storage class, not the encryption type, and it would also change storage cost and access charges."
+        },
+        {
+          "id": "c",
+          "text": "Wait for the default encryption change to reach the older objects",
+          "correct": false,
+          "rationale": "Changing default encryption affects only new uploads. Existing objects keep the encryption they were written with."
+        },
+        {
+          "id": "d",
+          "text": "Turn on automatic rotation for the customer managed KMS key",
+          "correct": false,
+          "rationale": "Rotation changes the key's material for future use. It does not re-encrypt any data, and the old objects do not use this key at all."
+        }
+      ],
+      "explanation": "When you change a bucket's default encryption to SSE-KMS, objects that already exist keep their original encryption type. To convert them, re-write them. S3 Batch Operations takes a list of objects, such as an S3 Inventory report, and runs one operation on each. Its Copy action can write every object back to the same bucket, where the new default encrypts it with SSE-KMS. One job can process billions of objects, which avoids writing and running custom copy scripts.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html",
+          "title": "Protecting data with encryption - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0005",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A defense contractor will archive design files in Amazon S3. Its security rules say the encryption keys must be generated and kept only in the contractor's own on-premises key manager, and no AWS service may store a copy of any key. Which encryption approaches meet these rules?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SSE-KMS with a customer managed KMS key",
+          "correct": false,
+          "rationale": "With SSE-KMS the key lives in AWS KMS, so an AWS service stores it, which the rules forbid."
+        },
+        {
+          "id": "b",
+          "text": "SSE-C with keys sent in each request",
+          "correct": true,
+          "rationale": "Correct. With SSE-C, S3 uses the supplied key to encrypt or decrypt and then discards it. The contractor keeps and manages the key."
+        },
+        {
+          "id": "c",
+          "text": "SSE-S3 as the bucket default setting",
+          "correct": false,
+          "rationale": "SSE-S3 uses keys that Amazon S3 creates and manages, so the contractor controls neither generation nor storage."
+        },
+        {
+          "id": "d",
+          "text": "DSSE-KMS with two layers of encryption",
+          "correct": false,
+          "rationale": "Dual-layer encryption still relies on keys held in AWS KMS, which breaks the rule that AWS stores no keys."
+        },
+        {
+          "id": "e",
+          "text": "Client-side encryption before upload",
+          "correct": true,
+          "rationale": "Correct. The contractor encrypts the files itself and uploads only ciphertext, managing the keys and tools on premises."
+        }
+      ],
+      "explanation": "Amazon S3 offers several ways to protect data at rest, and they differ in who holds the key. SSE-S3 uses S3 managed keys. SSE-KMS and DSSE-KMS use keys stored in AWS KMS, which gives you key policies and audit logs but means AWS stores the key. With SSE-C you supply your own key in each request and S3 does not keep it. With client-side encryption you encrypt before upload and manage the whole process yourself. When a requirement says AWS must never store the key, only SSE-C and client-side encryption qualify.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html",
+          "title": "Protecting data with encryption - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
+          "title": "AWS Key Management Service - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A retailer's web application sits behind an Application Load Balancer. The team needs a free public TLS certificate for the store's domain that AWS can provision, store and renew for the load balancer. Which service should they use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Certificate Manager",
+          "correct": true,
+          "rationale": "Correct. ACM issues, stores and renews public TLS certificates for integrated services such as Elastic Load Balancing, at no extra charge."
+        },
+        {
+          "id": "b",
+          "text": "AWS Key Management Service",
+          "correct": false,
+          "rationale": "KMS manages encryption keys for data at rest and signing. It does not issue TLS certificates for a domain."
+        },
+        {
+          "id": "c",
+          "text": "AWS Artifact",
+          "correct": false,
+          "rationale": "Artifact provides compliance reports and agreements. It has nothing to do with certificates for websites."
+        },
+        {
+          "id": "d",
+          "text": "AWS Config",
+          "correct": false,
+          "rationale": "Config records and evaluates resource configurations. It cannot create or deploy a certificate."
+        }
+      ],
+      "explanation": "Encrypting data in transit to a website means serving it over TLS, which needs an X.509 certificate for the domain. AWS Certificate Manager (ACM) handles creating, storing and renewing public and private TLS certificates and their keys. Certificates can cover one domain, several names or wildcards. ACM certificates attach directly to integrated services such as Elastic Load Balancing and Amazon CloudFront, and public certificates cost nothing extra; you pay only for the resources that use them.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+          "title": "What is AWS Certificate Manager? - AWS Certificate Manager"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company in Frankfurt hosts static assets in Amazon S3 in eu-central-1 and wants to serve them over HTTPS through Amazon CloudFront at assets.example.com. The team requested an ACM certificate in eu-central-1, but it does not appear in the CloudFront distribution settings. What should they do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy the existing certificate into the US East (N. Virginia) Region",
+          "correct": false,
+          "rationale": "ACM certificates cannot be copied between Regions. A new certificate must be requested or imported there."
+        },
+        {
+          "id": "b",
+          "text": "Request a new ACM certificate in the US East (N. Virginia) Region",
+          "correct": true,
+          "rationale": "Correct. CloudFront can use only ACM certificates in US East (N. Virginia), which it then distributes to its edge locations."
+        },
+        {
+          "id": "c",
+          "text": "Attach the eu-central-1 certificate to the S3 bucket's policy",
+          "correct": false,
+          "rationale": "Bucket policies control access to objects. They do not provide a certificate for the CloudFront custom domain."
+        },
+        {
+          "id": "d",
+          "text": "Move the S3 bucket and its assets into the us-east-1 Region",
+          "correct": false,
+          "rationale": "The origin's Region does not matter. Only the certificate's Region does, so moving the data adds work without solving the problem."
+        }
+      ],
+      "explanation": "ACM certificates are Regional resources. To use an ACM certificate with Amazon CloudFront, you must request or import it in the US East (N. Virginia) Region, us-east-1. CloudFront then distributes it to all the edge locations configured for the distribution, wherever the origin lives. A certificate in any other Region is not offered to CloudFront, and certificates cannot be copied across Regions, so the fix is a new certificate in us-east-1.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+          "title": "What is AWS Certificate Manager? - AWS Certificate Manager"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A booking site runs Application Load Balancers in us-west-2 and ap-southeast-2 behind the same domain name, with Route 53 latency routing. Both need TLS certificates for the domain, and the operations team wants certificate renewals to happen automatically with no yearly manual steps. What should the solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Request one ACM certificate in us-east-1 and attach it to both",
+          "correct": false,
+          "rationale": "ACM certificates are Regional. A load balancer can use only a certificate from its own Region."
+        },
+        {
+          "id": "b",
+          "text": "Request one certificate in us-west-2 and copy it to Sydney",
+          "correct": false,
+          "rationale": "ACM does not support copying a certificate between Regions."
+        },
+        {
+          "id": "c",
+          "text": "Export the us-west-2 certificate and import it in Sydney",
+          "correct": false,
+          "rationale": "ACM does not renew imported certificates, so the Sydney copy would need manual re-import every time it nears expiry."
+        },
+        {
+          "id": "d",
+          "text": "Request a DNS-validated ACM certificate in each Region",
+          "correct": true,
+          "rationale": "Correct. Each Region gets its own ACM-issued certificate, and DNS validation lets ACM renew both automatically."
+        }
+      ],
+      "explanation": "ACM certificates are Regional. To use a certificate with Elastic Load Balancing for the same domain in more than one Region, you request or import a certificate in each Region, and certificates cannot be copied between Regions. Each certificate also renews independently. Choosing ACM-issued certificates with DNS validation makes renewal automatic, while imported certificates are not eligible for managed renewal. Requesting a separate DNS-validated certificate per Region therefore meets both the multi-Region and the hands-off renewal requirements.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+          "title": "What is AWS Certificate Manager? - AWS Certificate Manager"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html",
+          "title": "Managed certificate renewal in AWS Certificate Manager - AWS Certificate Manager"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A solutions architect is designing access controls for a new customer managed AWS KMS key that will protect patient records. According to AWS, what is the primary way to control which principals can use and manage this key?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A service control policy on the account",
+          "correct": false,
+          "rationale": "SCPs can limit what an account's principals may do, but they never grant access and are not the primary control for a key."
+        },
+        {
+          "id": "b",
+          "text": "An IAM policy attached to each role",
+          "correct": false,
+          "rationale": "IAM policies can grant access only when the key policy allows them to, so they are secondary to the key policy."
+        },
+        {
+          "id": "c",
+          "text": "The key policy attached to the KMS key",
+          "correct": true,
+          "rationale": "Correct. The key policy is the resource policy on the key, every key must have one, and it is the primary access control."
+        },
+        {
+          "id": "d",
+          "text": "A security group around the KMS endpoint",
+          "correct": false,
+          "rationale": "Security groups filter network traffic. They cannot decide which IAM principals may use a particular key."
+        }
+      ],
+      "explanation": "A key policy is a resource policy for an AWS KMS key and the primary way to control access to it. Every KMS key must have exactly one key policy. You can also use IAM policies and grants, but IAM policies that allow access have effect only if the key policy permits IAM policies to be used, which the default key policy does. Key policies are Regional: a policy governs only the key in its own Region.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html",
+          "title": "Key policies in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "An application role has an IAM policy that allows kms:Decrypt on a customer managed key, yet every call fails with AccessDenied. The key was created with a custom key policy that names only one administrator role and has no statement for the account or for the application role. How should the architect fix the problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a key policy statement that allows the role to decrypt",
+          "correct": true,
+          "rationale": "Correct. Without permission in the key policy, IAM allow statements have no effect, so the key policy must allow the role or enable IAM policies."
+        },
+        {
+          "id": "b",
+          "text": "Attach a broader AWS managed KMS policy to the application role",
+          "correct": false,
+          "rationale": "Any IAM policy, however broad, still has no effect on this key until the key policy lets IAM policies grant access."
+        },
+        {
+          "id": "c",
+          "text": "Have the account root user perform the decrypt calls",
+          "correct": false,
+          "rationale": "No principal, including the root user, has access to a KMS key unless a policy explicitly allows it."
+        },
+        {
+          "id": "d",
+          "text": "Recreate the application role in the key's own Region",
+          "correct": false,
+          "rationale": "IAM is global, so the role's Region is not the issue. The missing key policy permission is."
+        }
+      ],
+      "explanation": "AWS KMS denies every request unless a key policy, IAM policy or grant explicitly allows it and nothing denies it. IAM policies alone cannot grant access to a KMS key: the key policy must allow it, either by naming the principal or by including the statement that enables IAM policies for the account. The default key policy contains that statement, but a hand-written policy may not. An IAM policy can still deny access without key policy permission. When IAM allows look correct but calls fail, check the key policy first.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html",
+          "title": "Key policies in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0011",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A security architect is writing an internal standard for customer managed AWS KMS keys used in two Regions. Which statements about how access to these keys works are accurate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every KMS key must have a key policy attached",
+          "correct": true,
+          "rationale": "Correct. A key policy is mandatory on every KMS key, even when IAM policies and grants are also used."
+        },
+        {
+          "id": "b",
+          "text": "The root user can always use any key it owns",
+          "correct": false,
+          "rationale": "The root user has no permission to a KMS key unless a key policy, IAM policy or grant explicitly allows it."
+        },
+        {
+          "id": "c",
+          "text": "One key policy governs keys in every Region",
+          "correct": false,
+          "rationale": "Key policies are Regional. A key policy controls only the key in its own Region."
+        },
+        {
+          "id": "d",
+          "text": "An IAM policy can deny use of a key on its own",
+          "correct": true,
+          "rationale": "Correct. An IAM policy can deny permissions to a KMS key even when the key policy does not enable IAM policies."
+        },
+        {
+          "id": "e",
+          "text": "An IAM policy alone can grant use of any KMS key",
+          "correct": false,
+          "rationale": "IAM allow statements take effect only if the key policy permits IAM policies. Without that, they have no effect."
+        }
+      ],
+      "explanation": "Access to an AWS KMS key starts from the key policy, which every key must have. No principal, not even the account root user or the key's creator, can use a key unless it is explicitly allowed, and never denied, in a key policy, IAM policy or grant. IAM policies can allow access only when the key policy enables them, but an IAM policy can always deny. Unlike global IAM policies, key policies are Regional, so keys in two Regions need their own policies.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html",
+          "title": "Key policies in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A company protects Amazon EC2 instances, Amazon RDS databases, Amazon DynamoDB tables and Amazon EFS file systems with separate scripts for each service. It wants one fully managed service that applies central backup policies and schedules across all of them. Which service should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon S3 Replication",
+          "correct": false,
+          "rationale": "S3 Replication copies objects between S3 buckets. It cannot back up EC2, RDS, DynamoDB or EFS."
+        },
+        {
+          "id": "b",
+          "text": "AWS Config",
+          "correct": false,
+          "rationale": "Config records and evaluates resource configurations. It does not take or store backups of data."
+        },
+        {
+          "id": "c",
+          "text": "AWS Artifact",
+          "correct": false,
+          "rationale": "Artifact provides AWS compliance reports and agreements, not data protection for resources."
+        },
+        {
+          "id": "d",
+          "text": "AWS Backup",
+          "correct": true,
+          "rationale": "Correct. AWS Backup centralizes and automates backups across AWS services through backup plans, replacing per-service scripts."
+        }
+      ],
+      "explanation": "AWS Backup is a fully managed service that centralizes and automates data protection across AWS services, in the cloud and on premises. You define backup plans with schedules and retention, then assign resources to them, for example by tag. Supported resources include EC2 instances, EBS volumes, RDS and Aurora databases, DynamoDB tables, EFS file systems and S3 data. Backup plans replace the per-service scripts and manual processes that companies otherwise maintain, and the console gives one view of backup activity for audits.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+          "title": "What is AWS Backup? - AWS Backup"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A research institute keeps genomics files in an S3 bucket in eu-west-1. A regulator now requires a copy of all data in a bucket in eu-central-1, including the files already stored, and every file added later must be copied automatically. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set up live Cross-Region Replication from the source bucket",
+          "correct": false,
+          "rationale": "Live replication copies only objects written after it is set up. The files already in the bucket would not be copied."
+        },
+        {
+          "id": "b",
+          "text": "Configure Same-Region Replication plus S3 Batch Replication",
+          "correct": false,
+          "rationale": "Same-Region Replication copies objects within one Region, so it cannot place copies in eu-central-1."
+        },
+        {
+          "id": "c",
+          "text": "Configure Cross-Region Replication plus S3 Batch Replication",
+          "correct": true,
+          "rationale": "Correct. CRR copies new and updated objects to the other Region, and a Batch Replication job copies the objects that already existed."
+        },
+        {
+          "id": "d",
+          "text": "Configure an S3 Lifecycle rule that targets the other Region",
+          "correct": false,
+          "rationale": "Lifecycle rules transition objects between storage classes or expire them. They cannot copy objects to another Region."
+        }
+      ],
+      "explanation": "S3 replication copies objects asynchronously between buckets in the same or different accounts and Regions. Live replication comes in two forms: Cross-Region Replication (CRR), used for compliance distance or lower latency, and Same-Region Replication (SRR), used for log aggregation or data sovereignty. Live replication copies only objects written after it is configured. To copy objects that already existed, objects that failed, or data for a newly added destination, run S3 Batch Replication on demand. A full copy in another Region therefore needs CRR plus Batch Replication.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+          "title": "Replicating objects within and across Regions - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0014",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "After a ransomware incident at a peer company, a bank wants backups of Amazon EBS volumes and Amazon RDS databases in all 40 accounts of its AWS Organizations organization. Backup settings must be managed centrally, a copy must be kept in a second Region, and no one, including administrators, may delete backups or shorten their retention. Which actions meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Apply AWS Backup policies to the accounts through Organizations",
+          "correct": true,
+          "rationale": "Correct. AWS Backup cross-account management applies backup plans to every account in the organization from one place."
+        },
+        {
+          "id": "b",
+          "text": "Turn on S3 Object Lock governance mode for the backup storage",
+          "correct": false,
+          "rationale": "Governance mode lets users with bypass permission delete objects, and AWS Backup stores these backups in vaults, not in buckets the bank manages."
+        },
+        {
+          "id": "c",
+          "text": "Add a cross-Region copy action to the AWS Backup backup plan",
+          "correct": true,
+          "rationale": "Correct. A backup plan can copy each backup to another Region automatically, keeping a copy away from production."
+        },
+        {
+          "id": "d",
+          "text": "Deploy an AWS Config conformance pack for backup best practices",
+          "correct": false,
+          "rationale": "A conformance pack can report noncompliant resources, but it does not create, copy or protect any backups."
+        },
+        {
+          "id": "e",
+          "text": "Set up S3 Same-Region Replication between the account buckets",
+          "correct": false,
+          "rationale": "SRR copies S3 objects within one Region. It does not back up EBS or RDS and adds no second Region."
+        },
+        {
+          "id": "f",
+          "text": "Apply AWS Backup Vault Lock to the vaults that hold the backups",
+          "correct": true,
+          "rationale": "Correct. Vault Lock enforces WORM on the vault so no one, including administrators, can delete backups or change their retention."
+        }
+      ],
+      "explanation": "AWS Backup covers all three requirements. Cross-account management uses backup policies in AWS Organizations to apply backup plans to every account, so settings are not duplicated by hand. A backup plan can copy backups to other Regions automatically, which meets business continuity rules that require distance from production. Backups live in backup vaults with their own access policies, and AWS Backup Vault Lock prevents anyone, including you, from deleting backups or altering their retention, a write-once-read-many model that resists ransomware.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+          "title": "What is AWS Backup? - AWS Backup"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A brokerage must store trade confirmations in Amazon S3 for 7 years in WORM form to satisfy SEC 17a-4. During that period no user, including the AWS account root user, may delete or overwrite a confirmation or shorten its retention. Which configuration meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "S3 Object Lock in governance mode with 7-year retention",
+          "correct": false,
+          "rationale": "Users with the s3:BypassGovernanceRetention permission can delete objects or change retention in governance mode."
+        },
+        {
+          "id": "b",
+          "text": "S3 Object Lock in compliance mode with 7-year retention",
+          "correct": true,
+          "rationale": "Correct. In compliance mode no user, including the root user, can delete the version or shorten its retention period."
+        },
+        {
+          "id": "c",
+          "text": "A bucket policy that denies s3:DeleteObject to everyone",
+          "correct": false,
+          "rationale": "An administrator or the root user can edit or remove the bucket policy, so it does not give guaranteed WORM protection."
+        },
+        {
+          "id": "d",
+          "text": "An S3 Lifecycle rule that expires objects after 7 years",
+          "correct": false,
+          "rationale": "A Lifecycle rule deletes objects when they expire, but it does nothing to stop earlier deletion or overwriting."
+        }
+      ],
+      "explanation": "S3 Object Lock stores object versions in a write-once-read-many (WORM) model and has been assessed for use under SEC 17a-4, CFTC and FINRA rules. It works only on buckets with S3 Versioning. A retention period has one of two modes. In compliance mode, nobody, including the root user, can overwrite or delete the version or shorten its retention, and the mode cannot be changed. In governance mode, users with special permission can override retention, which is useful for testing but too weak for regulated records.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+          "title": "Locking objects with Object Lock - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "A logistics company writes shipment logs to Amazon S3. Logs are read often for 30 days, rarely for the rest of the first year, then only kept for audits until they can be deleted after 5 years. Which S3 feature automates the storage class changes and the deletion?",
+      "options": [
+        {
+          "id": "a",
+          "text": "S3 Object Lock legal holds",
+          "correct": false,
+          "rationale": "Legal holds stop objects from being deleted. They neither move objects between storage classes nor expire them."
+        },
+        {
+          "id": "b",
+          "text": "S3 Same-Region Replication",
+          "correct": false,
+          "rationale": "SRR copies objects to another bucket, which adds storage rather than tiering or deleting data."
+        },
+        {
+          "id": "c",
+          "text": "S3 Batch Replication jobs",
+          "correct": false,
+          "rationale": "Batch Replication copies existing objects to destination buckets on demand. It does not transition or expire objects."
+        },
+        {
+          "id": "d",
+          "text": "S3 Lifecycle configuration",
+          "correct": true,
+          "rationale": "Correct. Lifecycle rules use transition actions to move objects to cheaper classes and expiration actions to delete them on schedule."
+        }
+      ],
+      "explanation": "An S3 Lifecycle configuration is a set of rules that S3 applies to a group of objects. Transition actions move objects to lower-cost storage classes, for example to S3 Standard-IA after 30 days and to S3 Glacier Flexible Retrieval after a year. Expiration actions delete objects once they are no longer needed, such as after a retention period. Rules apply to existing objects as well as new ones, and a bucket policy cannot stop a Lifecycle rule from deleting or transitioning objects.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html",
+          "title": "Managing the lifecycle of objects - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 5,
+      "stem": "A law firm stores case files in a versioned S3 bucket with Object Lock enabled. A court orders the firm to preserve specific files for an investigation whose length is unknown. The firm's legal team must be able to release the protection as soon as the court allows. What should the solutions architect configure on those files?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A compliance-mode retention period of 10 years",
+          "correct": false,
+          "rationale": "Compliance-mode retention cannot be shortened by anyone, so the files would stay locked long after the court releases them."
+        },
+        {
+          "id": "b",
+          "text": "An S3 Lifecycle rule with expiration turned off",
+          "correct": false,
+          "rationale": "Removing expiration only stops automatic deletion. Users could still delete or overwrite the files."
+        },
+        {
+          "id": "c",
+          "text": "An Object Lock legal hold on each object version",
+          "correct": true,
+          "rationale": "Correct. A legal hold protects a version with no expiry date and stays until someone with s3:PutObjectLegalHold removes it."
+        },
+        {
+          "id": "d",
+          "text": "A governance-mode retention period of thirty days",
+          "correct": false,
+          "rationale": "The protection ends after thirty days whatever the court decides, so the files could become deletable during the investigation."
+        }
+      ],
+      "explanation": "S3 Object Lock offers two forms of protection: retention periods and legal holds. A retention period protects an object version until a retain-until date. A legal hold gives the same protection against overwrite and deletion but has no expiry; it stays in place until a user with the s3:PutObjectLegalHold permission removes it. Legal holds are independent of retention periods, so a version can have both. When the end date is unknown, such as litigation, a legal hold is the right control.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+          "title": "Locking objects with Object Lock - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0018",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A health insurer encrypts claims data with a symmetric customer managed KMS key whose key material was generated by AWS KMS. A new internal standard requires the key material to be rotated every 180 days. Which solution meets this requirement with the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a new KMS key every 180 days and update the alias",
+          "correct": false,
+          "rationale": "Manual rotation works but needs a recurring process to create keys and repoint aliases, which is more effort than a setting."
+        },
+        {
+          "id": "b",
+          "text": "Turn on automatic rotation with a 180-day rotation period",
+          "correct": true,
+          "rationale": "Correct. Automatic rotation accepts a custom rotation period, so KMS rotates the key material on schedule with no further work."
+        },
+        {
+          "id": "c",
+          "text": "Switch the data to the AWS managed key for the service",
+          "correct": false,
+          "rationale": "AWS managed keys rotate every year, and that schedule cannot be changed, so it would not meet a 180-day rule."
+        },
+        {
+          "id": "d",
+          "text": "Schedule a Lambda function that rotates the key on demand",
+          "correct": false,
+          "rationale": "On-demand rotation is meant for unplanned rotations. A scheduled function adds code to maintain when a built-in schedule exists."
+        }
+      ],
+      "explanation": "AWS KMS supports automatic key rotation for symmetric encryption customer managed keys whose material KMS generated. By default it rotates every 365 days, but you can set a custom rotation period in days. On-demand rotation starts a rotation immediately and is recommended for unplanned events, not routine schedules. Creating a new key and moving an alias is manual rotation, needed only for key types that do not support automatic or on-demand rotation. AWS managed keys rotate yearly on a fixed schedule that customers cannot change.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html",
+          "title": "Rotate AWS KMS keys - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0019",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A team enables automatic rotation on the customer managed KMS key that protects millions of SSE-KMS objects in Amazon S3. Several applications reference the key by its key ID. What should the team expect after the first rotation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "S3 re-encrypts the existing objects with the new material",
+          "correct": false,
+          "rationale": "Rotation does not re-encrypt data. Existing objects stay protected by the key material that encrypted them."
+        },
+        {
+          "id": "b",
+          "text": "The applications must switch to a new key ID or alias",
+          "correct": false,
+          "rationale": "The KMS key stays the same logical resource with the same ID, so applications need no changes."
+        },
+        {
+          "id": "c",
+          "text": "Existing objects still decrypt with no application change",
+          "correct": true,
+          "rationale": "Correct. KMS keeps the earlier key material and picks the right version automatically when decrypting older data."
+        },
+        {
+          "id": "d",
+          "text": "Data keys generated before rotation are replaced as well",
+          "correct": false,
+          "rationale": "Rotation changes only the KMS key's material. It does not rotate data keys the key already generated."
+        },
+        {
+          "id": "e",
+          "text": "New encryption uses the current material of the same key",
+          "correct": true,
+          "rationale": "Correct. After rotation, encrypt operations use the new current key material while the key ID and properties stay the same."
+        }
+      ],
+      "explanation": "Rotating a KMS key changes only its current key material, the secret used for new encrypt operations. The key keeps its ID, ARN and properties, so applications and AWS services continue to work without code changes. KMS retains earlier key material and automatically chooses the version that encrypted a given ciphertext, so old data still decrypts. Rotation has no effect on the data itself: it does not re-encrypt stored data or rotate data keys already generated, and it will not mitigate a compromised data key.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html",
+          "title": "Rotate AWS KMS keys - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0020",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 6,
+      "stem": "A public website's Application Load Balancer uses a third-party certificate that was imported into ACM. Last year it expired unnoticed and caused an outage. The company wants future renewals to happen with no manual steps, and its DNS zone is hosted in Amazon Route 53. What should the solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace it with an ACM-issued certificate using DNS validation",
+          "correct": true,
+          "rationale": "Correct. ACM automatically renews the certificates it issues when DNS validation is used, and the ARN stays the same."
+        },
+        {
+          "id": "b",
+          "text": "Turn on ACM managed renewal for the imported certificate",
+          "correct": false,
+          "rationale": "Imported certificates are not eligible for ACM managed renewal. They must be renewed and re-imported by the owner."
+        },
+        {
+          "id": "c",
+          "text": "Replace it with an ACM-issued certificate using email validation",
+          "correct": false,
+          "rationale": "With email validation, ACM sends notices as expiry approaches and someone must act, so renewal is not hands-off."
+        },
+        {
+          "id": "d",
+          "text": "Enable automatic rotation on the ACM certificate's KMS key",
+          "correct": false,
+          "rationale": "KMS key rotation applies to KMS keys, not TLS certificates, and it would not extend the certificate's validity."
+        }
+      ],
+      "explanation": "ACM provides managed renewal for certificates it issues. If the certificate uses DNS validation, ACM renews it automatically; with email validation, ACM sends email notices and the domain owner must respond. A certificate must also be in use, for example attached to a load balancer, or exported. Imported certificates and already expired certificates are not eligible, so their owners must renew and re-import them. When ACM renews a certificate the ARN stays the same, so the load balancer keeps working without reconfiguration.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html",
+          "title": "Managed certificate renewal in AWS Certificate Manager - AWS Certificate Manager"
+        }
+      ]
+    }
+  ]
+}

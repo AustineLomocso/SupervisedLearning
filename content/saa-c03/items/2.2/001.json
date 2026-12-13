@@ -1,0 +1,908 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "2.2",
+  "items": [
+    {
+      "id": "saa-c03-2.2-0001",
+      "version": 1,
+      "objective": 0,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "An operations team rebuilds its web tier by hand after every incident, and each rebuild ends up slightly different. The team wants to describe the load balancer, Auto Scaling group and database in a text file and provision them together as one unit. Which AWS service meets this need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Backup",
+          "correct": false,
+          "rationale": "AWS Backup protects data with backup plans. It does not provision load balancers or Auto Scaling groups from a description."
+        },
+        {
+          "id": "b",
+          "text": "Amazon CloudWatch",
+          "correct": false,
+          "rationale": "CloudWatch collects metrics and raises alarms. It does not define or create infrastructure resources."
+        },
+        {
+          "id": "c",
+          "text": "AWS CloudFormation",
+          "correct": true,
+          "rationale": "CloudFormation provisions every resource described in a template as a stack, so each rebuild is consistent and repeatable."
+        },
+        {
+          "id": "d",
+          "text": "AWS Elastic Disaster Recovery",
+          "correct": false,
+          "rationale": "Elastic Disaster Recovery replicates servers for recovery. It is not a way to model a load balancer and database as a template."
+        }
+      ],
+      "explanation": "AWS CloudFormation is infrastructure as code. You write a template that describes resources and their properties, and CloudFormation creates them as a stack, working out the dependencies for you. Because the template is a text file, it can be kept in version control, so every change is tracked and an earlier version can be redeployed to reverse a bad change. Deleting the stack deletes its resources. For availability, the same template can rebuild the workload in another Region in a consistent, repeatable way, which removes the drift that manual rebuilds cause.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+          "title": "What is CloudFormation? - AWS CloudFormation"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0002",
+      "version": 1,
+      "objective": 0,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A company keeps a scaled-down copy of its workload in a recovery Region and uses one AWS account per Region for isolation. Every infrastructure change must reach the stacks in all of these accounts and Regions together, with the LEAST operational overhead. What should a solutions architect use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy the AMIs to each Region and relaunch the instances by hand",
+          "correct": false,
+          "rationale": "Copying AMIs moves server images only. Load balancers, networking and other resources would still be changed by hand in each account."
+        },
+        {
+          "id": "b",
+          "text": "AWS CloudFormation StackSets deploying one template to every target",
+          "correct": true,
+          "rationale": "StackSets create, update or delete stacks across multiple accounts and Regions with a single operation, so one change reaches every copy."
+        },
+        {
+          "id": "c",
+          "text": "AWS Backup cross-account copies of the production resources",
+          "correct": false,
+          "rationale": "Cross-account backup copies protect data. They do not push infrastructure changes to running stacks."
+        },
+        {
+          "id": "d",
+          "text": "A separate CloudFormation stack updated from each account's console",
+          "correct": false,
+          "rationale": "This works but needs a manual update in every account and Region, which is more overhead and risks drift between copies."
+        }
+      ],
+      "explanation": "Infrastructure as code keeps the primary and recovery Regions identical, which matters because a recovery copy that has drifted may fail when it is needed. AWS CloudFormation deploys a template as a stack; CloudFormation StackSets extend this so that one operation creates, updates or deletes stacks across many accounts and Regions. The DR whitepaper recommends a separate account per Region for resource and security isolation, and StackSets keep that setup manageable. CloudFormation pseudo parameters and conditions can also deploy a scaled-down version of the same template in the DR Region.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+          "title": "What is CloudFormation? - AWS CloudFormation"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0003",
+      "version": 1,
+      "objective": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A retailer runs an Aurora PostgreSQL inventory database in one Region. Stores on three continents need fast local reads of inventory, and the database must be recoverable in another Region if the primary Region has an outage. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Convert the cluster to an Amazon RDS Multi-AZ DB cluster",
+          "correct": false,
+          "rationale": "A Multi-AZ DB cluster spreads standbys across AZs in one Region. It gives neither local reads on other continents nor Regional recovery."
+        },
+        {
+          "id": "b",
+          "text": "Rebuild the inventory store on DynamoDB with global tables",
+          "correct": false,
+          "rationale": "Global tables are multi-Region, but they are a NoSQL key-value store. Moving relational inventory data would mean rewriting the application."
+        },
+        {
+          "id": "c",
+          "text": "Copy automated snapshots to a second Region every few hours",
+          "correct": false,
+          "rationale": "Snapshot copies allow a slow restore after a disaster, but they serve no reads on other continents and lose hours of data."
+        },
+        {
+          "id": "d",
+          "text": "Add secondary Regions with an Amazon Aurora Global Database",
+          "correct": true,
+          "rationale": "An Aurora global database keeps read-only secondary clusters near each group of stores and lets a secondary Region become the primary after an outage."
+        }
+      ],
+      "explanation": "Amazon Aurora Global Database spans multiple Regions: one primary cluster takes writes and up to 10 read-only secondary clusters serve local reads. Aurora replicates at the storage layer over dedicated infrastructure, typically in under a second, with little effect on the primary. If the primary Region fails, a secondary can be promoted to take reads and writes, giving a lower RTO and RPO than snapshot-based recovery. RDS Multi-AZ protects against an Availability Zone failure only, and DynamoDB global tables suit NoSQL data, not an existing relational schema.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html",
+          "title": "Using Amazon Aurora Global Database - Amazon Aurora"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0004",
+      "version": 1,
+      "objective": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "A company runs an active/passive web application in two Regions. All users must reach the first Region while it is healthy and reach the second Region only when the first is unhealthy. Which Amazon Route 53 routing policy should the company use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Failover routing with a health check",
+          "correct": true,
+          "rationale": "Failover routing answers with the primary record while its health check passes and switches to the secondary record when it fails."
+        },
+        {
+          "id": "b",
+          "text": "Latency routing with a health check",
+          "correct": false,
+          "rationale": "Latency routing sends each user to the Region with the lowest latency, so some users would reach the passive Region while the first is healthy."
+        },
+        {
+          "id": "c",
+          "text": "Weighted routing with equal weights",
+          "correct": false,
+          "rationale": "Equal weights split traffic across both Regions all the time, which is active/active rather than active/passive."
+        },
+        {
+          "id": "d",
+          "text": "Geolocation routing by user continent",
+          "correct": false,
+          "rationale": "Geolocation routing chooses a record by the user's location, not by the health of a primary resource."
+        }
+      ],
+      "explanation": "Route 53 failover routing implements active/passive failover. You create a primary and a secondary record; Route 53 returns the primary while it is healthy and the secondary when the primary's health check fails. The records can point to anything from a load balancer to an Amazon S3 bucket set up as a static website. Health checks can monitor an endpoint, other health checks or a CloudWatch alarm. Latency, weighted and geolocation policies spread traffic by other criteria and would send users to the passive Region during normal operation.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html",
+          "title": "Failover routing - Amazon Route 53"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html",
+          "title": "Creating Amazon Route 53 health checks - Amazon Route 53"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0005",
+      "version": 1,
+      "objective": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "stem": "A company deploys the same application behind load balancers in two Regions. It needs a managed service that checks the health of each Regional endpoint and automatically sends users only to the healthy Region. Which AWS options meet this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Route 53 DNS failover based on health checks",
+          "correct": true,
+          "rationale": "Route 53 health checks monitor each endpoint, and DNS failover sends traffic only to healthy endpoints, which is a data plane operation."
+        },
+        {
+          "id": "b",
+          "text": "Cross-zone load balancing on each Application Load Balancer",
+          "correct": false,
+          "rationale": "Cross-zone load balancing spreads traffic across AZs inside one Region. A load balancer cannot route users to another Region."
+        },
+        {
+          "id": "c",
+          "text": "An EC2 Auto Scaling group that spans both of the Regions",
+          "correct": false,
+          "rationale": "An Auto Scaling group scales instances across AZs within one Region. It does not span Regions or route user traffic."
+        },
+        {
+          "id": "d",
+          "text": "AWS Global Accelerator with endpoint health checks enabled",
+          "correct": true,
+          "rationale": "Global Accelerator checks endpoint health and automatically routes traffic sent to its static IP addresses to a healthy Regional endpoint."
+        },
+        {
+          "id": "e",
+          "text": "AWS Backup plans that copy recovery points to both Regions",
+          "correct": false,
+          "rationale": "Cross-Region backup copies protect data. They do not check endpoint health or route any user traffic."
+        }
+      ],
+      "explanation": "Elastic Load Balancing and EC2 Auto Scaling work within a single Region, so moving users between Regions needs a global service. Amazon Route 53 can associate endpoints in several Regions with one domain name and use health checks to answer only with healthy endpoints. AWS Global Accelerator gives the application static anycast IP addresses, checks endpoint health and routes traffic over the AWS network to a healthy endpoint, avoiding DNS caching delays. Both suit active/passive and active/active designs. AWS Backup protects data but does not move traffic.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html",
+          "title": "Creating Amazon Route 53 health checks - Amazon Route 53"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0006",
+      "version": 1,
+      "objective": 2,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "After a business impact analysis, a payroll department states that its application may be unavailable for at most 4 hours after a disruption before service must be restored. Which recovery metric does this requirement define?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Recovery point objective",
+          "correct": false,
+          "rationale": "The RPO limits how much data may be lost, measured back from the disruption to the last recovery point, not how long service may be down."
+        },
+        {
+          "id": "b",
+          "text": "Recovery time objective",
+          "correct": true,
+          "rationale": "The RTO is the maximum acceptable delay between the interruption of service and its restoration, which is what the department stated."
+        },
+        {
+          "id": "c",
+          "text": "Alarm evaluation period",
+          "correct": false,
+          "rationale": "An evaluation period is how long a CloudWatch alarm looks at a metric before changing state. It is not a business recovery target."
+        },
+        {
+          "id": "d",
+          "text": "Health check threshold",
+          "correct": false,
+          "rationale": "A health check threshold decides when an endpoint counts as unhealthy. It does not express how long the business can tolerate an outage."
+        }
+      ],
+      "explanation": "Disaster recovery planning starts from two business metrics. The recovery time objective (RTO) is the maximum acceptable delay between the interruption of service and its restoration, so it sets how fast recovery must be. The recovery point objective (RPO) is the maximum acceptable time since the last data recovery point, so it sets how much data loss is tolerable. A business impact analysis sets both, and it may find that impact depends on timing, such as payroll just before payday. The chosen DR strategy must meet both objectives at a cost that is lower than the cost of the outage.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/business-continuity-plan-bcp.html",
+          "title": "Business Continuity Plan (BCP) - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0007",
+      "version": 1,
+      "objective": 2,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A company fails over between Regions with Amazon Route 53. The business defines the primary site as unhealthy when the application's error rate, already published as a CloudWatch metric, stays above a set level. Which approach bases DNS failover on this business metric?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rely on the load balancer's target health checks in each Region",
+          "correct": false,
+          "rationale": "Target health checks stop traffic to failed instances inside a Region. They do not measure the error-rate metric or change Route 53 answers."
+        },
+        {
+          "id": "b",
+          "text": "Monitor the EC2 StatusCheckFailed_System metric on each instance",
+          "correct": false,
+          "rationale": "This metric reports host hardware or software problems for one instance. It does not reflect the application's error rate."
+        },
+        {
+          "id": "c",
+          "text": "Create a Route 53 health check that monitors a CloudWatch alarm",
+          "correct": true,
+          "rationale": "A Route 53 health check can monitor the state of a CloudWatch alarm, so an alarm on the error-rate metric can drive failover."
+        },
+        {
+          "id": "d",
+          "text": "Create a CloudWatch Logs Insights query that runs on a schedule",
+          "correct": false,
+          "rationale": "A scheduled query reports on log data, but on its own it is not linked to Route 53 and cannot change DNS answers."
+        }
+      ],
+      "explanation": "Availability should be measured the way the business measures it. A CloudWatch metric alarm watches a metric, such as an error rate, against a threshold over a number of periods. Amazon Route 53 health checks can monitor an endpoint, the status of other health checks, or the state of a CloudWatch alarm. By pointing a health check at the alarm and attaching that health check to the primary failover record, Route 53 fails over when the business-defined metric breaches, not only when a server stops responding.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html",
+          "title": "Creating Amazon Route 53 health checks - Amazon Route 53"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+          "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0008",
+      "version": 1,
+      "objective": 2,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "An on-call team gets paged by separate CloudWatch alarms for high latency and for high server error counts, and most single pages turn out to be harmless. The team wants one SNS notification only when both alarms are in the ALARM state at the same time. What should a solutions architect configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lengthen the evaluation period of each metric alarm",
+          "correct": false,
+          "rationale": "Longer periods may delay pages, but each alarm still notifies on its own instead of only when both conditions are true."
+        },
+        {
+          "id": "b",
+          "text": "Replace both alarms with a scheduled log alarm",
+          "correct": false,
+          "rationale": "A log alarm evaluates a Logs Insights query. It does not combine the states of the two existing metric alarms."
+        },
+        {
+          "id": "c",
+          "text": "Disable the actions on both alarms outside work hours",
+          "correct": false,
+          "rationale": "Disabling actions silences every page, including real incidents, rather than notifying when both conditions occur."
+        },
+        {
+          "id": "d",
+          "text": "A composite alarm that notifies on both alarm states",
+          "correct": true,
+          "rationale": "A composite alarm's rule can require both alarms to be in ALARM, and it can send an SNS notification when its state changes."
+        }
+      ],
+      "explanation": "A composite alarm uses a rule expression over the states of other alarms, so it goes into ALARM only when the rule is met, for example when both a latency alarm and an error alarm are in ALARM. Teams keep the metric alarms but remove their notification actions, and alert only from the composite, which cuts noise. Composite alarms can send Amazon SNS notifications and create Systems Manager OpsItems or incidents, but they cannot perform EC2 actions or Auto Scaling actions; those stay on metric alarms.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+          "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0009",
+      "version": 1,
+      "objective": 3,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "stem": "A web application runs on one Amazon EC2 instance in a single Availability Zone and stores data in a Single-AZ Amazon RDS for MySQL DB instance. The company must keep running if one Availability Zone fails and wants to stay in its current Region. Which steps meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the application to a larger instance type in the same Availability Zone",
+          "correct": false,
+          "rationale": "A larger instance adds capacity but remains a single point of failure in one Availability Zone."
+        },
+        {
+          "id": "b",
+          "text": "Run instances in an Auto Scaling group across several AZs behind an ALB",
+          "correct": true,
+          "rationale": "Instances in several AZs behind a load balancer keep serving traffic when one AZ fails, and Auto Scaling replaces lost capacity."
+        },
+        {
+          "id": "c",
+          "text": "Add an Aurora global database secondary cluster in a different AWS Region",
+          "correct": false,
+          "rationale": "This adds a second Region, which the company wants to avoid, and does nothing for the single EC2 instance."
+        },
+        {
+          "id": "d",
+          "text": "Copy daily RDS snapshots to another Region for use during a recovery",
+          "correct": false,
+          "rationale": "Snapshot copies support a slow restore with data loss. They do not keep the database running through an AZ failure."
+        },
+        {
+          "id": "e",
+          "text": "Convert the database to a Multi-AZ DB instance deployment on Amazon RDS",
+          "correct": true,
+          "rationale": "A Multi-AZ deployment keeps a standby in another AZ that provides failover support if the primary's AZ fails."
+        }
+      ],
+      "explanation": "To survive the loss of an Availability Zone, every tier needs capacity in more than one AZ. For the web tier, an Application Load Balancer with at least two enabled AZs and an EC2 Auto Scaling group spanning them sends traffic only to healthy targets and replaces failed instances. For the data tier, an Amazon RDS Multi-AZ deployment keeps a standby DB instance in another AZ for failover. Cross-Region options such as snapshot copies or Aurora Global Database address Regional disasters, which this company has chosen not to plan for.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+          "title": "Configuring and managing a Multi-AZ deployment for Amazon RDS - Amazon Relational Database Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html",
+          "title": "How Elastic Load Balancing works - Elastic Load Balancing"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0010",
+      "version": 1,
+      "objective": 3,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "A solutions architect registers EC2 targets in three Availability Zones with an Application Load Balancer but enables only two of those Availability Zones on the load balancer. How are the targets in the third Availability Zone treated?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They receive no traffic from the load balancer",
+          "correct": true,
+          "rationale": "Targets in an Availability Zone that is not enabled stay registered but receive no traffic, so they add no availability."
+        },
+        {
+          "id": "b",
+          "text": "They receive traffic only through cross-zone routing",
+          "correct": false,
+          "rationale": "Cross-zone load balancing spreads traffic across targets in enabled AZs only. It does not reach AZs that are not enabled."
+        },
+        {
+          "id": "c",
+          "text": "They receive traffic only when the other zones fail",
+          "correct": false,
+          "rationale": "The load balancer never routes to an AZ that is not enabled, even when the enabled AZs have no healthy targets."
+        },
+        {
+          "id": "d",
+          "text": "They are deregistered automatically by the service",
+          "correct": false,
+          "rationale": "The targets remain registered with the load balancer. They simply get no traffic until their AZ is enabled."
+        }
+      ],
+      "explanation": "When you enable an Availability Zone, Elastic Load Balancing creates a load balancer node there. Targets registered in an AZ that is not enabled stay registered but get no traffic. An Application Load Balancer must have at least two AZs enabled, and AWS recommends at least one registered target in each enabled AZ. Then, if one AZ becomes unavailable or has no healthy targets, the load balancer keeps routing to healthy targets in another AZ, removing the single point of failure.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html",
+          "title": "How Elastic Load Balancing works - Elastic Load Balancing"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0011",
+      "version": 1,
+      "objective": 3,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "stem": "A company runs a Single-AZ Amazon RDS for PostgreSQL DB instance. It wants automatic failover if an Availability Zone fails, and it wants the standby capacity to serve read-only reporting queries instead of sitting idle. The database must stay on RDS for PostgreSQL in its current Region. Which deployment should a solutions architect choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Amazon RDS Multi-AZ DB cluster deployment",
+          "correct": true,
+          "rationale": "A Multi-AZ DB cluster has two standby DB instances in other AZs that provide failover support and can also serve read traffic."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon RDS Multi-AZ DB instance deployment",
+          "correct": false,
+          "rationale": "This gives failover support, but its single standby does not serve read traffic, so reporting could not use it."
+        },
+        {
+          "id": "c",
+          "text": "A move to Aurora with a global database spanning two Regions",
+          "correct": false,
+          "rationale": "Aurora Global Database needs a move to Aurora and adds a second Region, which breaks both stated constraints."
+        },
+        {
+          "id": "d",
+          "text": "A cross-Region read replica of the DB instance",
+          "correct": false,
+          "rationale": "A cross-Region replica serves reads in another Region and must be promoted by hand. It is not automatic in-Region failover."
+        }
+      ],
+      "explanation": "Amazon RDS offers two Multi-AZ deployment types. A Multi-AZ DB instance deployment has one standby DB instance that provides failover support but does not serve reads. A Multi-AZ DB cluster deployment has a writer and two reader DB instances across three Availability Zones; the standbys provide failover support and can serve read traffic. When a scenario asks for both automatic AZ failover and readable standby capacity within one Region on RDS, the DB cluster deployment is the fit. Aurora Global Database is the multi-Region answer.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+          "title": "Configuring and managing a Multi-AZ deployment for Amazon RDS - Amazon Relational Database Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0012",
+      "version": 1,
+      "objective": 4,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "A company protects Amazon EBS volumes, RDS databases, DynamoDB tables and EFS file systems with a different custom script for each service. It wants one service that applies policy-based backup schedules across all of them from a single console. Which service should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS CloudFormation",
+          "correct": false,
+          "rationale": "CloudFormation provisions resources from templates. It does not schedule or retain backups of their data."
+        },
+        {
+          "id": "b",
+          "text": "AWS Elastic Disaster Recovery",
+          "correct": false,
+          "rationale": "Elastic Disaster Recovery replicates servers for recovery. It does not manage backup schedules for RDS, DynamoDB or EFS."
+        },
+        {
+          "id": "c",
+          "text": "Amazon CloudWatch",
+          "correct": false,
+          "rationale": "CloudWatch can track backup metrics and raise alarms, but it does not take or schedule backups."
+        },
+        {
+          "id": "d",
+          "text": "AWS Backup",
+          "correct": true,
+          "rationale": "AWS Backup centralizes and automates data protection with backup plans that apply across these services, replacing custom scripts."
+        }
+      ],
+      "explanation": "AWS Backup is a fully managed service that centralizes and automates data protection across AWS services, and also on-premises resources such as VMware virtual machines. You define backup plans with schedules, retention and lifecycle rules, and assign resources to them, for example by tag. This replaces per-service scripts and manual processes, and the console gives one place to monitor and audit backup activity. AWS Backup also supports cross-Region and cross-account copies, incremental backups for supported resources and Vault Lock for write-once-read-many retention.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+          "title": "What is AWS Backup? - AWS Backup"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0013",
+      "version": 1,
+      "objective": 4,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A regulator requires that a company's backups cannot be deleted or have their retention period shortened by anyone, including account administrators, for the full retention period. The backups are managed with AWS Backup. What should a solutions architect implement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Backup Vault Lock on the backup vault",
+          "correct": true,
+          "rationale": "Vault Lock prevents anyone, including you, from deleting backups or altering their retention, enforcing a write-once-read-many model."
+        },
+        {
+          "id": "b",
+          "text": "Lifecycle rules that move backups to cold storage",
+          "correct": false,
+          "rationale": "Cold storage lowers storage cost for long retention. It does not stop an administrator from deleting backups."
+        },
+        {
+          "id": "c",
+          "text": "AWS Backup Audit Manager with daily compliance reports",
+          "correct": false,
+          "rationale": "Audit Manager tracks and reports on compliance with controls. It detects problems but does not prevent deletion."
+        },
+        {
+          "id": "d",
+          "text": "Scheduled copies of the backups to a second Region",
+          "correct": false,
+          "rationale": "Cross-Region copies add geographic resilience, but an administrator could still delete or shorten them."
+        }
+      ],
+      "explanation": "AWS Backup Vault Lock enforces a write-once-read-many (WORM) model on a backup vault. Once applied, no one, including you, can delete the recovery points or shorten their retention, which adds a layer of defense against both malicious and accidental deletion. Other AWS Backup features serve different goals: lifecycle rules reduce cost, Audit Manager reports compliance with backup controls, and cross-Region or cross-account copies protect against Regional outages or account compromise. Regulators asking for immutability point to Vault Lock.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+          "title": "What is AWS Backup? - AWS Backup"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0014",
+      "version": 1,
+      "objective": 4,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 3,
+      "stem": "A company's risk review names three data threats it must address: loss of its primary AWS Region, compromise of the production AWS account, and users accidentally overwriting objects in an Amazon S3 bucket. Which combination of actions addresses these three threats?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy AWS Backup recovery points to a vault in another Region",
+          "correct": true,
+          "rationale": "Cross-Region copies keep backups a distance away from production, so data survives the loss of the primary Region."
+        },
+        {
+          "id": "b",
+          "text": "Convert every Amazon RDS database to a Multi-AZ deployment",
+          "correct": false,
+          "rationale": "Multi-AZ protects against an Availability Zone failure within one Region. It does not cover any of the three named threats."
+        },
+        {
+          "id": "c",
+          "text": "Copy AWS Backup recovery points to a separate backup account",
+          "correct": true,
+          "rationale": "Cross-account copies inside AWS Organizations protect backups from insider threats or a compromised production account."
+        },
+        {
+          "id": "d",
+          "text": "Turn on cross-zone load balancing for the load balancers",
+          "correct": false,
+          "rationale": "Cross-zone load balancing spreads requests across AZs. It does not protect data from loss or compromise."
+        },
+        {
+          "id": "e",
+          "text": "Rely on simplified automatic recovery for the EC2 instances",
+          "correct": false,
+          "rationale": "Instance recovery moves an impaired instance to new hardware. It does not back up data or undo overwrites."
+        },
+        {
+          "id": "f",
+          "text": "Turn on S3 Versioning for the bucket that holds the objects",
+          "correct": true,
+          "rationale": "Versioning keeps the earlier version of an object when it is overwritten or deleted, so users' mistakes can be undone."
+        }
+      ],
+      "explanation": "Match each threat to a protection. A Regional disaster calls for copies in another Region, which AWS Backup can make on demand or on a schedule. An account compromise calls for copies in a separate account; AWS Backup can copy into other accounts in AWS Organizations to fan in to a backup account. Human error on S3 objects calls for S3 Versioning, which keeps the original version before a delete or overwrite. Multi-AZ, cross-zone load balancing and instance recovery improve availability within a Region but are not data protection.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+          "title": "What is AWS Backup? - AWS Backup"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0015",
+      "version": 1,
+      "objective": 5,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "stem": "A company needs a recovery Region that can serve user requests immediately after a failover, at reduced capacity, without first starting or deploying any servers. Running a full-size copy of production in the second Region is too expensive. Which DR strategy should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pilot light",
+          "correct": false,
+          "rationale": "A pilot light keeps data replicated but its application servers are switched off, so they must be turned on before requests are served."
+        },
+        {
+          "id": "b",
+          "text": "Backup and restore",
+          "correct": false,
+          "rationale": "Backup and restore must redeploy infrastructure and restore data before it can serve anything, so it cannot take traffic immediately."
+        },
+        {
+          "id": "c",
+          "text": "Warm standby",
+          "correct": true,
+          "rationale": "A warm standby runs a scaled-down but fully functional copy that can handle traffic at once and then scales up."
+        },
+        {
+          "id": "d",
+          "text": "Multi-site active/active",
+          "correct": false,
+          "rationale": "Active/active runs the full workload in every Region, which is the costly full-size copy the company ruled out."
+        }
+      ],
+      "explanation": "Pilot light and warm standby both keep copies of primary Region assets in the DR Region. The difference is that a pilot light cannot process requests without additional action, because servers must be turned on and possibly deployed, while a warm standby can handle traffic at reduced capacity immediately and only needs to scale up. Backup and restore is cheapest but slowest. Multi-site active/active and hot standby run full capacity in the second Region, giving near-zero recovery time at the highest cost.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0016",
+      "version": 1,
+      "objective": 5,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A workload already runs across three Availability Zones. The company's risk assessment decides that a Region-wide disaster is out of scope; its remaining concern is data corruption or accidental deletion. It needs the lowest-cost DR approach. Which strategy fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Warm standby in a second Region",
+          "correct": false,
+          "rationale": "A warm standby keeps a running copy in another Region for Regional disasters, which the company ruled out, at extra cost."
+        },
+        {
+          "id": "b",
+          "text": "Backup and restore with point-in-time backups",
+          "correct": true,
+          "rationale": "Point-in-time backups protect against corruption and deletion at the lowest cost, and the Multi-AZ design already covers AZ loss."
+        },
+        {
+          "id": "c",
+          "text": "Pilot light with continuous replication",
+          "correct": false,
+          "rationale": "Continuous replication copies corruption and deletions too, so without point-in-time backups it does not address the stated concern."
+        },
+        {
+          "id": "d",
+          "text": "Multi-site active/active across two or more Regions",
+          "correct": false,
+          "rationale": "Active/active is the most complex and costly strategy and targets Regional loss, which is out of scope."
+        }
+      ],
+      "explanation": "The DR whitepaper notes that for a well-architected, highly available workload, a disaster limited to one data center may only need a backup and restore approach. Availability Zones are designed far enough apart that most common disasters affect only one. Backup and restore is also the main defense against data corruption or deletion, because point-in-time backups let you restore to a moment before the problem. Continuous replication, used by pilot light and warm standby, gives low RPO but faithfully copies corrupted or deleted data.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/business-continuity-plan-bcp.html",
+          "title": "Business Continuity Plan (BCP) - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0017",
+      "version": 1,
+      "objective": 6,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A vendor application on one Amazon EC2 instance is licensed to its instance ID and private IP address, and the vendor will not support running it behind a load balancer. The company wants the instance restored automatically if the underlying host fails, with SNS notifications to its own team. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Place the instance in an Auto Scaling group with a size of one",
+          "correct": false,
+          "rationale": "Auto Scaling replaces a failed instance with a new one, which gets a new instance ID and would break the license."
+        },
+        {
+          "id": "b",
+          "text": "Set a CloudWatch alarm on StatusCheckFailed_System to recover it",
+          "correct": true,
+          "rationale": "CloudWatch action based recovery moves the instance to new hardware, keeps its ID and IP addresses, and sends notifications through SNS."
+        },
+        {
+          "id": "c",
+          "text": "Schedule AWS Backup jobs and restore the instance after a failure",
+          "correct": false,
+          "rationale": "A restore creates a new instance by hand after the outage. It is not automatic and does not keep the instance ID."
+        },
+        {
+          "id": "d",
+          "text": "Replicate the server to another Region with Elastic Disaster Recovery",
+          "correct": false,
+          "rationale": "A recovery instance would be a different instance in another Region, so its ID and IP address would change."
+        }
+      ],
+      "explanation": "When an application cannot be changed to run behind a load balancer, EC2 automatic instance recovery improves its reliability. If a system status check fails because of a host hardware or software problem, AWS moves the instance to different hardware. The recovered instance keeps its instance ID, private, public and Elastic IP addresses, metadata and attached EBS volumes; data in RAM is lost. Simplified automatic recovery is on by default; CloudWatch action based recovery uses an alarm on StatusCheckFailed_System and adds customizable SNS notifications.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html",
+          "title": "Automatic instance recovery - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0018",
+      "version": 1,
+      "objective": 6,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A manufacturer runs legacy applications and self-managed databases on servers in its own data center and cannot rewrite them. It wants AWS as a recovery site with low-cost continuous block-level replication, the ability to recover to an earlier point in time, and recovery instances that launch within minutes. Which service meets these needs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS CloudFormation templates that rebuild the servers",
+          "correct": false,
+          "rationale": "Templates can rebuild infrastructure but do not replicate the servers' data, so recent changes would be lost."
+        },
+        {
+          "id": "b",
+          "text": "Amazon EC2 automatic recovery for the source servers",
+          "correct": false,
+          "rationale": "Automatic instance recovery works for EC2 instances on AWS hardware. It cannot protect servers in a customer data center."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Route 53 failover records for each application",
+          "correct": false,
+          "rationale": "Failover records only redirect users. Without replicated servers in AWS there would be nothing to fail over to."
+        },
+        {
+          "id": "d",
+          "text": "AWS Elastic Disaster Recovery with a staging area",
+          "correct": true,
+          "rationale": "Elastic Disaster Recovery replicates source servers at block level into a low-cost staging area and launches recovery instances in minutes."
+        }
+      ],
+      "explanation": "AWS Elastic Disaster Recovery (DRS) continuously replicates server-hosted applications and databases from on premises or other clouds into a staging area subnet in an AWS Region. The staging area uses affordable storage and minimal compute to keep costs low. During a drill or a real event, DRS converts the servers to run natively on AWS and launches recovery instances within minutes, from the latest state or an earlier point in time. It follows the pilot light pattern, and you can fail back to the primary site later. No application changes are needed.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html",
+          "title": "What is Elastic Disaster Recovery? - AWS Elastic Disaster Recovery"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0019",
+      "version": 1,
+      "objective": 7,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "stem": "A gaming company stores player profiles as key-value items. Players in each of three Regions must be able to write to a copy of the data in their own Region, and writes must continue locally even if another Region is unavailable. Last-writer-wins conflict handling is acceptable. Which purpose-built service should the company use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Aurora global database that forwards writes from secondaries",
+          "correct": false,
+          "rationale": "Write forwarding sends writes from secondary clusters to the single primary Region, so writes depend on that Region being available."
+        },
+        {
+          "id": "b",
+          "text": "Amazon RDS Multi-AZ DB cluster in a single Region",
+          "correct": false,
+          "rationale": "A Multi-AZ DB cluster has one writer in one Region, so players in other Regions could not write locally."
+        },
+        {
+          "id": "c",
+          "text": "DynamoDB global tables with a replica in each Region",
+          "correct": true,
+          "rationale": "Global tables accept reads and writes in every Region where the table is deployed and reconcile concurrent updates with last writer wins."
+        },
+        {
+          "id": "d",
+          "text": "S3 buckets in each Region that replicate objects to one another",
+          "correct": false,
+          "rationale": "Bi-directional S3 replication supports only two Regions, and S3 is an object store rather than a database for profile items."
+        }
+      ],
+      "explanation": "Multi-Region designs choose how to handle writes. In a write global pattern, all writes go to one Region; Aurora Global Database fits this, and write forwarding only relays writes to that primary. In a write local pattern, each Region accepts writes for its users. Amazon DynamoDB global tables are built for this: every Region with a replica can read and write, and concurrent updates are reconciled with last writer wins. Because no single Region handles all writes, users keep writing even when another Region is down.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html",
+          "title": "Using Amazon Aurora Global Database - Amazon Aurora"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0020",
+      "version": 1,
+      "objective": 7,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "stem": "A solutions architect wants data copied continuously and asynchronously to a disaster recovery Region by built-in features of the data stores, without custom replication code. Which AWS features provide this cross-Region replication?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon RDS Multi-AZ DB instance deployment",
+          "correct": false,
+          "rationale": "Multi-AZ keeps a standby in another Availability Zone of the same Region, not in a DR Region."
+        },
+        {
+          "id": "b",
+          "text": "Amazon S3 Replication to a bucket in that Region",
+          "correct": true,
+          "rationale": "S3 Replication copies objects asynchronously and continuously to a bucket in another Region."
+        },
+        {
+          "id": "c",
+          "text": "Amazon EBS volumes attached to the EC2 instances",
+          "correct": false,
+          "rationale": "An EBS volume lives in one Availability Zone and has no built-in continuous cross-Region replication."
+        },
+        {
+          "id": "d",
+          "text": "Application Load Balancer with cross-zone routing",
+          "correct": false,
+          "rationale": "A load balancer routes requests within a Region. It does not store or replicate data."
+        },
+        {
+          "id": "e",
+          "text": "Secondary clusters of an Aurora global database",
+          "correct": true,
+          "rationale": "Aurora Global Database replicates from the primary to secondary Regions over dedicated infrastructure, typically in under a second."
+        }
+      ],
+      "explanation": "For pilot light, warm standby and active/active strategies, continuous replication to live data stores in the DR Region gives a low RPO. AWS provides built-in, cross-Region, asynchronous replication in several purpose-built services: Amazon S3 Replication, Amazon RDS read replicas, Amazon Aurora global databases, Amazon DynamoDB global tables, Amazon DocumentDB global clusters and Global Datastore for Amazon ElastiCache. Multi-AZ deployments, EBS volumes and load balancers stay within one Region. Remember that replication also copies corruption, so keep point-in-time backups as well.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        }
+      ]
+    }
+  ]
+}
