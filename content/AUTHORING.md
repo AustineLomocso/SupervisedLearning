@@ -186,7 +186,8 @@ questions, written by one generator and then checked by a separate blind reviewe
   `"objective": N`, the 0-based index of the blueprint objective it mainly tests. The
   generator tags the existing seed questions too (a metadata change: do not bump `version`).
   Spread rule: every objective has at least 2 questions and none has more than 40% of the
-  task. Aim for the exam's emphasis, not a perfectly even split.
+  task (60% in a task with only two objectives, where 40% is impossible). Aim for the exam's
+  emphasis, not a perfectly even split.
 - **No repeats:** read every existing stem in the task first. A new question must test a new
   fact, or the same fact from a clearly different angle (different scenario and different
   correct answer). The validator warns at 0.8 trigram similarity, but that only catches

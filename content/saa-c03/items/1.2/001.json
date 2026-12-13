@@ -1,0 +1,916 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "1.2",
+  "items": [
+    {
+      "id": "saa-c03-1.2-0001",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A network engineer is documenting the filtering layers of a new VPC for an audit. Which characteristics apply to network ACLs but not to security groups?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rules can explicitly deny matching traffic",
+          "correct": true,
+          "rationale": "Network ACLs support both allow and deny rules. Security groups support allow rules only."
+        },
+        {
+          "id": "b",
+          "text": "Return traffic is allowed automatically",
+          "correct": false,
+          "rationale": "This describes security groups, which are stateful. Network ACLs are stateless and need explicit rules for return traffic."
+        },
+        {
+          "id": "c",
+          "text": "Rules can name another security group as source",
+          "correct": false,
+          "rationale": "Referencing other security groups is a security group feature. Network ACL rules use CIDR ranges."
+        },
+        {
+          "id": "d",
+          "text": "Rules are evaluated in rule-number order",
+          "correct": true,
+          "rationale": "Network ACL rules are evaluated from the lowest number upward, and the first match decides. Security groups evaluate all rules before deciding."
+        },
+        {
+          "id": "e",
+          "text": "Rules apply to each associated instance",
+          "correct": false,
+          "rationale": "Security groups operate at the instance level. Network ACLs apply to every instance in the associated subnets."
+        }
+      ],
+      "explanation": "Security groups and network ACLs are complementary. A security group is attached to resources, holds allow rules only, evaluates every rule before deciding, and is stateful, so responses to allowed traffic return automatically. A network ACL is attached to subnets, holds numbered allow and deny rules that are evaluated in ascending order until the first match, and is stateless. AWS recommends security groups as the primary control and network ACLs as a coarse, subnet-wide guard rail, for example to deny a specific range.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html",
+          "title": "Infrastructure security in Amazon VPC - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "title": "Control subnet traffic with network access control lists - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A developer creates a new subnet in a VPC and does not associate it with any custom network ACL. How is traffic for the new subnet filtered at the subnet level?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The default network ACL applies and allows all traffic",
+          "correct": true,
+          "rationale": "Every subnet must have a network ACL, and a subnet without a custom one is associated with the VPC's default network ACL, which allows all inbound and outbound traffic."
+        },
+        {
+          "id": "b",
+          "text": "No network ACL applies until one is associated",
+          "correct": false,
+          "rationale": "A subnet always has exactly one network ACL. AWS associates the default network ACL automatically."
+        },
+        {
+          "id": "c",
+          "text": "The default network ACL applies and denies all traffic",
+          "correct": false,
+          "rationale": "The VPC's default network ACL allows all inbound and outbound traffic. It does not deny traffic until you change its rules."
+        },
+        {
+          "id": "d",
+          "text": "The main route table filters traffic for the subnet",
+          "correct": false,
+          "rationale": "Route tables decide where traffic goes. They do not allow or deny traffic like a network ACL does."
+        }
+      ],
+      "explanation": "Each subnet in a VPC must be associated with exactly one network ACL. If you do not choose one, the subnet uses the VPC's default network ACL, which allows all inbound and outbound traffic, so filtering then depends on security groups. You can edit the default network ACL or create custom network ACLs with allow and deny rules and associate them with subnets. Associating a new network ACL with a subnet replaces its previous association.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "title": "Control subnet traffic with network access control lists - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html",
+          "title": "Subnets for your VPC - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A company runs an internal pricing API on EC2 instances in private subnets. Report-generation instances in an Auto Scaling group call the API on port 8443, and their IP addresses change as the group scales. Other workloads share the same subnets. Which inbound rule on the API's security group follows least privilege?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow port 8443 from the CIDR blocks of the report subnets",
+          "correct": false,
+          "rationale": "Other workloads share those subnets, so a subnet CIDR source grants access to instances that do not need it."
+        },
+        {
+          "id": "b",
+          "text": "Allow port 8443 from the report instances' security group",
+          "correct": true,
+          "rationale": "A security group can be the source of a rule, so only instances in the report group gain access, whatever IP addresses they receive as the group scales."
+        },
+        {
+          "id": "c",
+          "text": "Allow port 8443 from the CIDR block of the whole VPC",
+          "correct": false,
+          "rationale": "The VPC CIDR includes every workload in the VPC, which is broader than the report instances need."
+        },
+        {
+          "id": "d",
+          "text": "Allow all ports from the report instances' security group",
+          "correct": false,
+          "rationale": "The source is precise, but opening every port grants more access than the single API port the instances use."
+        }
+      ],
+      "explanation": "Security group rules can reference another security group instead of an IP range. Any resource associated with the referenced group matches the rule, so access follows group membership rather than addresses that change during scaling. This is the standard way to enforce least privilege between application tiers. Combine a precise source with the narrowest port range: AWS advises against opening large port ranges, and subnet or VPC CIDR sources usually include unrelated resources.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+          "title": "Control traffic to your AWS resources using security groups - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html",
+          "title": "Infrastructure security in Amazon VPC - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "Batch-processing EC2 instances in private subnets must download operating system updates from public repositories on the internet. Nothing on the internet may be able to start a connection to the instances. The company wants a managed solution. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the instances to public subnets and assign public IPv4 addresses",
+          "correct": false,
+          "rationale": "Instances with public addresses behind an internet gateway can receive connections started from the internet, which the requirement forbids."
+        },
+        {
+          "id": "b",
+          "text": "Attach an internet gateway and add a route to it in the private subnets",
+          "correct": false,
+          "rationale": "A direct route to an internet gateway turns the subnets into public subnets, so this is not an outbound-only design."
+        },
+        {
+          "id": "c",
+          "text": "Create a private NAT gateway and route the private subnets through it",
+          "correct": false,
+          "rationale": "A private NAT gateway reaches other VPCs or on-premises networks. Traffic it sends to an internet gateway is dropped."
+        },
+        {
+          "id": "d",
+          "text": "Create a public NAT gateway in a public subnet and route traffic to it",
+          "correct": true,
+          "rationale": "A public NAT gateway with an Elastic IP address lets private instances start internet connections while blocking unsolicited inbound connections."
+        }
+      ],
+      "explanation": "A NAT gateway is a managed Network Address Translation service. Connections must start inside the VPC, so private instances can reach outside services but external hosts cannot reach them. A public NAT gateway is created in a public subnet with an Elastic IP address, and it sends traffic to the VPC's internet gateway; the private subnets' route table points internet-bound traffic at the NAT gateway. A private NAT gateway has no Elastic IP address and is for reaching other VPCs or on-premises networks.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+          "title": "NAT gateways - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html",
+          "title": "Configure route tables - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A public subnet's custom network ACL has inbound rule 100 allowing HTTPS from 0.0.0.0/0. The security team adds rule 200 to deny HTTPS from a hostile address range, but requests from that range still reach the web servers. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a deny rule for the range to the web servers' security group",
+          "correct": false,
+          "rationale": "Security groups support allow rules only, so they cannot deny a specific address range."
+        },
+        {
+          "id": "b",
+          "text": "Add an outbound deny rule for the range numbered below 100",
+          "correct": false,
+          "rationale": "An outbound rule controls traffic leaving the subnet. The inbound requests would still match the inbound allow rule."
+        },
+        {
+          "id": "c",
+          "text": "Renumber the inbound deny rule to a number lower than 100",
+          "correct": true,
+          "rationale": "Network ACL rules are evaluated from the lowest number, and the first match applies. A lower-numbered deny is checked before the allow."
+        },
+        {
+          "id": "d",
+          "text": "Associate a second network ACL with the deny rule to the subnet",
+          "correct": false,
+          "rationale": "A subnet can be associated with only one network ACL at a time. Associating another replaces the first."
+        }
+      ],
+      "explanation": "A network ACL evaluates its rules in order, starting with the lowest rule number, and stops at the first rule that matches. Here every HTTPS request matches rule 100 first, so rule 200 is never reached. Placing the deny rule at a lower number, such as 50, makes it take effect. AWS suggests numbering rules in increments of 10 or 100 so that new rules can be inserted later. Security groups cannot deny traffic, which makes network ACLs the tool for blocking specific ranges.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "title": "Control subnet traffic with network access control lists - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "Web servers in a public subnet have a security group that allows inbound HTTPS from anywhere and has no outbound rules. A new custom network ACL on the subnet allows inbound HTTPS and has no other rules. Clients connect but never receive responses. Which change fixes this with the least added access?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a network ACL outbound rule allowing TCP to the client ephemeral ports",
+          "correct": true,
+          "rationale": "Network ACLs are stateless, so responses leaving the subnet need their own outbound rule. Allowing only the clients' ephemeral ports is the narrow fix."
+        },
+        {
+          "id": "b",
+          "text": "Add a security group outbound rule allowing TCP to the client ephemeral ports",
+          "correct": false,
+          "rationale": "Security groups are stateful, so responses to allowed inbound traffic already leave the instance. The network ACL is still blocking them."
+        },
+        {
+          "id": "c",
+          "text": "Replace the custom network ACL with the VPC's default network ACL",
+          "correct": false,
+          "rationale": "The default network ACL allows all inbound and outbound traffic, which fixes responses but grants far more access than needed."
+        },
+        {
+          "id": "d",
+          "text": "Add a network ACL inbound rule allowing TCP from the client ephemeral ports",
+          "correct": false,
+          "rationale": "The missing traffic is the responses leaving the subnet. An extra inbound rule does not allow outbound responses."
+        }
+      ],
+      "explanation": "Security groups are stateful: if inbound traffic is allowed, the response is allowed to leave regardless of outbound rules. Network ACLs are stateless: they keep no record of earlier traffic, so a response must match an explicit rule in the other direction. Responses to clients go to the client's ephemeral port, so the subnet's network ACL needs an outbound rule for that range. When both layers apply, traffic must pass the network ACL at the subnet edge and the security group at the instance.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "title": "Control subnet traffic with network access control lists - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+          "title": "Control traffic to your AWS resources using security groups - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A solutions architect is reviewing a VPC diagram and must identify which subnets are public. What makes a subnet in a VPC a public subnet?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Its network ACL allows inbound traffic from 0.0.0.0/0",
+          "correct": false,
+          "rationale": "Network ACL rules filter traffic but do not define the subnet type. Without an internet gateway route, the subnet is not public."
+        },
+        {
+          "id": "b",
+          "text": "Its route table has a direct route to an internet gateway",
+          "correct": true,
+          "rationale": "AWS defines a public subnet as one with a direct route to an internet gateway, so its resources can reach the internet."
+        },
+        {
+          "id": "c",
+          "text": "Its route table has a route to a NAT gateway",
+          "correct": false,
+          "rationale": "A route to a NAT gateway is typical of a private subnet, whose instances use the NAT device for outbound access."
+        },
+        {
+          "id": "d",
+          "text": "Its instances have security groups that are open to the internet",
+          "correct": false,
+          "rationale": "Security groups control traffic to instances. They do not give a subnet a path to the internet."
+        }
+      ],
+      "explanation": "A subnet's type comes from its routing. A public subnet has a direct route to an internet gateway. A private subnet has no such route and needs a NAT device for outbound internet access. A VPN-only subnet routes to a Site-to-Site VPN connection through a virtual private gateway, and an isolated subnet has no routes outside the VPC. Each subnet is associated with one route table, the main route table unless you choose another.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html",
+          "title": "Subnets for your VPC - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A research group runs a database that only application servers in the same VPC use. Policy states that the database subnet must have no route to any destination outside the VPC, including the internet and the corporate network. Which subnet design meets the policy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A private subnet with a default route to a NAT gateway",
+          "correct": false,
+          "rationale": "A NAT gateway route gives the subnet an outbound path to the internet, which the policy forbids."
+        },
+        {
+          "id": "b",
+          "text": "A VPN-only subnet routed through a virtual private gateway",
+          "correct": false,
+          "rationale": "A VPN-only subnet has a route to the corporate network through the VPN, which the policy forbids."
+        },
+        {
+          "id": "c",
+          "text": "An isolated subnet with only the local route of the VPC",
+          "correct": true,
+          "rationale": "An isolated subnet has no routes outside its VPC, so its resources can reach and be reached only by resources in the same VPC."
+        },
+        {
+          "id": "d",
+          "text": "A public subnet with a security group that allows only the app tier",
+          "correct": false,
+          "rationale": "The security group limits access, but the subnet still has a route to an internet gateway, which breaks the policy."
+        }
+      ],
+      "explanation": "Subnet types are defined by routes. An isolated subnet has no routes to destinations outside its VPC, so its resources communicate only with other resources in the same VPC. This suits data stores that never need internet or on-premises access. A private subnet may still reach the internet through a NAT device, a VPN-only subnet reaches remote networks through a virtual private gateway, and a public subnet routes to an internet gateway. Security groups add filtering but never change where traffic can be routed.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html",
+          "title": "Subnets for your VPC - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html",
+          "title": "Configure route tables - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0009",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A retailer is deploying an online store with an internet-facing Application Load Balancer, EC2 application instances and a relational database. The design must survive the loss of one Availability Zone, and only the load balancer may be reachable from the internet. Which steps should a solutions architect take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Place the load balancer in public subnets in two Availability Zones",
+          "correct": true,
+          "rationale": "An internet-facing load balancer needs public subnets, and using two zones keeps it available if one zone fails."
+        },
+        {
+          "id": "b",
+          "text": "Place the application instances in public subnets with strict rules",
+          "correct": false,
+          "rationale": "Instances in public subnets have a path to the internet gateway, which exposes more than the load balancer."
+        },
+        {
+          "id": "c",
+          "text": "Create one subnet that spans both Availability Zones for all tiers",
+          "correct": false,
+          "rationale": "A subnet must reside entirely within one Availability Zone and cannot span zones."
+        },
+        {
+          "id": "d",
+          "text": "Place the instances and database in private subnets in two zones",
+          "correct": true,
+          "rationale": "Private subnets have no direct internet gateway route, so these tiers are not reachable from the internet, and two zones add resilience."
+        },
+        {
+          "id": "e",
+          "text": "Assign an Elastic IP address to the database for fixed access",
+          "correct": false,
+          "rationale": "A public address on the database makes it a target from the internet, which breaks the requirement."
+        }
+      ],
+      "explanation": "Segmenting a VPC into public and private subnets keeps tiers off the internet. AWS recommends private subnets for resources that should not be accessed directly from the internet and using subnets to isolate the web, application and database tiers. Only the internet-facing entry point, here the load balancer, belongs in public subnets. Because each subnet lives in a single Availability Zone, high availability means creating matching subnets in at least two zones for every tier.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html",
+          "title": "Subnets for your VPC - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html",
+          "title": "Infrastructure security in Amazon VPC - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A company hosts an internal HR application on EC2 instances in a VPC that is connected to its head office by AWS Site-to-Site VPN. Employees must reach the application only from the head office. The application's subnet must have no path to or from the internet. Which subnet configuration meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An isolated subnet with no routes beyond the local VPC route",
+          "correct": false,
+          "rationale": "An isolated subnet has no route to the head office, so employees could not reach the application over the VPN."
+        },
+        {
+          "id": "b",
+          "text": "A private subnet with routes to a NAT gateway and the VPN",
+          "correct": false,
+          "rationale": "The NAT gateway route gives the subnet an outbound path to the internet, which the requirements forbid."
+        },
+        {
+          "id": "c",
+          "text": "A public subnet whose network ACL allows only office addresses",
+          "correct": false,
+          "rationale": "The network ACL filters traffic, but the subnet still has an internet gateway route, so it keeps a path to the internet."
+        },
+        {
+          "id": "d",
+          "text": "A VPN-only subnet routed to the virtual private gateway",
+          "correct": true,
+          "rationale": "A VPN-only subnet routes to the Site-to-Site VPN through a virtual private gateway and has no internet gateway route."
+        }
+      ],
+      "explanation": "Route tables decide which networks a subnet can talk to. A VPN-only subnet has a route to a Site-to-Site VPN connection through a virtual private gateway and no route to an internet gateway, so its resources are reachable from the remote network but have no internet path. An isolated subnet goes further and cannot reach the remote site at all. Filtering with network ACLs or security groups narrows access but leaves internet routes in place, so it does not remove the path.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html",
+          "title": "Subnets for your VPC - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html",
+          "title": "Configure route tables - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A startup is launching its first web application on AWS and asks what protects it against common network-layer DDoS attacks, such as TCP SYN floods, without any extra subscription. What should a solutions architect answer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS WAF rate-based rules",
+          "correct": false,
+          "rationale": "AWS WAF filters HTTP(S) requests by rules that you configure. It is not the automatic protection against network-layer floods."
+        },
+        {
+          "id": "b",
+          "text": "AWS Shield Advanced",
+          "correct": false,
+          "rationale": "Shield Advanced is a paid managed service that adds DDoS detection, mitigation and response capabilities."
+        },
+        {
+          "id": "c",
+          "text": "Network ACL deny rules",
+          "correct": false,
+          "rationale": "Network ACLs filter traffic by rules you write. They do not provide managed DDoS mitigation."
+        },
+        {
+          "id": "d",
+          "text": "AWS Shield Standard",
+          "correct": true,
+          "rationale": "Every AWS customer automatically receives protection against common volumetric attacks such as UDP reflection and SYN floods at no additional cost."
+        }
+      ],
+      "explanation": "AWS provides automatic protection against common volumetric DDoS attack vectors, such as UDP reflection attacks and TCP SYN floods, to every application built on AWS at no additional cost. This baseline is known as AWS Shield Standard. Customers improve resilience further by designing architectures for DDoS resiliency and, for critical applications, by subscribing to Shield Advanced, which adds detection, mitigation and response capabilities. AWS WAF is a separate layer 7 firewall for HTTP(S) requests.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html",
+          "title": "AWS Shield - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A ticketing site runs behind an Application Load Balancer. Bots are sending HTTP requests that carry a specific query string value, and the company wants those requests answered with HTTP 403 before they reach the application. Which solution requires the least operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Associate an AWS WAF web ACL with a matching rule to the load balancer",
+          "correct": true,
+          "rationale": "AWS WAF protects Application Load Balancers and can match query string values, returning HTTP 403 for blocked requests."
+        },
+        {
+          "id": "b",
+          "text": "Add network ACL deny rules for the bot addresses in the public subnets",
+          "correct": false,
+          "rationale": "Network ACLs filter by IP address and port, not by HTTP content such as query strings, and bot addresses change."
+        },
+        {
+          "id": "c",
+          "text": "Change the security group of the load balancer to deny the query string",
+          "correct": false,
+          "rationale": "Security groups have allow rules only and cannot inspect HTTP requests."
+        },
+        {
+          "id": "d",
+          "text": "Write code in the application to detect the value and return a 403",
+          "correct": false,
+          "rationale": "This works but needs custom code, and the requests still reach the application, so overhead is higher."
+        }
+      ],
+      "explanation": "AWS WAF is a web application firewall that monitors HTTP(S) requests forwarded to protected resources, including Application Load Balancers, Amazon CloudFront distributions, API Gateway REST APIs and AppSync GraphQL APIs. Rules match criteria such as source IP addresses or query string values. The protected resource then responds with the content, an HTTP 403 (Forbidden) or a custom response. Network ACLs and security groups work on addresses and ports, so they cannot inspect request content.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html",
+          "title": "AWS WAF - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A payment gateway has contractual availability guarantees to its merchants. The company wants detection and mitigation beyond the default DDoS protection, and it wants operational support from AWS while a DDoS event is under way. What should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rely on the automatic AWS Shield Standard protections",
+          "correct": false,
+          "rationale": "Shield Standard is the default protection the company already has. It does not add the extra response capabilities or AWS operational support."
+        },
+        {
+          "id": "b",
+          "text": "Deploy AWS WAF rules on the public endpoints",
+          "correct": false,
+          "rationale": "AWS WAF filters HTTP(S) requests, but on its own it does not provide expanded DDoS detection or AWS support during attacks."
+        },
+        {
+          "id": "c",
+          "text": "Subscribe to AWS Shield Advanced for the endpoints",
+          "correct": true,
+          "rationale": "Shield Advanced adds DDoS detection, mitigation and response capabilities and suits applications that need AWS operational support during events."
+        },
+        {
+          "id": "d",
+          "text": "Add network ACL rules to drop suspicious traffic",
+          "correct": false,
+          "rationale": "Network ACLs are manual subnet filters. They provide no DDoS detection, mitigation service or AWS support."
+        }
+      ],
+      "explanation": "All AWS customers get automatic protection against common volumetric DDoS attacks. AWS Shield Advanced is a managed threat protection service that adds further detection, mitigation and response capabilities. AWS positions it for critical applications, such as those with guaranteed availability for customers and those that require operational support from AWS during DDoS events. AWS WAF is often used alongside it to filter web requests, but WAF alone does not provide this support.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html",
+          "title": "AWS Shield - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A logistics application on EC2 has its database password hard-coded in its source code. Auditors require the password to be removed from the code and changed automatically on a schedule, without redeploying the application each time. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Encrypt the password with an AWS KMS key and keep it in the code",
+          "correct": false,
+          "rationale": "AWS KMS manages encryption keys. The password stays in the code and is not rotated automatically."
+        },
+        {
+          "id": "b",
+          "text": "Store the password in AWS Secrets Manager with automatic rotation",
+          "correct": true,
+          "rationale": "Secrets Manager stores the credential, rotates it on a schedule, and the application retrieves the current value at runtime."
+        },
+        {
+          "id": "c",
+          "text": "Save the password in an encrypted Amazon S3 object read at startup",
+          "correct": false,
+          "rationale": "S3 can store the file, but nothing rotates the password or updates the database on a schedule."
+        },
+        {
+          "id": "d",
+          "text": "Put the password in an instance tag and read it with the AWS CLI",
+          "correct": false,
+          "rationale": "Tags are metadata, not secure secret storage, and they provide no rotation."
+        }
+      ],
+      "explanation": "AWS Secrets Manager stores secrets such as database credentials, API keys and OAuth tokens and manages them through their lifecycle. Applications replace hard-coded credentials with a runtime call that retrieves the secret, so anyone who inspects the code cannot see it. Automatic rotation replaces long-term secrets with short-term ones, and because the application always fetches the current value, rotation needs no code change or redeployment. Rotation runs through an AWS Lambda function, except for managed rotation.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html",
+          "title": "What is AWS Secrets Manager? - AWS Secrets Manager"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company uses AWS Organizations with 40 accounts and has an existing corporate identity provider. Employees must sign in once and receive role-based access, such as administrator or read-only, across many accounts, managed from one place. Which solution meets these requirements with the least operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create IAM users in every account and attach AWS managed policies",
+          "correct": false,
+          "rationale": "Separate IAM users in 40 accounts means many credentials and no single sign-in, which adds heavy overhead."
+        },
+        {
+          "id": "b",
+          "text": "Set up a separate SAML federation in each member account",
+          "correct": false,
+          "rationale": "This works but needs one federation setup per account. IAM Identity Center federates once for all accounts."
+        },
+        {
+          "id": "c",
+          "text": "Store shared role credentials in AWS Secrets Manager",
+          "correct": false,
+          "rationale": "Secrets Manager stores application secrets. Sharing credentials does not give individual employees single sign-in."
+        },
+        {
+          "id": "d",
+          "text": "Use IAM Identity Center with permission sets for each job role",
+          "correct": true,
+          "rationale": "An organization instance connects the existing provider once and provisions permission sets for job functions across accounts."
+        }
+      ],
+      "explanation": "AWS IAM Identity Center connects workforce users to AWS accounts and applications. You connect an existing identity provider, or create users in Identity Center, and federate only once, with one certificate to manage for a SAML 2.0 provider. An organization instance, deployed in the AWS Organizations management account, lets you create permission sets for job functions such as administrator, provision them across accounts and assign them to users and groups. Users then reach their assigned accounts through the AWS access portal.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html",
+          "title": "What is IAM Identity Center? - AWS IAM Identity Center"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0016",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A media company is hardening a public video portal that runs behind an Application Load Balancer and uses an Amazon RDS database. It must block requests from specific IP addresses, get AWS help during large DDoS attacks, and stop storing the database password in configuration files. Which services should a solutions architect use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS WAF with an IP-matching rule on the load balancer",
+          "correct": true,
+          "rationale": "AWS WAF protects Application Load Balancers and can block requests by source IP address."
+        },
+        {
+          "id": "b",
+          "text": "IAM Identity Center to sign in the portal's viewing customers",
+          "correct": false,
+          "rationale": "IAM Identity Center serves workforce users. It does not address IP blocking, DDoS support or the stored password."
+        },
+        {
+          "id": "c",
+          "text": "AWS Shield Advanced for the public resources",
+          "correct": true,
+          "rationale": "Shield Advanced adds DDoS response capabilities and operational support from AWS during attacks."
+        },
+        {
+          "id": "d",
+          "text": "AWS KMS to hold and rotate the database password",
+          "correct": false,
+          "rationale": "AWS KMS manages encryption keys. AWS recommends Secrets Manager for database credentials."
+        },
+        {
+          "id": "e",
+          "text": "AWS Secrets Manager for the database credentials",
+          "correct": true,
+          "rationale": "Secrets Manager stores the credentials outside the files and lets the application retrieve them at runtime."
+        },
+        {
+          "id": "f",
+          "text": "A NAT gateway in front of the load balancer",
+          "correct": false,
+          "rationale": "A NAT gateway handles outbound connections from private subnets. It does not filter or protect inbound web traffic."
+        }
+      ],
+      "explanation": "Each requirement maps to a managed security service. AWS WAF inspects HTTP(S) requests to resources such as Application Load Balancers and can block by IP address or request content. AWS Shield Advanced builds on the automatic DDoS protection every customer has and adds response capabilities and AWS operational support during attacks. AWS Secrets Manager removes hard-coded credentials by letting applications fetch them at runtime and can rotate them. AWS KMS is the recommended home for encryption keys, not passwords.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html",
+          "title": "AWS WAF - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html",
+          "title": "AWS Shield - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html",
+          "title": "What is AWS Secrets Manager? - AWS Secrets Manager"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A small company needs an encrypted connection between its office network and a VPC within days, using its existing internet link. Which AWS service should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Site-to-Site VPN",
+          "correct": true,
+          "rationale": "Site-to-Site VPN builds IPsec connections between an on-premises network and VPCs over the existing internet connection."
+        },
+        {
+          "id": "b",
+          "text": "AWS Direct Connect",
+          "correct": false,
+          "rationale": "Direct Connect needs a physical connection at a Direct Connect location, which does not use the existing internet link."
+        },
+        {
+          "id": "c",
+          "text": "A public NAT gateway",
+          "correct": false,
+          "rationale": "A NAT gateway gives private instances outbound internet access. It does not connect a remote network to the VPC."
+        },
+        {
+          "id": "d",
+          "text": "AWS PrivateLink",
+          "correct": false,
+          "rationale": "PrivateLink connects VPC resources privately to services. It is not a link between an office and a VPC."
+        }
+      ],
+      "explanation": "AWS Site-to-Site VPN connects an on-premises network to VPCs with Internet Protocol security (IPsec) VPN connections. Each connection has two encrypted tunnels that can be used at the same time for high availability. On the AWS side, the endpoint is a virtual private gateway or a transit gateway; on the customer side, a customer gateway device. Because it runs over the internet, it is quick to set up, while AWS Direct Connect requires a dedicated connection at a Direct Connect location.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html",
+          "title": "What is AWS Site-to-Site VPN? - AWS Site-to-Site VPN"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0018",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A trading firm wants a dedicated network connection from its data center to AWS that bypasses internet service providers in the network path. Which service provides this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Site-to-Site VPN",
+          "correct": false,
+          "rationale": "Site-to-Site VPN encrypts traffic, but it travels over the internet through service providers."
+        },
+        {
+          "id": "b",
+          "text": "AWS Transit Gateway",
+          "correct": false,
+          "rationale": "A transit gateway interconnects VPCs and on-premises networks but needs a VPN or Direct Connect link to reach the data center."
+        },
+        {
+          "id": "c",
+          "text": "AWS Direct Connect",
+          "correct": true,
+          "rationale": "Direct Connect links the network to a Direct Connect location over Ethernet fiber, bypassing internet service providers."
+        },
+        {
+          "id": "d",
+          "text": "Internet gateway",
+          "correct": false,
+          "rationale": "An internet gateway connects a VPC to the public internet, which is the path the firm wants to avoid."
+        }
+      ],
+      "explanation": "AWS Direct Connect links an internal network to a Direct Connect location over a standard Ethernet fiber-optic cable, with one end on the customer's router and the other on a Direct Connect router. Over that connection you create virtual interfaces to public AWS services or to VPCs, bypassing internet service providers. To use it, the network must be colocated at a Direct Connect location or work through an AWS Partner or service provider, and the router must support BGP.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+          "title": "What is Direct Connect? - AWS Direct Connect"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0019",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A company is creating an AWS Site-to-Site VPN connection between its branch office firewall and a single VPC. No other VPCs will connect. Which AWS resources must the solutions architect create for the connection?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A NAT gateway placed in a public subnet of the VPC",
+          "correct": false,
+          "rationale": "A NAT gateway provides outbound access for private instances. It is not a VPN endpoint."
+        },
+        {
+          "id": "b",
+          "text": "A virtual private gateway attached to the VPC",
+          "correct": true,
+          "rationale": "The virtual private gateway is the VPN endpoint on the Amazon side and attaches to a single VPC."
+        },
+        {
+          "id": "c",
+          "text": "A Direct Connect public virtual interface",
+          "correct": false,
+          "rationale": "A public virtual interface reaches public AWS services over Direct Connect. A Site-to-Site VPN does not need it."
+        },
+        {
+          "id": "d",
+          "text": "An internet gateway route in every subnet",
+          "correct": false,
+          "rationale": "Internet gateway routes make subnets public. VPN traffic is routed to the virtual private gateway instead."
+        },
+        {
+          "id": "e",
+          "text": "A customer gateway describing the firewall",
+          "correct": true,
+          "rationale": "The customer gateway resource gives AWS information about the customer gateway device on the branch side."
+        }
+      ],
+      "explanation": "A Site-to-Site VPN connection joins two endpoints. On the Amazon side the target gateway is either a virtual private gateway, which attaches to one VPC, or a transit gateway, which interconnects many VPCs and on-premises networks. On the customer side, a customer gateway resource tells AWS about the physical device or software that terminates the tunnels. Each connection provides two IPsec tunnels for high availability, and subnet route tables send on-premises traffic to the gateway.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html",
+          "title": "What is AWS Site-to-Site VPN? - AWS Site-to-Site VPN"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0020",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A manufacturer has one AWS Direct Connect connection in Europe. It must reach VPCs in two Regions and three AWS accounts using private IP addresses. Each VPC uses a virtual private gateway, and the company does not use transit gateways. Which configuration meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A public virtual interface that reaches each VPC's public endpoints",
+          "correct": false,
+          "rationale": "A public virtual interface reaches public AWS services using public IP addresses, not VPC resources by private IP."
+        },
+        {
+          "id": "b",
+          "text": "A private virtual interface attached to a Direct Connect gateway",
+          "correct": true,
+          "rationale": "A private virtual interface on a Direct Connect gateway reaches multiple virtual private gateways across accounts and Regions."
+        },
+        {
+          "id": "c",
+          "text": "A private virtual interface attached to one virtual private gateway",
+          "correct": false,
+          "rationale": "Attached directly, a private virtual interface reaches a single VPC in the same Region only."
+        },
+        {
+          "id": "d",
+          "text": "A transit virtual interface attached to each virtual private gateway",
+          "correct": false,
+          "rationale": "A transit virtual interface connects to transit gateways through a Direct Connect gateway, and the company uses none."
+        }
+      ],
+      "explanation": "Direct Connect uses virtual interfaces over the physical connection. A private virtual interface reaches VPCs with private IP addresses: attached directly, it serves one VPC in the same Region; attached to a Direct Connect gateway, it reaches multiple virtual private gateways in any account and Region outside China. A public virtual interface reaches public AWS services with public IP addresses. A transit virtual interface reaches transit gateways associated with a Direct Connect gateway, which suits designs that already use transit gateways.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+          "title": "What is Direct Connect? - AWS Direct Connect"
+        }
+      ]
+    }
+  ]
+}

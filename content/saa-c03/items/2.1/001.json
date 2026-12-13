@@ -1,0 +1,904 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "2.1",
+  "items": [
+    {
+      "id": "saa-c03-2.1-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A retail company wants its inventory, billing and loyalty applications to react to order events without calling each other directly. Events also come from AWS services and a third-party SaaS application, and rules must decide which applications receive each event. Which AWS service should a solutions architect use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon SQS standard queue",
+          "correct": false,
+          "rationale": "A queue buffers messages for consumers that poll it. It does not evaluate rules to route events from many sources to many targets."
+        },
+        {
+          "id": "b",
+          "text": "AWS Step Functions workflow",
+          "correct": false,
+          "rationale": "Step Functions orchestrates a defined sequence of steps. It is not a router that matches incoming events from many sources against rules."
+        },
+        {
+          "id": "c",
+          "text": "Amazon EventBridge",
+          "correct": true,
+          "rationale": "Correct. An event bus receives events from AWS services, custom applications and third-party software and delivers them to targets that match its rules."
+        },
+        {
+          "id": "d",
+          "text": "Amazon API Gateway REST API",
+          "correct": false,
+          "rationale": "API Gateway exposes request-response APIs to clients. It does not route asynchronous events between applications by rules."
+        }
+      ],
+      "explanation": "Amazon EventBridge is a serverless service for event-driven architectures, in which loosely coupled components emit events and react to them. An event bus receives events from AWS services, home-grown applications and third-party software, filters them with rules and delivers them to zero or more targets, optionally transforming them first. Producers do not need to know who consumes an event, so new consumers can be added without changing the producer. EventBridge Pipes cover point-to-point integrations from one source to one target.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html",
+          "title": "What Is Amazon EventBridge? - Amazon EventBridge"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/microservices-on-aws.html",
+          "title": "Implementing Microservices on AWS - Implementing Microservices on AWS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "An insurance company is splitting a claims system into microservices. Each claim passes through validation, fraud scoring and payment steps, with retries on failure. Claims above a set amount must pause until an adjuster approves them, which can take several days. The company wants a visual execution history and no custom coordination code. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An AWS Step Functions Standard workflow",
+          "correct": true,
+          "rationale": "Correct. Standard workflows run for up to one year, keep execution history and support the wait-for-callback pattern for human approval."
+        },
+        {
+          "id": "b",
+          "text": "An AWS Step Functions Express workflow",
+          "correct": false,
+          "rationale": "Express workflows run for at most five minutes and support only the request-response pattern, so they cannot wait days for an approval."
+        },
+        {
+          "id": "c",
+          "text": "Amazon EventBridge rules that chain the steps",
+          "correct": false,
+          "rationale": "Rules route events but give no central state, step-level retries or execution history, so coordination logic would move into each service."
+        },
+        {
+          "id": "d",
+          "text": "Amazon SQS queues placed between the steps",
+          "correct": false,
+          "rationale": "Queues decouple the steps but do not track a claim across them or pause it for approval. The services would need custom coordination code."
+        }
+      ],
+      "explanation": "AWS Step Functions orchestrates microservices as a state machine. Task states call services, Choice states branch on input, and Retry and Catch handle errors. Standard workflows run exactly once per step for up to one year, show execution history with visual debugging, and support the wait-for-callback pattern: the workflow sends a task token and pauses until a person or system returns it. Express workflows are built for high event rates, run at least once and for at most five minutes, and support only request-response integrations.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
+          "title": "What is Step Functions? - AWS Step Functions"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0003",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A ticket-booking website runs its web tier on one Amazon EC2 instance that sends each booking synchronously to one backend instance for processing. During sales events the backend falls behind and bookings are lost. Which combination of changes will make the design scalable and loosely coupled?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the backend to a larger EC2 instance type",
+          "correct": false,
+          "rationale": "Vertical scaling raises the ceiling but keeps one instance as a bottleneck and single point of failure, and the tiers stay tightly coupled."
+        },
+        {
+          "id": "b",
+          "text": "Place an Amazon SQS queue between the tiers",
+          "correct": true,
+          "rationale": "Correct. The web tier writes bookings to the queue and returns. The queue holds them durably until a backend worker processes them."
+        },
+        {
+          "id": "c",
+          "text": "Run both tiers on one instance to cut latency",
+          "correct": false,
+          "rationale": "Combining the tiers removes any ability to scale them separately and makes one instance fail for both."
+        },
+        {
+          "id": "d",
+          "text": "Attach an Elastic IP address to the backend",
+          "correct": false,
+          "rationale": "A static address does not add capacity or buffer requests. Bookings would still be lost when the backend is overloaded."
+        },
+        {
+          "id": "e",
+          "text": "Run the backend in an EC2 Auto Scaling group",
+          "correct": true,
+          "rationale": "Correct. An Auto Scaling group adds and removes backend instances with demand and replaces unhealthy ones across Availability Zones."
+        }
+      ],
+      "explanation": "Loose coupling means a component can keep working when the next one is slow or unavailable. An Amazon SQS queue stores messages redundantly across servers, so producers and consumers work at different rates and no booking is lost during a spike. Putting the consumers in an EC2 Auto Scaling group lets each tier scale on its own: the group launches instances as load rises, removes them when it falls, and replaces failed instances. Larger instances or combined tiers only move the bottleneck.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html",
+          "title": "What is Amazon EC2 Auto Scaling? - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A solutions architect wants an Auto Scaling group to keep average CPU utilization near 50 percent. Amazon EC2 Auto Scaling should create and manage the CloudWatch alarms and add or remove instances as needed. Which type of scaling policy should the architect configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A scheduled scaling action",
+          "correct": false,
+          "rationale": "Scheduled actions change capacity at set times. They do not react to the actual CPU utilization of the group."
+        },
+        {
+          "id": "b",
+          "text": "A step scaling policy",
+          "correct": false,
+          "rationale": "Step scaling reacts to alarms, but you must create the CloudWatch alarms and define the step adjustments yourself."
+        },
+        {
+          "id": "c",
+          "text": "An instance refresh",
+          "correct": false,
+          "rationale": "Instance refresh replaces instances in a rolling fashion after an AMI or launch template change. It does not scale capacity."
+        },
+        {
+          "id": "d",
+          "text": "A target tracking policy",
+          "correct": true,
+          "rationale": "Correct. You choose a metric and a target value, and Auto Scaling creates the alarms and adjusts capacity to stay near the target."
+        }
+      ],
+      "explanation": "A target tracking scaling policy behaves like a thermostat. You select a metric, such as average CPU utilization of the Auto Scaling group, and a target value. Amazon EC2 Auto Scaling then creates and manages the CloudWatch alarms, scales out when the metric rises above the target and scales in when it falls below. Setting the target as high as is safe, with a buffer for spikes, keeps costs down. Several target tracking policies can run together if each uses a different metric.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A web application runs on Amazon EC2 instances in an Auto Scaling group behind an Application Load Balancer. Load testing shows that each instance performs well up to a certain number of requests per minute. The company wants the group to add or remove instances to keep each instance near that number. Which metric should the target tracking policy use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The load balancer RequestCount metric",
+          "correct": false,
+          "rationale": "Total requests at the load balancer do not change as instances are added, so the metric cannot scale capacity proportionally."
+        },
+        {
+          "id": "b",
+          "text": "The ALBRequestCountPerTarget metric",
+          "correct": true,
+          "rationale": "Correct. Requests per target fall as instances are added and rise as they are removed, so target tracking can hold them near a value."
+        },
+        {
+          "id": "c",
+          "text": "The load balancer Latency metric",
+          "correct": false,
+          "rationale": "Latency may rise with load but does not change in proportion to the number of instances, so it does not work for target tracking."
+        },
+        {
+          "id": "d",
+          "text": "The ASGAverageNetworkIn metric",
+          "correct": false,
+          "rationale": "Network bytes received is a valid predefined metric, but it does not measure the request count per instance that the tests established."
+        }
+      ],
+      "explanation": "Target tracking needs a metric that describes how busy each instance is and changes in proportion to the size of the group. ALBRequestCountPerTarget is a predefined metric for the average number of Application Load Balancer requests per target, and its target value is the optimal throughput for one instance. Metrics such as the load balancer RequestCount and Latency do not change proportionally with the number of instances, so AWS documents them as unsuitable for target tracking.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A video transcoding fleet runs on Amazon EC2 instances in an Auto Scaling group and pulls jobs from an Amazon SQS queue. Each instance can finish about 20 jobs within the acceptable wait time. The team wants a target tracking policy that keeps job wait times steady as the number of instances changes. What should the policy track?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The queue ApproximateNumberOfMessagesVisible metric",
+          "correct": false,
+          "rationale": "The raw number of visible messages does not change in proportion to the group size, so AWS documents it as unsuitable for target tracking."
+        },
+        {
+          "id": "b",
+          "text": "The group average CPU utilization metric",
+          "correct": false,
+          "rationale": "Transcoding may keep CPU high even when the queue is nearly empty, so CPU does not reflect how much work is waiting per instance."
+        },
+        {
+          "id": "c",
+          "text": "A custom backlog per instance metric for the queue",
+          "correct": true,
+          "rationale": "Correct. Visible messages divided by running instances falls as instances are added, so target tracking can hold it near 20."
+        },
+        {
+          "id": "d",
+          "text": "The load balancer RequestCount metric for the fleet",
+          "correct": false,
+          "rationale": "The workers pull from a queue and are not behind a load balancer, and total request counts do not scale proportionally anyway."
+        }
+      ],
+      "explanation": "Target tracking requires a metric that changes in proportion to the number of instances. The number of visible messages in an SQS queue does not: it reflects total backlog, not how much work each instance has. AWS recommends a custom metric that divides the backlog by the number of instances in the group. The target value is the number of messages one instance can process within the acceptable latency, so the group grows as work per instance rises and shrinks as it falls.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "When a customer places an order, an e-commerce application must notify the fulfillment, invoicing and analytics services. Each service processes orders at its own pace, and none may miss an order if it is temporarily offline. Which design meets these requirements with the least coupling?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Send each order to one shared Amazon SQS queue",
+          "correct": false,
+          "rationale": "With one queue, each message is usually processed by a single consumer, so the three services would compete for orders instead of each receiving them."
+        },
+        {
+          "id": "b",
+          "text": "Publish each order to an Amazon SNS email topic",
+          "correct": false,
+          "rationale": "Email subscriptions deliver to people, not services, and nothing holds the order for a service that is offline."
+        },
+        {
+          "id": "c",
+          "text": "Have the application call each service API in turn",
+          "correct": false,
+          "rationale": "Direct calls tightly couple the application to every service, and an order is lost or delayed when a service is down."
+        },
+        {
+          "id": "d",
+          "text": "Use an SNS topic with one SQS queue per service",
+          "correct": true,
+          "rationale": "Correct. SNS copies each order to every subscribed queue, and each queue holds it until its own service processes it."
+        }
+      ],
+      "explanation": "This is the fanout pattern. A publisher sends each message once to an Amazon SNS topic, and SNS pushes a copy to every subscriber, enabling parallel asynchronous processing. SNS itself does not keep messages for a consumer that is offline, so each service gets its own Amazon SQS queue subscribed to the topic. The queue stores messages durably until that service polls and deletes them. Adding a new consumer later only requires another subscription, with no change to the publisher.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html",
+          "title": "What is Amazon SNS? - Amazon Simple Notification Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A document-conversion service consumes messages from an Amazon SQS queue. A few malformed messages fail every time and keep returning to the queue, wasting worker time. The company wants such messages removed from the source queue automatically after several failed attempts and kept for later analysis, without changing the consumer code. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attach a dead-letter queue with a redrive policy",
+          "correct": true,
+          "rationale": "Correct. The redrive policy sets maxReceiveCount, and SQS moves a message to the dead-letter queue once it has been received that many times."
+        },
+        {
+          "id": "b",
+          "text": "Raise the message retention period on the queue",
+          "correct": false,
+          "rationale": "A longer retention period keeps failing messages in the source queue even longer, so workers would keep receiving them."
+        },
+        {
+          "id": "c",
+          "text": "Configure a delivery delay on the source queue",
+          "correct": false,
+          "rationale": "A delivery delay postpones when new messages become visible. It does not remove messages that repeatedly fail."
+        },
+        {
+          "id": "d",
+          "text": "Have the consumer copy failures to a second queue",
+          "correct": false,
+          "rationale": "This needs consumer code changes, which the requirement rules out, and the consumer must also delete the original message itself."
+        }
+      ],
+      "explanation": "A dead-letter queue is an Amazon SQS queue that a source queue targets for messages that are not processed successfully. The source queue's redrive policy sets maxReceiveCount, the number of times a consumer can receive a message before SQS moves it. Isolating these messages stops them from consuming worker capacity and lets the team inspect them to find the cause. Set maxReceiveCount high enough to allow normal retries. The dead-letter queue must be in the same account and Region as the source queue.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A brokerage application sends trade instructions for each account through a message queue to a processing service. Instructions for an account must be processed in exactly the order they were sent, and a duplicate instruction must never be processed. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Amazon SQS standard queue with long polling",
+          "correct": false,
+          "rationale": "Standard queues deliver at least once with best-effort ordering, so messages can arrive out of order or more than once."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon SQS FIFO queue for the instructions",
+          "correct": true,
+          "rationale": "Correct. FIFO queues strictly preserve the order of messages and provide exactly-once processing without introducing duplicates."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon SNS standard topic with a Lambda subscriber",
+          "correct": false,
+          "rationale": "A standard topic pushes each message immediately and does not guarantee strict ordering or prevent duplicate processing."
+        },
+        {
+          "id": "d",
+          "text": "An Amazon SQS standard queue with a delivery delay",
+          "correct": false,
+          "rationale": "A delivery delay only postpones visibility. It changes neither the best-effort ordering nor the at-least-once delivery of a standard queue."
+        }
+      ],
+      "explanation": "Amazon SQS offers two queue types. Standard queues support nearly unlimited throughput, but they deliver each message at least once and order is best effort. FIFO (first-in-first-out) queues are designed for cases where the order of operations is critical or duplicates cannot be tolerated: the order in which messages are sent and received is strictly preserved, and each message is processed exactly once. Message groups let one FIFO queue keep separate ordered streams, for example one per account.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A startup has packaged its web service as container images and wants to run them on Amazon ECS. The team does not want to provision, patch or scale any Amazon EC2 instances. Which compute option should the team choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Fargate",
+          "correct": true,
+          "rationale": "Correct. Fargate is a serverless compute engine for containers, so no EC2 instances need to be provisioned or managed."
+        },
+        {
+          "id": "b",
+          "text": "Amazon ECR",
+          "correct": false,
+          "rationale": "Amazon ECR is a registry that stores container images. It does not run containers."
+        },
+        {
+          "id": "c",
+          "text": "Self-managed EC2 instances",
+          "correct": false,
+          "rationale": "With self-managed instances, the team provisions, patches and scales the instances that host the containers."
+        },
+        {
+          "id": "d",
+          "text": "Amazon EC2 Auto Scaling",
+          "correct": false,
+          "rationale": "EC2 Auto Scaling adjusts instance counts, but the team would still manage the instances and their operating systems."
+        }
+      ],
+      "explanation": "AWS container services separate orchestration from compute capacity. After choosing an orchestrator such as Amazon ECS, you decide how much of the compute you manage. Self-managed EC2 instances give the most control and the most responsibility. Managed instance options let AWS run the instances. AWS Fargate removes instances entirely: it is a serverless compute engine that runs ECS tasks, and EKS pods, without you provisioning or patching servers, and it bills for the vCPU and memory each task requests.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html",
+          "title": "Choosing an AWS container service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A company's reporting application depends on specific library versions. It works on developer laptops but fails in testing and production because each environment has different libraries installed. Which approach addresses the root cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the application to a larger EC2 instance type",
+          "correct": false,
+          "rationale": "More CPU or memory does not change the library versions installed in each environment."
+        },
+        {
+          "id": "b",
+          "text": "Put the application behind an Application Load Balancer",
+          "correct": false,
+          "rationale": "A load balancer distributes traffic but does not control the software installed on the servers behind it."
+        },
+        {
+          "id": "c",
+          "text": "Ship the app and its libraries as a container image",
+          "correct": true,
+          "rationale": "Correct. The image carries the code and its dependencies, so the application runs the same way in every environment."
+        },
+        {
+          "id": "d",
+          "text": "Run the application in an Auto Scaling group across zones",
+          "correct": false,
+          "rationale": "An Auto Scaling group improves availability and capacity, but each instance still has whatever libraries its image provides."
+        }
+      ],
+      "explanation": "Containers package an application together with its dependencies into a reproducible image. Because the same image runs on any platform that supports the container runtime, the application behaves consistently in development, testing and production. Containers also scale by replicating copies, isolate processes from one another and use fewer resources than full virtual machines because they share the host. These traits make containers a good fit when environment drift, dependency conflicts or portability are the main problems.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html",
+          "title": "Choosing an AWS container service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A company runs its microservices on Kubernetes in its own data center and has invested in Kubernetes manifests, Helm charts and engineers with Kubernetes skills. It wants to move the services to AWS while keeping the standard Kubernetes API so workloads stay portable. Which service should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon ECS with AWS Fargate",
+          "correct": false,
+          "rationale": "Amazon ECS is an AWS-native orchestrator with its own API, so the existing Kubernetes manifests and tooling would not carry over."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Lightsail containers",
+          "correct": false,
+          "rationale": "Lightsail container services suit small, simple applications and do not expose the Kubernetes API."
+        },
+        {
+          "id": "c",
+          "text": "AWS Batch on Amazon EC2",
+          "correct": false,
+          "rationale": "AWS Batch schedules batch jobs. It is not a platform for long-running Kubernetes microservices."
+        },
+        {
+          "id": "d",
+          "text": "Amazon EKS",
+          "correct": true,
+          "rationale": "Correct. Amazon EKS is a managed Kubernetes service, so the team keeps the Kubernetes API, its tooling and its portability."
+        }
+      ],
+      "explanation": "The first container decision is the orchestrator. Amazon ECS is an AWS-native orchestrator with lower operational overhead for teams that do not want to run Kubernetes. Amazon EKS is a managed Kubernetes service with a highly available control plane, chosen when a team needs the Kubernetes API and ecosystem, portability across clouds and on-premises environments, or already has Kubernetes skills and tooling. After choosing EKS, the team picks compute: EKS Auto Mode, managed node groups, self-managed nodes or Fargate.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html",
+          "title": "Choosing an AWS container service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A company runs its services on Amazon ECS. A new inference service must run containers on GPU instance types. The operations team does not want to provision, patch or scale the underlying instances. Which compute option meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon ECS on AWS Fargate",
+          "correct": false,
+          "rationale": "Fargate removes instance management, but ECS on Fargate has no GPU support, so it cannot run the inference containers."
+        },
+        {
+          "id": "b",
+          "text": "Amazon ECS Managed Instances",
+          "correct": true,
+          "rationale": "Correct. AWS provisions, patches and scales the EC2 instances, and the full range of instance types, including GPU types, is available."
+        },
+        {
+          "id": "c",
+          "text": "Amazon ECS on self-managed EC2",
+          "correct": false,
+          "rationale": "Self-managed EC2 instances support GPUs, but the team would provision, patch and scale them, which it wants to avoid."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Lightsail containers",
+          "correct": false,
+          "rationale": "Lightsail container services offer simple, predictably priced hosting for small applications, not GPU-accelerated inference on ECS."
+        }
+      ],
+      "explanation": "Within Amazon ECS there are three compute choices. ECS on AWS Fargate is serverless but has no GPU support and caps task size. ECS Managed Instances runs containers on EC2 instances that AWS provisions, scales, patches and maintains, with access to GPU-accelerated, memory-optimized and Graviton instance types. Self-managed EC2 gives full control but full responsibility. When a workload needs GPUs and the team wants minimal instance management, Managed Instances is the fit; on Amazon EKS the equivalent is EKS Auto Mode.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html",
+          "title": "Choosing an AWS container service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A real estate website stores listing photos that agents upload to an Amazon S3 bucket. Each new photo must be checked and tagged shortly after upload. Uploads are irregular, and the company does not want servers running when no photos arrive. Which solution should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Amazon EC2 instance that scans the bucket on a schedule",
+          "correct": false,
+          "rationale": "A polling instance runs and is billed even when nothing has been uploaded, and the team must manage the server."
+        },
+        {
+          "id": "b",
+          "text": "An AWS Lambda function invoked by Amazon S3 upload events",
+          "correct": true,
+          "rationale": "Correct. S3 invokes the function when each object arrives, and Lambda scales with uploads and charges only while code runs."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon ECS service of tasks that run continuously",
+          "correct": false,
+          "rationale": "Continuously running tasks keep consuming compute between uploads, which the company wants to avoid."
+        },
+        {
+          "id": "d",
+          "text": "An Amazon SNS topic that emails each photo to a reviewer",
+          "correct": false,
+          "rationale": "Email delivery sends notifications to people. It does not run the automated checking and tagging the company needs."
+        }
+      ],
+      "explanation": "AWS Lambda is a serverless compute service that runs code in response to events. You connect a function to a trigger, such as Amazon S3, Amazon SQS, API Gateway or EventBridge, and Lambda runs it for each event, scaling with demand. Lambda manages servers, capacity, patching and scaling, and bills per request and execution time, so irregular workloads cost nothing while idle. An S3 upload invoking a function is a classic event-driven serverless pattern.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+          "title": "What is AWS Lambda? - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0015",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A startup is building a REST API backend for a mobile app. Traffic is unpredictable, the team has no operations staff and does not want to manage servers, and it wants to pay only for actual use. Which two services should a solutions architect combine?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon API Gateway",
+          "correct": true,
+          "rationale": "Correct. API Gateway is the managed front door for REST APIs and handles traffic management, authorization and monitoring."
+        },
+        {
+          "id": "b",
+          "text": "Amazon EC2 Auto Scaling",
+          "correct": false,
+          "rationale": "Auto Scaling adjusts EC2 capacity, but the team would still manage instances, which it wants to avoid."
+        },
+        {
+          "id": "c",
+          "text": "Elastic Load Balancing",
+          "correct": false,
+          "rationale": "A load balancer distributes traffic to targets such as instances. It does not run backend code on its own."
+        },
+        {
+          "id": "d",
+          "text": "AWS Lambda",
+          "correct": true,
+          "rationale": "Correct. Lambda runs the backend code without servers, scales automatically and bills per use."
+        },
+        {
+          "id": "e",
+          "text": "Amazon EC2 Spot Instances",
+          "correct": false,
+          "rationale": "Spot Instances lower EC2 costs, but they are still servers that the team must manage and can be interrupted."
+        }
+      ],
+      "explanation": "API Gateway and AWS Lambda together form the app-facing part of the AWS serverless infrastructure. API Gateway accepts and processes API calls at scale, handling traffic management, authorization, access control and monitoring, and passes requests to Lambda through a proxy integration. Lambda runs the business logic with no servers to provision or patch, scales with demand and bills per use. Options based on EC2 still require the team to manage instances, operating systems and capacity.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html",
+          "title": "What is Amazon API Gateway? - Amazon API Gateway"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+          "title": "What is AWS Lambda? - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A web application behind an Application Load Balancer lets users request large annual statements. Building each statement takes several minutes, and while these requests are open the web servers run out of connections for other users. Which change will make the application responsive with the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Queue each request in SQS for an AWS Lambda function",
+          "correct": true,
+          "rationale": "Correct. The web tier queues the request and returns at once, and functions build statements asynchronously without holding web connections."
+        },
+        {
+          "id": "b",
+          "text": "Increase the idle timeout on the Application Load Balancer",
+          "correct": false,
+          "rationale": "A longer timeout lets slow requests stay open longer, so they hold even more connections."
+        },
+        {
+          "id": "c",
+          "text": "Serve completed statements through an Amazon CloudFront cache",
+          "correct": false,
+          "rationale": "Each statement is unique, so caching rarely helps, and the slow work still runs on the web servers."
+        },
+        {
+          "id": "d",
+          "text": "Move the web servers to a larger Amazon EC2 instance type",
+          "correct": false,
+          "rationale": "Bigger instances add some headroom but still tie up a connection for each slow request and add servers to manage."
+        }
+      ],
+      "explanation": "Long-running work should not run inside a synchronous web request. A common serverless pattern accepts the request, places a job message on an Amazon SQS queue and returns immediately, for example with a link the user checks later. An AWS Lambda function triggered by the queue processes the jobs asynchronously, scaling with the backlog, and stores the result, for example in Amazon S3. The web tier stays free for interactive traffic, and the two parts scale independently.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+          "title": "What is AWS Lambda? - AWS Lambda"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A content management system runs on Linux Amazon EC2 instances in an Auto Scaling group across multiple Availability Zones. All instances must read and write the same set of uploaded files through standard file system paths, and the application cannot be changed to use an object API. Which storage service should a solutions architect use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Amazon EBS gp3 volume",
+          "correct": false,
+          "rationale": "An EBS volume is block storage attached to a single instance in one Availability Zone, so the whole group cannot share it."
+        },
+        {
+          "id": "b",
+          "text": "Amazon EC2 instance store",
+          "correct": false,
+          "rationale": "Instance store is temporary block storage local to one instance, and its data is not shared or kept when the instance stops."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon EFS file system",
+          "correct": true,
+          "rationale": "Correct. EFS is shared file storage that many instances across Availability Zones can mount and use at the same time."
+        },
+        {
+          "id": "d",
+          "text": "An Amazon S3 general purpose bucket",
+          "correct": false,
+          "rationale": "S3 stores objects accessed through an API, which the application cannot be changed to use."
+        }
+      ],
+      "explanation": "AWS storage falls into block, file and object types. Block storage, such as Amazon EBS and instance store, is optimized for low-latency access from a single instance. File storage, such as Amazon EFS and the Amazon FSx family, gives shared read and write access across many EC2 instances or containers through standard protocols such as NFS. Object storage in Amazon S3 is accessed through an API. When many instances need the same files and the file system is the main home for the data, choose Amazon EFS.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0018",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A retailer is modernizing two parts of its platform. The order system uses a MySQL schema with complex joins and must move with minimal code changes to a managed database. A new shopping-cart service needs a serverless key-value store with single-digit millisecond performance at any scale. Which two services should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Neptune",
+          "correct": false,
+          "rationale": "Neptune is a graph database for highly connected data such as social networks, not a MySQL-compatible store or a key-value cart store."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Timestream",
+          "correct": false,
+          "rationale": "Timestream is optimized for time-stamped data such as IoT readings and metrics, not relational orders or shopping carts."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Aurora",
+          "correct": true,
+          "rationale": "Correct. Aurora MySQL-Compatible Edition is a managed relational database that supports complex joins with minimal changes for MySQL applications."
+        },
+        {
+          "id": "d",
+          "text": "Amazon DocumentDB",
+          "correct": false,
+          "rationale": "DocumentDB stores JSON-like documents with MongoDB compatibility. It is neither MySQL-compatible nor the key-value option for carts."
+        },
+        {
+          "id": "e",
+          "text": "Amazon DynamoDB",
+          "correct": true,
+          "rationale": "Correct. DynamoDB is a serverless key-value database with single-digit millisecond performance at any scale, suited to shopping carts."
+        }
+      ],
+      "explanation": "Purpose-built databases match the data model of each workload. Relational engines such as Amazon Aurora store structured data in tables and support complex queries with joins; Aurora is MySQL- and PostgreSQL-compatible, which eases migration of existing applications. Key-value databases such as Amazon DynamoDB suit session stores and shopping carts and scale to very high request rates with single-digit millisecond performance and no servers to manage. Graph, document and time series databases fit other data models.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0019",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 6,
+      "stem": "A publisher stores its product catalog as JSON documents with nested attributes and needs rich queries across fields of those documents. Its developers already use MongoDB drivers. Which AWS database service is purpose-built for this workload?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Neptune",
+          "correct": false,
+          "rationale": "Neptune is a graph database for traversing relationships, such as in fraud detection or recommendations."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Keyspaces",
+          "correct": false,
+          "rationale": "Keyspaces is a wide-column database for Apache Cassandra workloads, not a MongoDB-compatible document store."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Timestream",
+          "correct": false,
+          "rationale": "Timestream is designed for data tied to timestamps, such as IoT readings and application metrics."
+        },
+        {
+          "id": "d",
+          "text": "Amazon DocumentDB",
+          "correct": true,
+          "rationale": "Correct. DocumentDB (with MongoDB compatibility) stores JSON-like documents and supports rich queries across their fields."
+        }
+      ],
+      "explanation": "AWS offers more than 15 database engines, each built for a data model. Document databases store semi-structured data as JSON-like documents with multilayered attributes and allow rich queries across document fields. Amazon DocumentDB (with MongoDB compatibility) fills this role and lets teams keep their MongoDB skills and drivers. Graph databases such as Amazon Neptune, wide-column databases such as Amazon Keyspaces and time series databases such as Amazon Timestream are optimized for other access patterns.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0020",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A social fitness app is replacing one general-purpose database with purpose-built stores for three microservices. The first recommends friends of friends who share workouts. The second stores heart-rate readings from wearables and queries trends over time. The third adds an in-memory caching layer to cut read latency for popular profiles. Which three services should a solutions architect choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Neptune",
+          "correct": true,
+          "rationale": "Correct. Neptune is a graph database optimized for traversing relationships, such as friend-of-friend recommendations."
+        },
+        {
+          "id": "b",
+          "text": "Amazon DocumentDB",
+          "correct": false,
+          "rationale": "DocumentDB stores JSON-like documents. It is not optimized for relationship traversal, time series trends or caching."
+        },
+        {
+          "id": "c",
+          "text": "Amazon RDS for MySQL",
+          "correct": false,
+          "rationale": "A relational database can store these data sets but is the general-purpose option the company is replacing, not a purpose-built store."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Timestream",
+          "correct": true,
+          "rationale": "Correct. Timestream is optimized for storing and querying time-stamped data such as wearable readings and trends."
+        },
+        {
+          "id": "e",
+          "text": "Amazon ElastiCache",
+          "correct": true,
+          "rationale": "Correct. ElastiCache is an in-memory service commonly used as a caching layer to improve read performance."
+        },
+        {
+          "id": "f",
+          "text": "Amazon Aurora DSQL",
+          "correct": false,
+          "rationale": "Aurora DSQL is a distributed relational database for transactional workloads, not a graph, time series or in-memory cache."
+        }
+      ],
+      "explanation": "Microservices let each service choose the database that fits its data model instead of sharing one general-purpose store. Graph databases such as Amazon Neptune model complex networks of objects and identify patterns across relationships with minimal latency. Time series databases such as Amazon Timestream store and query data associated with timestamps and trend lines, such as IoT readings. In-memory services such as Amazon ElastiCache provide a caching layer with very fast reads in front of a primary database.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/microservices-on-aws.html",
+          "title": "Implementing Microservices on AWS - Implementing Microservices on AWS"
+        }
+      ]
+    }
+  ]
+}

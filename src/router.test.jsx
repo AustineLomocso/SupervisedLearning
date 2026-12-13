@@ -24,7 +24,7 @@ describe('routes', () => {
   })
 
   it.each([
-    '/saa-c03',
+    '/sap-c02',
     '/clf-c02/nope',
     '/clf-c02/d/9',
     '/clf-c02/s/9.9',

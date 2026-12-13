@@ -1,0 +1,900 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "3.4",
+  "items": [
+    {
+      "id": "saa-c03-3.4-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A retailer runs a web API on Amazon EC2. Requests that carry the header X-Client-Type: mobile must go to one group of instances, and all other requests to a second group. Which load balancer type supports this routing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Network Load Balancer with a TCP listener",
+          "correct": false,
+          "rationale": "A Network Load Balancer works at Layer 4 and selects targets with a flow hash. It cannot read HTTP headers."
+        },
+        {
+          "id": "b",
+          "text": "Application Load Balancer with rules",
+          "correct": true,
+          "rationale": "Correct. An Application Load Balancer works at Layer 7 and its listener rules can route on HTTP headers to different target groups."
+        },
+        {
+          "id": "c",
+          "text": "Gateway Load Balancer with GENEVE",
+          "correct": false,
+          "rationale": "A Gateway Load Balancer distributes IP traffic to inline virtual appliances. It does not inspect HTTP headers to pick application targets."
+        },
+        {
+          "id": "d",
+          "text": "Classic Load Balancer with an HTTP listener",
+          "correct": false,
+          "rationale": "A Classic Load Balancer is a legacy option without header-based routing rules or multiple target groups."
+        }
+      ],
+      "explanation": "Application Load Balancers operate at Layer 7. When a request arrives, the load balancer node evaluates listener rules in priority order, and a rule can match on HTTP headers or paths and forward to a specific target group. Network Load Balancers operate at Layer 4 and choose a target per connection from protocol, addresses, ports and sequence number, so they never look at HTTP content. Choose an ALB whenever routing depends on what is inside the HTTP request.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/elasticloadbalancing/features/",
+          "title": "Network Traffic Distribution – Elastic Load Balancing – Amazon Web Services"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html",
+          "title": "How Elastic Load Balancing works - Elastic Load Balancing"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A logistics company runs a UDP telemetry service on EC2 instances in two Availability Zones of one Region. Its customers' firewalls permit outbound traffic only to fixed IP addresses that never change. The service needs very high throughput. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Application Load Balancer with a UDP listener",
+          "correct": false,
+          "rationale": "Application Load Balancers support HTTP, HTTPS and gRPC listeners, not UDP, and they do not offer static IP addresses."
+        },
+        {
+          "id": "b",
+          "text": "A Classic Load Balancer with an Elastic IP address",
+          "correct": false,
+          "rationale": "Classic Load Balancers do not support UDP listeners or Elastic IP addresses."
+        },
+        {
+          "id": "c",
+          "text": "A Network Load Balancer with an Elastic IP per zone",
+          "correct": true,
+          "rationale": "Correct. A Network Load Balancer supports UDP, has a static IP per Availability Zone, and can use an Elastic IP address in each zone."
+        },
+        {
+          "id": "d",
+          "text": "A Gateway Load Balancer with endpoints in each zone",
+          "correct": false,
+          "rationale": "A Gateway Load Balancer inserts virtual appliances into traffic paths. It is not a front end that clients call on a fixed address."
+        }
+      ],
+      "explanation": "Network Load Balancers operate at Layer 4 and support TCP, UDP and TLS listeners. Elastic Load Balancing creates a network interface for each enabled Availability Zone with a static IP address, and you can associate one Elastic IP address with each of them when you create the load balancer. That makes NLBs the usual answer when clients must allowlist fixed addresses or when extreme performance is required. Application Load Balancers resolve to changing node addresses and handle only HTTP-based protocols.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/elasticloadbalancing/features/",
+          "title": "Network Traffic Distribution – Elastic Load Balancing – Amazon Web Services"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html",
+          "title": "How Elastic Load Balancing works - Elastic Load Balancing"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A security team must send all traffic entering a VPC through a fleet of third-party virtual firewall appliances. The fleet must scale out, unhealthy appliances must be bypassed, and every packet of a flow must reach the same appliance. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deploy the appliances behind a Gateway Load Balancer",
+          "correct": true,
+          "rationale": "Correct. A Gateway Load Balancer is reached through route table entries, uses a 5-tuple flow hash to keep a flow on one appliance, and routes only to healthy appliances."
+        },
+        {
+          "id": "b",
+          "text": "Deploy the appliances behind an Application Load Balancer",
+          "correct": false,
+          "rationale": "An Application Load Balancer terminates HTTP requests for application targets. It cannot transparently pass all IP traffic through appliances."
+        },
+        {
+          "id": "c",
+          "text": "Deploy the appliances behind a Classic Load Balancer",
+          "correct": false,
+          "rationale": "A Classic Load Balancer is a legacy proxy for TCP and HTTP. It is not designed to insert appliances into the network path."
+        },
+        {
+          "id": "d",
+          "text": "Register the appliances in a Route 53 multivalue record",
+          "correct": false,
+          "rationale": "Multivalue answer routing only returns DNS records. It cannot force traffic that enters the VPC to pass through the appliances."
+        }
+      ],
+      "explanation": "Gateway Load Balancers combine a Layer 3 gateway with Layer 4 load balancing. They are reached through a route table entry, so traffic is steered through them by routing rather than by clients calling a DNS name. Each load balancer node picks an appliance with a 5-tuple flow hash, keeps all packets of a flow on that appliance, and exchanges traffic with appliances using the GENEVE protocol on port 6081. New flows go only to healthy appliances, which lets the firewall fleet scale and fail safely.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html",
+          "title": "How Elastic Load Balancing works - Elastic Load Balancing"
+        },
+        {
+          "url": "https://aws.amazon.com/elasticloadbalancing/features/",
+          "title": "Network Traffic Distribution – Elastic Load Balancing – Amazon Web Services"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A Network Load Balancer has two enabled Availability Zones. Zone A has 2 registered targets and Zone B has 6. Client traffic reaches both load balancer nodes equally, and the targets in Zone A are overloaded. Which change spreads the load evenly across all eight targets?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Turn on sticky sessions for the target group",
+          "correct": false,
+          "rationale": "Stickiness keeps a client on the same target. It does not change how much traffic each zone's targets receive."
+        },
+        {
+          "id": "b",
+          "text": "Start a zonal shift away from Zone A",
+          "correct": false,
+          "rationale": "A zonal shift stops traffic to Zone A entirely, so its two targets would serve nothing instead of sharing the load."
+        },
+        {
+          "id": "c",
+          "text": "Raise the target group's deregistration delay",
+          "correct": false,
+          "rationale": "Deregistration delay only controls how long in-flight connections drain from a removed target."
+        },
+        {
+          "id": "d",
+          "text": "Turn on cross-zone load balancing for the NLB",
+          "correct": true,
+          "rationale": "Correct. With cross-zone load balancing, each node distributes its traffic across targets in all enabled zones, so each of the eight targets gets an equal share."
+        }
+      ],
+      "explanation": "Each load balancer node receives a share of client traffic. Without cross-zone load balancing, a node sends its share only to targets in its own Availability Zone, so a zone with fewer targets gives each of them a larger share. In this case each Zone A target would get a quarter of all traffic. Cross-zone load balancing is disabled by default for Network and Gateway Load Balancers and can be turned on at any time. For Application Load Balancers it is always enabled at the load balancer level.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html",
+          "title": "How Elastic Load Balancing works - Elastic Load Balancing"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A company deploys a new version of its website as a separate stack behind its own load balancer. It wants Amazon Route 53 to send a small, fixed share of users to the new stack and the rest to the current stack. Which routing policy should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Failover routing policy",
+          "correct": false,
+          "rationale": "Failover routing is for active-passive setups. All traffic goes to the primary until it fails."
+        },
+        {
+          "id": "b",
+          "text": "Latency routing policy",
+          "correct": false,
+          "rationale": "Latency routing chooses the Region with the best latency for each user. It cannot split traffic by a chosen percentage."
+        },
+        {
+          "id": "c",
+          "text": "Weighted routing policy",
+          "correct": true,
+          "rationale": "Correct. Weighted routing sends traffic to multiple resources in proportions that you specify."
+        },
+        {
+          "id": "d",
+          "text": "Simple routing policy",
+          "correct": false,
+          "rationale": "Simple routing is for a single resource that performs a function for the domain. It offers no proportional split."
+        }
+      ],
+      "explanation": "Amazon Route 53 routing policies decide how it answers DNS queries. Weighted routing assigns each record a weight, and Route 53 returns records in proportion to those weights, which suits gradual releases and testing a new stack with a small share of users. Failover routing is active-passive, latency routing picks the Region with the lowest latency, geolocation routes by user location, and multivalue answer returns up to eight healthy records at random.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
+          "title": "Choosing a routing policy - Amazon Route 53"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A company is building a network in which dozens of VPCs and two on-premises data centers must all reach each other through a single Regional hub that has its own route tables. Which AWS service provides this hub?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Transit Gateway",
+          "correct": true,
+          "rationale": "Correct. A transit gateway is a Regional network transit hub that interconnects VPCs and on-premises networks through attachments and route tables."
+        },
+        {
+          "id": "b",
+          "text": "VPC peering",
+          "correct": false,
+          "rationale": "A peering connection links exactly two VPCs. It is not a hub and does not attach on-premises networks."
+        },
+        {
+          "id": "c",
+          "text": "AWS PrivateLink",
+          "correct": false,
+          "rationale": "PrivateLink exposes individual services through VPC endpoints. It does not route between whole networks."
+        },
+        {
+          "id": "d",
+          "text": "An internet gateway",
+          "correct": false,
+          "rationale": "An internet gateway connects one VPC to the internet. It does not interconnect VPCs or data centers."
+        }
+      ],
+      "explanation": "AWS Transit Gateway is a network transit hub that acts as a Regional virtual router. You attach VPCs, VPN connections, Direct Connect gateways and peering connections to other transit gateways. Each attachment is associated with one transit gateway route table, and VPNs and Direct Connect gateways can propagate routes dynamically. Inter-Region peering between transit gateways extends the design globally. A hub avoids building and maintaining a separate connection between every pair of networks.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+          "title": "What is AWS Transit Gateway for Amazon VPC? - Amazon VPC"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A software vendor hosts a payments API behind a Network Load Balancer in its own AWS account. A customer's workloads in private subnets must call only that API, without an internet gateway or NAT device and without opening routes to the rest of the vendor's network. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a VPC peering connection between the two VPCs",
+          "correct": false,
+          "rationale": "Peering lets instances in both VPCs communicate as if on the same network, which exposes far more than the single API."
+        },
+        {
+          "id": "b",
+          "text": "Create an interface endpoint to the vendor's service",
+          "correct": true,
+          "rationale": "Correct. PrivateLink connects the VPC privately to one endpoint service, with no internet gateway, NAT, VPN or peering needed."
+        },
+        {
+          "id": "c",
+          "text": "Create a Site-to-Site VPN between the two VPCs",
+          "correct": false,
+          "rationale": "A VPN joins whole networks and needs gateways at each end. It does not limit access to one service."
+        },
+        {
+          "id": "d",
+          "text": "Add a NAT gateway and call the vendor's public endpoint",
+          "correct": false,
+          "rationale": "This sends traffic out to the internet through a NAT device, which the requirements rule out."
+        }
+      ],
+      "explanation": "AWS PrivateLink lets a provider publish a VPC endpoint service, commonly fronted by a Network Load Balancer, and lets consumers in other accounts reach it through interface VPC endpoints in their own subnets. Traffic does not need an internet gateway, NAT device, public IP address, Direct Connect or VPN. Because consumers reach only the published service, PrivateLink is the choice when one service must be shared without joining the networks, as VPC peering or a VPN would.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html",
+          "title": "What is AWS PrivateLink? - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html",
+          "title": "What is VPC peering? - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A company has one VPC in each of two AWS Regions, with non-overlapping CIDR blocks. Only these two VPCs will ever connect. Traffic between them must use private IP addresses and stay on the AWS backbone. The design must avoid hourly attachment charges and any single point of failure. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attach both VPCs to peered transit gateways",
+          "correct": false,
+          "rationale": "This works, but transit gateways charge for each attachment every hour, which the requirements exclude."
+        },
+        {
+          "id": "b",
+          "text": "Run a software VPN appliance in each VPC",
+          "correct": false,
+          "rationale": "Self-managed VPN instances are single points of failure and bandwidth bottlenecks unless you build redundancy yourself."
+        },
+        {
+          "id": "c",
+          "text": "Add a custom routing accelerator in front of both",
+          "correct": false,
+          "rationale": "Global Accelerator routes internet users to endpoints. It does not provide private VPC-to-VPC connectivity."
+        },
+        {
+          "id": "d",
+          "text": "Create an inter-Region VPC peering connection",
+          "correct": true,
+          "rationale": "Correct. Inter-Region peering keeps traffic private on the AWS backbone, costs nothing to create, and has no single point of failure."
+        }
+      ],
+      "explanation": "A VPC peering connection uses the existing VPC infrastructure: it is neither a gateway nor a VPN connection, so it has no single point of failure or bandwidth bottleneck. Inter-Region peering traffic uses private IP addresses, is encrypted, and never crosses the public internet. Creating a peering connection is free; you pay only for data transfer across zones or Regions. Transit gateways also connect Regions through peering but add hourly attachment charges, which makes them better suited to many VPCs than to a single pair.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html",
+          "title": "What is VPC peering? - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+          "title": "What is AWS Transit Gateway for Amazon VPC? - Amazon VPC"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A bank connects its data center to a VPC over AWS Direct Connect. A new compliance rule requires that this traffic be encrypted in transit while it continues to use the private Direct Connect path. Which connectivity option meets the requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Client VPN on each on-premises server",
+          "correct": false,
+          "rationale": "Client VPN is for software remote access by individual users, not for site-to-site traffic over Direct Connect."
+        },
+        {
+          "id": "b",
+          "text": "A Direct Connect gateway for the VPC",
+          "correct": false,
+          "rationale": "A Direct Connect gateway lets one connection reach several VPCs. It does not add an encryption layer."
+        },
+        {
+          "id": "c",
+          "text": "AWS Site-to-Site VPN over Direct Connect",
+          "correct": true,
+          "rationale": "Correct. Combining Direct Connect with Site-to-Site VPN gives a private, encrypted connection from the remote network to the VPC."
+        },
+        {
+          "id": "d",
+          "text": "An interface VPC endpoint for the data center",
+          "correct": false,
+          "rationale": "Interface endpoints give a VPC private access to services. They do not encrypt a hybrid network link."
+        }
+      ],
+      "explanation": "The Amazon VPC connectivity options whitepaper describes Direct Connect as a private, logical connection from a remote network to a VPC. When the traffic must also be encrypted, it lists Direct Connect plus Site-to-Site VPN, which runs managed IPsec tunnels over the Direct Connect path to give a private, encrypted connection. The same pattern can terminate on a transit gateway when many VPCs are involved. Client VPN serves individual remote users, not data centers.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/introduction.html",
+          "title": "Introduction - Amazon Virtual Private Cloud Connectivity Options"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A retail chain has a dozen branch offices, each with its own Site-to-Site VPN connection to the same AWS virtual private gateway. The branches now need to exchange traffic with one another through AWS in a hub-and-spoke model. Which option is designed for this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Site-to-Site VPN CloudHub",
+          "correct": true,
+          "rationale": "Correct. VPN CloudHub uses AWS as the hub in a hub-and-spoke model for connecting remote branch offices."
+        },
+        {
+          "id": "b",
+          "text": "AWS Client VPN endpoints",
+          "correct": false,
+          "rationale": "Client VPN connects individual software clients to a VPC, not whole branch networks to each other."
+        },
+        {
+          "id": "c",
+          "text": "VPC peering between the branch offices",
+          "correct": false,
+          "rationale": "VPC peering connects VPCs to each other. Branch offices are on-premises networks, not VPCs."
+        },
+        {
+          "id": "d",
+          "text": "AWS Global Accelerator",
+          "correct": false,
+          "rationale": "Global Accelerator improves internet users' path to application endpoints. It does not route traffic between branch networks."
+        }
+      ],
+      "explanation": "The connectivity options whitepaper lists Site-to-Site VPN CloudHub for establishing a hub-and-spoke model that connects remote branch offices. Each branch keeps its VPN connection to AWS, and AWS acts as the hub so branches can reach each other as well as the VPC. For larger designs that span many VPCs, the transit gateway with Site-to-Site VPN option provides a Regional network hub, and AWS Cloud WAN manages a global wide area network.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/introduction.html",
+          "title": "Introduction - Amazon Virtual Private Cloud Connectivity Options"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A solutions architect is creating a VPC that must hold as many IPv4 addresses as possible in its primary CIDR block. What is the largest block size the architect can specify?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A /8 netmask",
+          "correct": false,
+          "rationale": "A /8 block is far larger than the VPC maximum, so AWS will not accept it."
+        },
+        {
+          "id": "b",
+          "text": "A /12 netmask",
+          "correct": false,
+          "rationale": "A /12 block exceeds the largest size a VPC CIDR block can have."
+        },
+        {
+          "id": "c",
+          "text": "A /16 netmask",
+          "correct": true,
+          "rationale": "Correct. VPC IPv4 CIDR blocks range from /16, with 65,536 addresses, down to /28."
+        },
+        {
+          "id": "d",
+          "text": "A /20 netmask",
+          "correct": false,
+          "rationale": "A /20 block is valid, but it is smaller than the /16 maximum."
+        }
+      ],
+      "explanation": "Every VPC needs an IPv4 CIDR block between a /16 netmask (65,536 addresses) and a /28 netmask (16 addresses). AWS recommends a range from the private RFC 1918 space. You cannot resize a block after you create it. If a VPC later needs more space, you associate additional non-overlapping secondary CIDR blocks or IPv6 blocks. Choosing a generous primary block up front reduces rework as the network grows.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html",
+          "title": "VPC CIDR blocks - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A company will create eight VPCs over the next year. All of them will connect to its data center through one Direct Connect gateway, and some will later be peered. How should the architect assign IPv4 CIDR blocks so the network can grow without rework?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give every VPC the identical 10.0.0.0/16 block",
+          "correct": false,
+          "rationale": "VPCs associated with one Direct Connect gateway must not overlap, and overlapping VPCs cannot be peered."
+        },
+        {
+          "id": "b",
+          "text": "Give each VPC its own non-overlapping block",
+          "correct": true,
+          "rationale": "Correct. Unique ranges keep every VPC routable through the Direct Connect gateway and leave peering possible later."
+        },
+        {
+          "id": "c",
+          "text": "Give each VPC a block in 172.17.0.0/16",
+          "correct": false,
+          "rationale": "Some AWS services use 172.17.0.0/16, so AWS advises against it, and carving all VPCs from it leaves little room."
+        },
+        {
+          "id": "d",
+          "text": "Give each VPC the smallest /28 block",
+          "correct": false,
+          "rationale": "A /28 holds only 16 addresses and cannot be enlarged, so it blocks growth rather than enabling it."
+        }
+      ],
+      "explanation": "When several VPCs connect through a Direct Connect gateway, their CIDR blocks must not overlap, and a peering request between VPCs with overlapping blocks fails. Because a CIDR block cannot be resized after creation, plan an address scheme early: give each VPC its own range of a useful size from the private RFC 1918 space, and avoid ranges that AWS services use, such as 172.17.0.0/16. Secondary blocks can be added later only if they also avoid overlap.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html",
+          "title": "VPC CIDR blocks - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "To scale beyond its IPv4 address plan, a company adds an IPv6 CIDR block to its VPC and gives instances IPv6 addresses. The instances must start outbound IPv6 connections to the internet, but the internet must not be able to start connections to them. What should the architect add?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A NAT gateway in a public subnet",
+          "correct": false,
+          "rationale": "A NAT device maps private IPv4 addresses to a public IPv4 address. It is the IPv4 answer, not the IPv6 one."
+        },
+        {
+          "id": "b",
+          "text": "An internet gateway with an IPv6 route",
+          "correct": false,
+          "rationale": "An internet gateway allows IPv6 traffic in both directions, so the internet could start connections."
+        },
+        {
+          "id": "c",
+          "text": "A VPC peering connection for IPv6",
+          "correct": false,
+          "rationale": "Peering connects two VPCs privately. It provides no path to the internet."
+        },
+        {
+          "id": "d",
+          "text": "An egress-only internet gateway",
+          "correct": true,
+          "rationale": "Correct. An egress-only internet gateway lets instances start outbound IPv6 connections while blocking inbound ones."
+        }
+      ],
+      "explanation": "Adding IPv6 is one way to expand a VPC's addressing. IPv6 traffic is separate from IPv4 traffic, so route tables need their own IPv6 routes. An internet gateway gives two-way IPv6 internet access. An egress-only internet gateway allows instances to initiate outbound IPv6 connections only, which is the IPv6 equivalent of keeping instances unreachable from the internet. For IPv4, a NAT device in a public subnet plays that role.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html",
+          "title": "How Amazon VPC works - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A game studio must run its EC2 game servers physically close to players in one large metropolitan area that is far from the nearest AWS Region, to give them the lowest possible latency. Which AWS offering should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An extra Availability Zone in the parent Region",
+          "correct": false,
+          "rationale": "Availability Zones sit inside the Region, which is far from the players, so latency would not improve."
+        },
+        {
+          "id": "b",
+          "text": "AWS Local Zones",
+          "correct": true,
+          "rationale": "Correct. Local Zones place compute, storage and databases close to large population centers for low-latency apps such as real-time gaming."
+        },
+        {
+          "id": "c",
+          "text": "An AWS Global Accelerator standard accelerator",
+          "correct": false,
+          "rationale": "Global Accelerator improves the network path, but the servers would still run in the distant Region."
+        },
+        {
+          "id": "d",
+          "text": "A Route 53 latency routing policy",
+          "correct": false,
+          "rationale": "Latency routing chooses among existing Regions. It cannot place servers closer than the nearest Region."
+        }
+      ],
+      "explanation": "AWS Local Zones extend a Region by placing compute, storage, database and other select services close to large population and industry centers. They suit applications that need very low latency to nearby users, such as real-time gaming, live streaming, AR/VR and virtual workstations. They also help with hybrid migrations and local data residency rules. There is no charge to enable a Local Zone; you pay for the resources you deploy there.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/local-zones/latest/ug/what-is-aws-local-zones.html",
+          "title": "What is AWS Local Zones? - AWS Local Zones"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "An application tier runs on EC2 instances in private subnets of a VPC that has an internet gateway. The instances must download OS patches from the internet, but nothing on the internet may start connections to them. Where should the architect place resources?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Put a NAT gateway in a public subnet and route private subnets to it",
+          "correct": true,
+          "rationale": "Correct. A NAT device in a public subnet lets private instances start outbound IPv4 connections and blocks unsolicited inbound ones."
+        },
+        {
+          "id": "b",
+          "text": "Give the instances public IPs and route their subnets to the gateway",
+          "correct": false,
+          "rationale": "This turns the subnets into public subnets and exposes the instances to inbound connections."
+        },
+        {
+          "id": "c",
+          "text": "Put an egress-only internet gateway in the private subnets' route table",
+          "correct": false,
+          "rationale": "Egress-only internet gateways handle IPv6 traffic only. Instances using private IPv4 addresses need NAT."
+        },
+        {
+          "id": "d",
+          "text": "Move the instances to a default subnet of the default VPC",
+          "correct": false,
+          "rationale": "Default subnets are public and give instances public IPv4 addresses, which exposes them to the internet."
+        }
+      ],
+      "explanation": "Instances in private subnets have only private IPv4 addresses. To let them initiate outbound connections without accepting unsolicited inbound traffic, place a NAT device with an Elastic IP address in a public subnet whose route table points to the internet gateway, and route the private subnets' internet-bound traffic to the NAT device. NAT maps many private addresses to one public address. This keeps application and database tiers private while still allowing updates.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html",
+          "title": "How Amazon VPC works - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A company runs identical stacks in three AWS Regions. It wants Amazon Route 53 to send each user to the Region that gives that user the lowest measured network delay, regardless of which country the user is in. There are no data residency rules. Which routing policy should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Geolocation routing",
+          "correct": false,
+          "rationale": "Geolocation routes by the user's location, such as country, which may not match the lowest-latency Region."
+        },
+        {
+          "id": "b",
+          "text": "Geoproximity routing",
+          "correct": false,
+          "rationale": "Geoproximity routes by the location of resources, with optional shifting. It is based on distance, not measured latency."
+        },
+        {
+          "id": "c",
+          "text": "Failover routing",
+          "correct": false,
+          "rationale": "Failover routing is active-passive. It would send everyone to one primary Region."
+        },
+        {
+          "id": "d",
+          "text": "Latency routing",
+          "correct": true,
+          "rationale": "Correct. Latency routing is for resources in multiple Regions when traffic should go to the Region with the best latency."
+        }
+      ],
+      "explanation": "Route 53 offers several location-aware policies, and the wording decides between them. Latency routing sends users to the AWS Region that provides the best latency. Geolocation routing uses the user's location, which suits localized content or legal restrictions. Geoproximity routing uses the location of your resources and can shift traffic between them. IP-based routing uses the source IP addresses you supply. When the requirement is lowest delay rather than a geographic rule, choose latency routing.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
+          "title": "Choosing a routing policy - Amazon Route 53"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0017",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A company is designing a two-tier web application in a VPC. Web servers must accept requests from the internet. Application servers must receive requests only from the web servers, and no instance in either tier should need a public IP address. Which two steps should the architect take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Register the web servers with an internet-facing load balancer",
+          "correct": true,
+          "rationale": "Correct. Internet-facing load balancer nodes have public IPs and forward requests to targets on their private IPs."
+        },
+        {
+          "id": "b",
+          "text": "Give each application server an Elastic IP address",
+          "correct": false,
+          "rationale": "Public addresses would expose the application tier, which must be reachable only from the web tier."
+        },
+        {
+          "id": "c",
+          "text": "Register both tiers with one shared internet-facing load balancer",
+          "correct": false,
+          "rationale": "This would let internet clients reach the application servers directly."
+        },
+        {
+          "id": "d",
+          "text": "Register the application servers with an internal load balancer",
+          "correct": true,
+          "rationale": "Correct. Internal load balancer nodes have only private IPs, so only clients with access to the VPC, such as the web servers, can reach them."
+        },
+        {
+          "id": "e",
+          "text": "Route the application subnets to the internet gateway",
+          "correct": false,
+          "rationale": "A route to the internet gateway makes those subnets public, which is the opposite of the requirement."
+        }
+      ],
+      "explanation": "Elastic Load Balancing supports multi-tier designs with two schemes. An internet-facing load balancer has public node addresses and accepts requests from the internet. An internal load balancer has only private node addresses, so only clients with access to the VPC can use it. Both reach their targets on private IP addresses, so no tier needs public IPs. The web servers sit behind the internet-facing load balancer and call the internal load balancer, which spreads requests across the application servers.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html",
+          "title": "How Elastic Load Balancing works - Elastic Load Balancing"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0018",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A VPC was created with the primary CIDR block 10.20.0.0/16, and its subnets have used almost every address. The company needs room for more subnets in the same VPC without recreating it. Which two actions are valid?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Resize the primary block from /16 to /15",
+          "correct": false,
+          "rationale": "An existing CIDR block cannot be enlarged, and /16 is already the largest size allowed."
+        },
+        {
+          "id": "b",
+          "text": "Associate 10.21.0.0/16 as a secondary block",
+          "correct": true,
+          "rationale": "Correct. A non-overlapping secondary block from the same 10.0.0.0/8 range is permitted and adds a local route automatically."
+        },
+        {
+          "id": "c",
+          "text": "Associate 192.168.0.0/16 as a secondary block",
+          "correct": false,
+          "rationale": "A VPC whose existing block is in 10.0.0.0/8 cannot add blocks from the other RFC 1918 ranges, such as 192.168.0.0/16."
+        },
+        {
+          "id": "d",
+          "text": "Replace the primary block with a larger range",
+          "correct": false,
+          "rationale": "The primary CIDR block cannot be disassociated from the VPC."
+        },
+        {
+          "id": "e",
+          "text": "Associate an Amazon-provided IPv6 CIDR block",
+          "correct": true,
+          "rationale": "Correct. A VPC can add IPv6 CIDR blocks, and new subnets can receive IPv6 ranges from them."
+        }
+      ],
+      "explanation": "VPC CIDR blocks cannot be resized, and the primary block can never be removed. To grow, associate secondary IPv4 blocks between /16 and /28 that do not overlap existing blocks or route destinations. Restrictions apply by range: a VPC in 10.0.0.0/8 may add other 10.x blocks or publicly routable ranges, but not 172.16.0.0/12 or 192.168.0.0/16. A route with target local is added for each new block. You can also associate IPv6 blocks and give subnets IPv6 ranges.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html",
+          "title": "VPC CIDR blocks - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0019",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A media company serves a global audience from AWS. Product images and videos stored in Amazon S3 load slowly for users on other continents. Its TCP streaming-control service runs behind Network Load Balancers in two Regions, and clients need two fixed IP addresses that route them to the nearest healthy Region. Which two solutions meet these needs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cache the S3 media at edge locations with Amazon CloudFront",
+          "correct": true,
+          "rationale": "Correct. CloudFront caches the S3 objects at edge locations near users and routes requests over the AWS backbone."
+        },
+        {
+          "id": "b",
+          "text": "Put the control service behind a Global Accelerator custom routing accelerator",
+          "correct": false,
+          "rationale": "Custom routing accelerators support only VPC subnet endpoints and map users to specific destinations, not the nearest healthy Region."
+        },
+        {
+          "id": "c",
+          "text": "Put the control service behind a Global Accelerator standard accelerator",
+          "correct": true,
+          "rationale": "Correct. A standard accelerator provides two static anycast IPv4 addresses and sends traffic to the nearest healthy NLB endpoint."
+        },
+        {
+          "id": "d",
+          "text": "Publish the control service with a Route 53 multivalue answer record",
+          "correct": false,
+          "rationale": "Multivalue answers return up to eight Regional addresses at random. They give no fixed pair of global IPs and no nearest-Region routing."
+        },
+        {
+          "id": "e",
+          "text": "Copy the images and videos to EC2 instances in an AWS Local Zone",
+          "correct": false,
+          "rationale": "A Local Zone serves one metropolitan area. It would not speed up delivery for a global audience."
+        }
+      ],
+      "explanation": "Two different global services fit two different traffic types. Amazon CloudFront is a content delivery network: it caches objects such as images and video at edge locations and serves repeat requests without returning to the origin. AWS Global Accelerator does not cache. Its standard accelerator gives two static anycast IP addresses and carries TCP or UDP traffic over the AWS global network to the optimal healthy Regional endpoint, such as a Network Load Balancer. Custom routing accelerators are for mapping users to specific instances.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+          "title": "What is Amazon CloudFront? - Amazon CloudFront"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html",
+          "title": "What is AWS Global Accelerator? - AWS Global Accelerator"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.4-0020",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A company is growing its network around AWS Transit Gateway so that new networks can be added without new point-to-point links. Which three resources can be attached directly to a transit gateway?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An internet gateway",
+          "correct": false,
+          "rationale": "An internet gateway attaches to a single VPC. It is not a transit gateway attachment type."
+        },
+        {
+          "id": "b",
+          "text": "A VPC",
+          "correct": true,
+          "rationale": "Correct. One or more VPCs can be attached to a transit gateway."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon S3 bucket in the same Region",
+          "correct": false,
+          "rationale": "S3 buckets are storage resources, not networks, and cannot be transit gateway attachments."
+        },
+        {
+          "id": "d",
+          "text": "A Site-to-Site VPN connection",
+          "correct": true,
+          "rationale": "Correct. A VPN connection can attach to a transit gateway, and routes reach on-premises routers through BGP."
+        },
+        {
+          "id": "e",
+          "text": "A Direct Connect gateway",
+          "correct": true,
+          "rationale": "Correct. A Direct Connect gateway is a supported transit gateway attachment."
+        },
+        {
+          "id": "f",
+          "text": "An Application Load Balancer",
+          "correct": false,
+          "rationale": "A load balancer runs inside a VPC's subnets. It cannot be attached to a transit gateway."
+        }
+      ],
+      "explanation": "Transit gateway attachments include VPCs, VPN connections, Direct Connect gateways, peering connections with other transit gateways, Connect attachments for SD-WAN appliances, and Client VPN endpoints. Each attachment is associated with one transit gateway route table. VPNs and Direct Connect gateways exchange routes with on-premises routers over BGP, while VPCs need static routes that point to the transit gateway. This hub-and-spoke model scales better than adding a separate connection for every pair of networks.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+          "title": "What is AWS Transit Gateway for Amazon VPC? - Amazon VPC"
+        }
+      ]
+    }
+  ]
+}

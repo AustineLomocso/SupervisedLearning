@@ -4,6 +4,16 @@ export const MIN_SPREAD_SIZE = 40
 /** No objective may hold more than this share of a task's questions. */
 export const MAX_OBJECTIVE_SHARE = 0.4
 
+/**
+ * The largest share one objective may hold. A task with only one or two objectives cannot
+ * keep every objective at 40% or less, so it gets an even share plus ten points instead.
+ * @param {number} objectiveCount how many objectives the blueprint lists for the task
+ * @returns {number}
+ */
+export function maxObjectiveShare(objectiveCount) {
+  return objectiveCount > 2 ? MAX_OBJECTIVE_SHARE : 1 / Math.max(objectiveCount, 1) + 0.1
+}
+
 /** Every objective needs at least this many questions. */
 export const MIN_PER_OBJECTIVE = 2
 
@@ -23,6 +33,7 @@ export function objectiveSpreadIssues(items, objectiveCount) {
   if (untagged > 0) issues.push(`${untagged} active items have no objective tag`)
   if (items.length < MIN_SPREAD_SIZE) return issues
 
+  const maxShare = maxObjectiveShare(objectiveCount)
   const counts = Array.from({ length: objectiveCount }, () => 0)
   for (const item of tagged) {
     if (item.objective !== undefined && item.objective < objectiveCount) counts[item.objective] += 1
@@ -32,10 +43,10 @@ export function objectiveSpreadIssues(items, objectiveCount) {
       issues.push(
         `objective ${objective} has ${count} question${count === 1 ? '' : 's'}; every objective needs at least ${MIN_PER_OBJECTIVE}`,
       )
-    } else if (count / items.length > MAX_OBJECTIVE_SHARE) {
+    } else if (count / items.length > maxShare) {
       const percent = Math.round((count / items.length) * 100)
       issues.push(
-        `objective ${objective} has ${count} of ${items.length} questions (${percent}%); keep it to ${MAX_OBJECTIVE_SHARE * 100}% or less`,
+        `objective ${objective} has ${count} of ${items.length} questions (${percent}%); keep it to ${Math.round(maxShare * 100)}% or less`,
       )
     }
   })

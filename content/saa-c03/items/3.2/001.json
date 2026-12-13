@@ -1,0 +1,900 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "3.2",
+  "items": [
+    {
+      "id": "saa-c03-3.2-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "An order-intake web tier must hand each order to a pool of back-end workers. Orders must be stored durably until a worker pulls one, and the two tiers must scale separately. The company has no existing message broker. Which AWS service fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon SNS topics with email subscribers",
+          "correct": false,
+          "rationale": "SNS pushes each message to every subscriber. It does not hold orders until a worker chooses to pull one."
+        },
+        {
+          "id": "b",
+          "text": "Amazon SQS standard queue for the orders",
+          "correct": true,
+          "rationale": "SQS is a hosted, durable queue that decouples producers from consumers, so each tier can scale on its own."
+        },
+        {
+          "id": "c",
+          "text": "Amazon MQ broker running Apache ActiveMQ",
+          "correct": false,
+          "rationale": "Amazon MQ is recommended for migrating applications from existing brokers. This company has none, so SQS is simpler."
+        },
+        {
+          "id": "d",
+          "text": "An Amazon EC2 Auto Scaling lifecycle hook",
+          "correct": false,
+          "rationale": "A lifecycle hook pauses instance launch or termination. It does not store or deliver application messages."
+        }
+      ],
+      "explanation": "Amazon SQS provides a secure, durable and available hosted queue for integrating and decoupling components. Producers send messages, the queue stores them redundantly across servers, and consumers pull them when ready, so a slow or busy consumer never blocks the producer. Because the tiers only share the queue, each can be scaled on its own metric. Amazon SNS is a publish-subscribe service that pushes to subscribers, and AWS recommends Amazon MQ mainly when migrating from an existing broker that needs protocols such as AMQP or MQTT.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0002",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A photo-sharing site runs on EC2 instances behind an Application Load Balancer. Each upload is resized and watermarked inside the HTTP request, so uploads take many seconds and page requests queue up behind them. The company wants the web tier to respond at once and the processing capacity to grow and shrink on its own. Which actions meet these goals?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the web tier to a larger compute optimized instance type",
+          "correct": false,
+          "rationale": "A bigger instance still does the processing inside the request, so users keep waiting and the tiers still scale together."
+        },
+        {
+          "id": "b",
+          "text": "Have the web tier send a job message to an Amazon SQS queue",
+          "correct": true,
+          "rationale": "Queuing the job lets the web tier return immediately and buffers work until a worker is free."
+        },
+        {
+          "id": "c",
+          "text": "Launch the web instances into a cluster placement group",
+          "correct": false,
+          "rationale": "Cluster placement lowers node-to-node latency. It does not remove slow processing from the request path."
+        },
+        {
+          "id": "d",
+          "text": "Add a scheduled action that doubles the web tier every evening",
+          "correct": false,
+          "rationale": "A fixed schedule adds web capacity but leaves processing in the request and does not track the real backlog."
+        },
+        {
+          "id": "e",
+          "text": "Run worker instances that scale on queue backlog per instance",
+          "correct": true,
+          "rationale": "A separate worker group scaled on queue backlog grows and shrinks with the waiting work, independent of the web tier."
+        }
+      ],
+      "explanation": "Slow work inside a synchronous request ties up web servers and makes every user wait. Decoupling moves that work behind a queue: the web tier writes a message to Amazon SQS and responds, and a separate fleet of workers reads and processes messages. The worker fleet can then scale on its own signal. AWS recommends a target tracking policy on backlog per instance, which is the number of messages available divided by the number of InService instances, so capacity follows the work waiting in the queue.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html",
+          "title": "Scaling policy based on Amazon SQS - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A worker in an Auto Scaling group receives a message from an Amazon SQS queue. Before it deletes the message, the group scales in and terminates that instance. What happens to the unfinished message?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is deleted along with the terminated instance",
+          "correct": false,
+          "rationale": "The message lives in the queue, not on the instance. Terminating the worker does not delete it."
+        },
+        {
+          "id": "b",
+          "text": "It moves at once to a dead-letter queue for review",
+          "correct": false,
+          "rationale": "A dead-letter queue receives messages only after repeated failed receives under a redrive policy, not on a single termination."
+        },
+        {
+          "id": "c",
+          "text": "Auto Scaling waits until the worker deletes the message",
+          "correct": false,
+          "rationale": "Auto Scaling does not track SQS messages. Without extra configuration it can terminate a busy worker."
+        },
+        {
+          "id": "d",
+          "text": "It returns to the queue for another worker to process",
+          "correct": true,
+          "rationale": "A received message stays hidden only for the visibility timeout. If it is not deleted, it becomes available to other consumers again."
+        }
+      ],
+      "explanation": "When a consumer receives an SQS message, the message stays in the queue but is hidden from other receive requests for the visibility timeout. The consumer deletes it after successful processing. If the consumer disappears first, for example because Auto Scaling terminated the instance, the message is never deleted and becomes visible again for another worker. This is why queue-based designs tolerate scale-in: unprocessed work is returned to the queue rather than lost, although long jobs may be repeated.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html",
+          "title": "Scaling policy based on Amazon SQS - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A rendering service uses EC2 workers in an Auto Scaling group to process jobs from an Amazon SQS queue. Each job takes up to two hours. When the queue drains, scale-in often terminates workers in the middle of a job, and the work is repeated. The group must still scale in when idle. What should the architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Have each worker turn on instance scale-in protection while it processes a job",
+          "correct": true,
+          "rationale": "Workers protected only while busy are skipped during scale-in, and idle workers can still be removed."
+        },
+        {
+          "id": "b",
+          "text": "Disable the scale-in portion of the target tracking policy for the worker group",
+          "correct": false,
+          "rationale": "This stops interrupted jobs but also stops the group from shrinking when idle, which the scenario forbids."
+        },
+        {
+          "id": "c",
+          "text": "Replace the policy with simple scaling and a cooldown of several hours",
+          "correct": false,
+          "rationale": "A long cooldown only delays scaling actions. When scale-in finally happens it can still terminate a busy worker."
+        },
+        {
+          "id": "d",
+          "text": "Launch the workers into a spread placement group across distinct hardware",
+          "correct": false,
+          "rationale": "Spread placement reduces correlated hardware failures. It has no effect on which instance scale-in terminates."
+        }
+      ],
+      "explanation": "Messages that are not processed when an instance terminates return to the queue, which is safe but wasteful for long jobs. For long-running, queue-driven work, AWS suggests instance scale-in protection: the worker sets protection on itself after it takes a job and clears it when the job finishes. Auto Scaling then terminates only idle workers during scale-in. Disabling scale-in or lengthening cooldowns either keeps unneeded capacity or merely postpones the same problem.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html",
+          "title": "Scaling policy based on Amazon SQS - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0005",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An Auto Scaling group runs a stateless web application behind an Application Load Balancer, and load spreads evenly across instances. The team wants a target tracking policy whose metric changes in proportion to the number of instances. Which metrics are suitable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Average CPU utilization of the Auto Scaling group",
+          "correct": true,
+          "rationale": "Average group CPU falls as instances are added when load is spread evenly, so it works for target tracking."
+        },
+        {
+          "id": "b",
+          "text": "Total RequestCount received by the load balancer",
+          "correct": false,
+          "rationale": "The total number of requests does not change when instances are added, so it cannot drive proportional scaling."
+        },
+        {
+          "id": "c",
+          "text": "Latency reported by the load balancer",
+          "correct": false,
+          "rationale": "Latency can rise with load but does not change proportionally with the number of instances."
+        },
+        {
+          "id": "d",
+          "text": "Application Load Balancer request count per target",
+          "correct": true,
+          "rationale": "Requests per target drop as targets are added, which is exactly the proportional behavior target tracking needs."
+        },
+        {
+          "id": "e",
+          "text": "ApproximateNumberOfMessagesVisible on a related queue",
+          "correct": false,
+          "rationale": "Raw queue length does not change in proportion to group size; a backlog per instance metric is needed instead."
+        }
+      ],
+      "explanation": "Target tracking adds or removes capacity so that a metric stays near a target, so the metric must move in proportion to capacity: double the instances and the value should roughly halve. ASGAverageCPUUtilization and ALBRequestCountPerTarget are predefined metrics that behave this way. AWS lists the load balancer RequestCount, the load balancer Latency and the raw SQS ApproximateNumberOfMessagesVisible as metrics that do not work, because they do not change proportionally with the number of instances.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html",
+          "title": "Dynamic scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A queue-processing Auto Scaling group uses target tracking on a backlog per instance metric. Each instance processes a message in an average of 2 seconds, and the business accepts at most 60 seconds of delay before a message is handled. What target value should the policy use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "120 messages per instance",
+          "correct": false,
+          "rationale": "This multiplies latency by processing time. The acceptable backlog is latency divided by processing time."
+        },
+        {
+          "id": "b",
+          "text": "60 messages per instance",
+          "correct": false,
+          "rationale": "This uses the latency figure alone and ignores how long each message takes to process."
+        },
+        {
+          "id": "c",
+          "text": "30 messages per instance",
+          "correct": true,
+          "rationale": "Acceptable backlog per instance is 60 seconds divided by 2 seconds per message, which is 30 messages."
+        },
+        {
+          "id": "d",
+          "text": "2 messages per instance",
+          "correct": false,
+          "rationale": "This uses the processing time alone and would scale out far more than the latency goal requires."
+        }
+      ],
+      "explanation": "For a queue-driven fleet, AWS recommends a target tracking policy on backlog per instance: ApproximateNumberOfMessages divided by the number of InService instances. The target value is the acceptable backlog per instance, which is the longest acceptable latency divided by the average time an instance takes to process one message. Here 60 / 2 gives 30. When the measured backlog per instance rises above 30, the group scales out in proportion; when it falls, it scales in. Metric math can compute the backlog without publishing a custom metric.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html",
+          "title": "Scaling policy based on Amazon SQS - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "An Auto Scaling group has two policies: a target tracking policy on a custom queue metric and a step scaling policy on CPUUtilization. During a spike, both trigger at the same moment. The queue policy calls for adding three instances and the CPU policy calls for adding one. The group is well below its maximum size. What does Amazon EC2 Auto Scaling do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Adds three instances, following the policy that gives the larger capacity",
+          "correct": true,
+          "rationale": "When policies conflict, Auto Scaling chooses the one that results in the largest capacity."
+        },
+        {
+          "id": "b",
+          "text": "Adds four instances, applying the sum of both policy adjustments together",
+          "correct": false,
+          "rationale": "Auto Scaling does not add the adjustments together. It picks a single policy result."
+        },
+        {
+          "id": "c",
+          "text": "Adds one instance, following the step policy because it reacts more quickly",
+          "correct": false,
+          "rationale": "Policy type does not set precedence. The policy giving the most capacity wins."
+        },
+        {
+          "id": "d",
+          "text": "Adds no instances until one of the two policies has finished its cooldown",
+          "correct": false,
+          "rationale": "Simultaneous triggers are resolved immediately by choosing the largest capacity, not by waiting."
+        }
+      ],
+      "explanation": "An Auto Scaling group can have several dynamic scaling policies, such as target tracking and step scaling together. When more than one is ready to act at the same time, Amazon EC2 Auto Scaling chooses the policy that provides the largest capacity, both for scale-out and for scale-in, so it never removes too many instances or adds too few. The result is still limited by the group minimum and maximum. AWS advises caution when mixing target tracking and step policies, because conflicting scale-in actions can cause churn.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html",
+          "title": "Dynamic scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A payroll portal is busy every weekday from 8 AM to 6 PM and nearly idle at night and on weekends. New instances take about 15 minutes to initialize, so the target tracking policy lags behind the morning surge. The team does not want to study traffic graphs or maintain a calendar of capacity changes. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a step scaling policy with larger adjustments for big CPU breaches",
+          "correct": false,
+          "rationale": "Step scaling is still reactive. It acts only after the surge starts, and the long boot time still causes lag."
+        },
+        {
+          "id": "b",
+          "text": "Lower the CPU target value of the existing target tracking policy",
+          "correct": false,
+          "rationale": "A lower target keeps extra capacity all day, raising cost, and is still reactive to the morning surge."
+        },
+        {
+          "id": "c",
+          "text": "Create recurring scheduled actions that raise capacity each weekday",
+          "correct": false,
+          "rationale": "This could work, but someone must analyze the pattern and maintain the schedule, which the team wants to avoid."
+        },
+        {
+          "id": "d",
+          "text": "Add a predictive scaling policy alongside the target tracking policy",
+          "correct": true,
+          "rationale": "Predictive scaling learns the daily pattern from history and launches capacity before the surge, with no schedule to maintain."
+        }
+      ],
+      "explanation": "Predictive scaling analyzes historical load to detect daily or weekly patterns and forecasts capacity, so Amazon EC2 Auto Scaling can launch instances before the expected rise. AWS recommends it for cyclical traffic, recurring on-and-off workloads, and applications that take a long time to initialize. Dynamic policies such as target tracking and step scaling react only after the metric moves. Scheduled scaling also acts in advance, but someone has to review the load pattern and set the times, which predictive scaling avoids.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
+          "title": "Predictive scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html",
+          "title": "Scheduled scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A ticketing company will open sales for a stadium tour at 10:00 AM local time on a single announced date. The web tier has never seen this load, so there is no history of the pattern. The company wants the Auto Scaling group to have extra instances running when sales open. Which approach fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rely on a target tracking policy on average CPU utilization",
+          "correct": false,
+          "rationale": "Target tracking reacts after load arrives, so instances would still be launching when sales open."
+        },
+        {
+          "id": "b",
+          "text": "Schedule a one-time capacity increase before 10:00 AM",
+          "correct": true,
+          "rationale": "A scheduled action sets desired, minimum or maximum capacity at a chosen time, ideal for a known one-off event."
+        },
+        {
+          "id": "c",
+          "text": "Create a predictive scaling policy for the Auto Scaling group",
+          "correct": false,
+          "rationale": "Predictive scaling forecasts from historical daily or weekly patterns. A single new event has no such history."
+        },
+        {
+          "id": "d",
+          "text": "Add a step scaling policy with a large first step adjustment",
+          "correct": false,
+          "rationale": "Step scaling also waits for an alarm breach, so it cannot add capacity before the surge starts."
+        }
+      ],
+      "explanation": "Scheduled scaling changes an Auto Scaling group's desired, minimum or maximum capacity at a date and time you choose, either once or on a recurring cron schedule. It suits predictable load changes, including one-off events with a known start time. The time zone can be UTC or an IANA name such as America/New_York. Dynamic policies can keep running alongside it to handle anything the schedule did not anticipate, within the limits the scheduled action sets. Predictive scaling needs historical patterns to forecast from.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html",
+          "title": "Scheduled scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
+          "title": "Predictive scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An architect must configure an Auto Scaling group to add 2 instances when average CPU is between 60% and 75%, and 6 instances when it rises above 75%. The response must continue while the alarm stays in breach. Which policy type meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Target tracking that holds average CPU at 60%",
+          "correct": false,
+          "rationale": "Target tracking calculates adjustments itself. It cannot be told to add exactly 2 or 6 instances at set bands."
+        },
+        {
+          "id": "b",
+          "text": "A simple scaling policy with one adjustment",
+          "correct": false,
+          "rationale": "Simple scaling applies a single adjustment and waits for a cooldown, so it cannot vary by breach size."
+        },
+        {
+          "id": "c",
+          "text": "A step scaling policy with two adjustments",
+          "correct": true,
+          "rationale": "Step adjustments scale by different amounts for different breach ranges and keep responding during the breach."
+        },
+        {
+          "id": "d",
+          "text": "A scheduled action with a cron recurrence",
+          "correct": false,
+          "rationale": "Scheduled actions change capacity at set times. They do not respond to CPU alarm thresholds."
+        }
+      ],
+      "explanation": "Step scaling uses a CloudWatch alarm that you create and a set of step adjustments, each with a lower and upper bound relative to the breach threshold and an amount to scale. A bigger breach can therefore trigger a bigger response, and the adjustments continue while the alarm remains in ALARM. Simple scaling has only one adjustment and a cooldown between activities. Target tracking is simpler to run and AWS recommends it for proportional metrics, but it does not let you define fixed bands like these.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html",
+          "title": "Step and simple scaling policies for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html",
+          "title": "Dynamic scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A company runs an API as an Amazon ECS service on AWS Fargate. The number of tasks should rise and fall so that average CPU utilization of the service stays near 50%, with the least operational overhead. What should the architect configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ECS Service Auto Scaling with a CPU target value",
+          "correct": true,
+          "rationale": "ECS Service Auto Scaling uses Application Auto Scaling to change the desired task count to hold a metric at a target."
+        },
+        {
+          "id": "b",
+          "text": "An EC2 Auto Scaling group policy on the Fargate hosts",
+          "correct": false,
+          "rationale": "Fargate is serverless, so there are no hosts or Auto Scaling group to scale. The service task count must change."
+        },
+        {
+          "id": "c",
+          "text": "A CloudWatch alarm that runs a Lambda function to edit tasks",
+          "correct": false,
+          "rationale": "Custom code to change the desired count works but adds operational overhead that built-in scaling avoids."
+        },
+        {
+          "id": "d",
+          "text": "A scheduled action that sets the task count every hour",
+          "correct": false,
+          "rationale": "A schedule does not follow actual CPU utilization, so it cannot hold CPU near 50% as load varies."
+        }
+      ],
+      "explanation": "Amazon ECS service auto scaling increases or decreases a service's desired task count, using Application Auto Scaling. ECS publishes average CPU and memory utilization for each service to CloudWatch, and a target tracking policy can hold one of them at a target value. AWS describes target tracking as the easiest mode to use. ECS also supports step scaling, scheduled actions, predictive scaling and scaling on SQS backlog per task. Scale-in is paused while an ECS deployment is in progress.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html",
+          "title": "Automatically scale your Amazon ECS service - Amazon Elastic Container Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A research team runs a tightly coupled computational fluid dynamics job on many EC2 instances. Nodes exchange data constantly and need the lowest possible network latency between them. Which placement group strategy should the team use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Spread placement group",
+          "correct": false,
+          "rationale": "Spread places a small number of instances on distinct hardware to limit correlated failures, not to cut latency."
+        },
+        {
+          "id": "b",
+          "text": "Partition placement group",
+          "correct": false,
+          "rationale": "Partition separates groups of instances onto different hardware for large replicated systems."
+        },
+        {
+          "id": "c",
+          "text": "Precision time placement group",
+          "correct": false,
+          "rationale": "Precision time gives access to high-precision time sources. It is not designed for node-to-node latency."
+        },
+        {
+          "id": "d",
+          "text": "Cluster placement group",
+          "correct": true,
+          "rationale": "Cluster packs instances close together in one Availability Zone for low-latency, tightly coupled HPC traffic."
+        }
+      ],
+      "explanation": "Placement groups influence where EC2 places interdependent instances, at no extra charge. A cluster placement group packs instances close together inside a single Availability Zone, which delivers the low-latency network performance that tightly coupled high-performance computing needs. Partition placement groups divide instances into logical partitions that do not share hardware, for systems such as Hadoop, Cassandra and Kafka. Spread placement groups put a small group of instances on distinct hardware to reduce correlated failures.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html",
+          "title": "Placement groups for your Amazon EC2 instances - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A company is deploying a large Apache Cassandra cluster on EC2. Replicas should sit in groups that do not share underlying hardware with other groups, so one hardware failure affects only part of the cluster. Which placement strategy fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cluster placement group",
+          "correct": false,
+          "rationale": "Cluster packs instances close together in one zone, which raises the chance of shared hardware."
+        },
+        {
+          "id": "b",
+          "text": "Partition placement group",
+          "correct": true,
+          "rationale": "Partition spreads instances across logical partitions that do not share hardware, typical for Cassandra."
+        },
+        {
+          "id": "c",
+          "text": "No placement group at all",
+          "correct": false,
+          "rationale": "Without a group, EC2 tries to spread instances, but you get no partition boundaries to align replicas with."
+        },
+        {
+          "id": "d",
+          "text": "Precision time placement group",
+          "correct": false,
+          "rationale": "Precision time targets high-precision time sources and does not create hardware-isolated groups."
+        }
+      ],
+      "explanation": "A partition placement group spreads instances across logical partitions so that the instances in one partition do not share underlying hardware with instances in another. AWS names large distributed and replicated workloads such as Hadoop, Cassandra and Kafka as typical users, because the application can place replicas in different partitions and contain the impact of a hardware failure. Cluster groups do the opposite, packing instances together for low latency.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html",
+          "title": "Placement groups for your Amazon EC2 instances - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A trading platform runs three EC2 instances that each host a critical matching engine. The architect must minimize the chance that a single hardware failure takes down more than one of them. Network latency between them is not a concern. What should the architect use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A cluster placement group in one Availability Zone",
+          "correct": false,
+          "rationale": "Cluster placement packs instances together, which increases rather than reduces correlated failure risk."
+        },
+        {
+          "id": "b",
+          "text": "A partition placement group with a single partition",
+          "correct": false,
+          "rationale": "All instances in one partition can share hardware with each other, so one failure could affect all three."
+        },
+        {
+          "id": "c",
+          "text": "A spread placement group for the three instances",
+          "correct": true,
+          "rationale": "Spread strictly places a small group of instances on distinct hardware to reduce correlated failures."
+        },
+        {
+          "id": "d",
+          "text": "Larger instance sizes in a single placement group",
+          "correct": false,
+          "rationale": "Instance size does not change hardware placement, and a larger single host would concentrate risk."
+        }
+      ],
+      "explanation": "A spread placement group strictly places a small group of instances across distinct underlying hardware. It is meant for a handful of critical instances that must be kept apart so that one hardware fault cannot take out several of them. Partition groups also separate hardware, but between partitions, and instances inside one partition may share hardware. Cluster groups favor low latency by packing instances close together. Placement groups have no charge.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html",
+          "title": "Placement groups for your Amazon EC2 instances - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A company runs a fleet of web servers built from software that already compiles for ARM. The company wants the best price performance from its EC2 instances. Which choice fits this goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Instances powered by AWS Graviton processors",
+          "correct": true,
+          "rationale": "Graviton is the AWS processor family designed to deliver the best price performance for EC2 workloads."
+        },
+        {
+          "id": "b",
+          "text": "Instances powered by AWS Inferentia chips",
+          "correct": false,
+          "rationale": "Inferentia instances accelerate machine learning inference, not general web serving."
+        },
+        {
+          "id": "c",
+          "text": "Instances powered by AWS Trainium chips",
+          "correct": false,
+          "rationale": "Trainium instances are built for deep learning training, not for web servers."
+        },
+        {
+          "id": "d",
+          "text": "Accelerated computing instances with attached GPUs",
+          "correct": false,
+          "rationale": "GPU instances add accelerators the web servers would not use, raising cost without benefit."
+        }
+      ],
+      "explanation": "EC2 offers instances on Intel, AMD and AWS-designed processors. AWS Graviton is a family of Arm-based processors that AWS designs to deliver the best price performance for workloads on EC2, so software that already builds for ARM is a strong candidate. AWS Trainium and AWS Inferentia are purpose-built machine learning chips for training and inference respectively, and GPU instances sit in the accelerated computing category. AWS recommends benchmarking your own application on candidate types before deciding.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html",
+          "title": "Amazon EC2 instance types - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0016",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company is planning three EC2 workloads: training large natural language processing models, serving those models with low-latency inference, and running cost-sensitive microservices that compile for ARM. Which instance choices match these workloads?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Inferentia instances for model training",
+          "correct": false,
+          "rationale": "Inferentia is designed to accelerate inference, not to train large models."
+        },
+        {
+          "id": "b",
+          "text": "AWS Trainium instances for model training",
+          "correct": true,
+          "rationale": "Trainium instances are purpose built for high-performance, cost-effective deep learning training."
+        },
+        {
+          "id": "c",
+          "text": "AWS Inferentia instances for model inference",
+          "correct": true,
+          "rationale": "Inferentia instances deliver high-performance, low-latency machine learning inference."
+        },
+        {
+          "id": "d",
+          "text": "Storage optimized instances for model inference",
+          "correct": false,
+          "rationale": "Storage optimized families focus on local storage I/O, not on accelerating inference."
+        },
+        {
+          "id": "e",
+          "text": "Amazon EC2 Mac instances for the microservices",
+          "correct": false,
+          "rationale": "Mac instances are for macOS workloads and do not target low-cost ARM microservices."
+        },
+        {
+          "id": "f",
+          "text": "AWS Graviton instances for the microservices",
+          "correct": true,
+          "rationale": "Graviton processors give the best price performance for ARM-compatible workloads on EC2."
+        }
+      ],
+      "explanation": "EC2 instance types combine CPU, memory, storage and networking for different needs, and AWS designs some of the processors itself. AWS Trainium powers instances built for cost-effective deep learning training of models such as natural language processing and computer vision. AWS Inferentia powers instances designed for high-performance, low-latency inference. AWS Graviton processors target the best price performance for general workloads that can run on ARM. Matching the processor to the job is often the biggest performance and cost lever.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html",
+          "title": "Amazon EC2 instance types - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A Lambda function that compresses images is CPU-bound and runs slowly. CloudWatch shows its memory use is low. How can the developer give the function more CPU power?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Configure provisioned concurrency for the function",
+          "correct": false,
+          "rationale": "Provisioned concurrency pre-initializes environments to cut cold starts. It does not add CPU to each invocation."
+        },
+        {
+          "id": "b",
+          "text": "Raise the reserved concurrency of the function",
+          "correct": false,
+          "rationale": "Reserved concurrency guarantees and caps parallel executions. Each execution still gets the same CPU."
+        },
+        {
+          "id": "c",
+          "text": "Increase the timeout setting of the function",
+          "correct": false,
+          "rationale": "A longer timeout lets a slow run finish but does not make it faster."
+        },
+        {
+          "id": "d",
+          "text": "Increase the memory setting of the function",
+          "correct": true,
+          "rationale": "Lambda allocates CPU in proportion to memory, so more memory gives more CPU even if the memory is unused."
+        }
+      ],
+      "explanation": "Lambda has no separate CPU setting. Memory, configurable from 128 MB to 10,240 MB, is the principal performance lever because Lambda allocates CPU power in proportion to it; at 1,769 MB a function has the equivalent of one vCPU. A CPU-bound function can therefore run much faster with a higher memory setting even when it does not need the extra memory itself. Concurrency settings change how many invocations run in parallel, not how fast each one runs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
+          "title": "Configure Lambda Event Function memory - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0018",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A team wants to choose the memory setting for an x86_64 Lambda function based on measured performance rather than guesswork. Which approaches help the team find the right setting?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set reserved concurrency on the function and watch for throttles",
+          "correct": false,
+          "rationale": "Reserved concurrency controls parallel executions. Throttle counts say nothing about the best memory size."
+        },
+        {
+          "id": "b",
+          "text": "Turn on provisioned concurrency and compare cold start times",
+          "correct": false,
+          "rationale": "Provisioned concurrency removes cold starts; it does not test performance at different memory sizes."
+        },
+        {
+          "id": "c",
+          "text": "Run the open source AWS Lambda Power Tuning tool on the function",
+          "correct": true,
+          "rationale": "Power Tuning uses Step Functions to run the function at several memory sizes and measure performance."
+        },
+        {
+          "id": "d",
+          "text": "Raise the function timeout to its maximum and check run duration",
+          "correct": false,
+          "rationale": "A longer timeout does not compare memory settings, so it cannot show which size performs best."
+        },
+        {
+          "id": "e",
+          "text": "Opt in to AWS Compute Optimizer memory recommendations for it",
+          "correct": true,
+          "rationale": "Compute Optimizer can recommend memory settings for x86_64 functions, and you can accept them in the console."
+        }
+      ],
+      "explanation": "Because CPU scales with memory, the right memory size balances speed against cost. AWS suggests monitoring duration and memory use in CloudWatch, then testing. The open source AWS Lambda Power Tuning tool uses AWS Step Functions to run the function concurrently at different memory allocations and compare live performance. AWS Compute Optimizer can also produce memory recommendations once the account opts in; it supports only functions on the x86_64 architecture. Concurrency and timeout settings do not measure the effect of memory.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
+          "title": "Configure Lambda Event Function memory - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0019",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A Lambda function receives an average of 400 requests per second at peak, and each invocation takes an average of 500 ms. Approximately what concurrency does the function need at peak?",
+      "options": [
+        {
+          "id": "a",
+          "text": "800 concurrent executions",
+          "correct": false,
+          "rationale": "This divides requests by duration. Concurrency is requests per second multiplied by duration in seconds."
+        },
+        {
+          "id": "b",
+          "text": "200 concurrent executions",
+          "correct": true,
+          "rationale": "400 requests per second times 0.5 seconds per request gives a concurrency of about 200."
+        },
+        {
+          "id": "c",
+          "text": "400 concurrent executions",
+          "correct": false,
+          "rationale": "This assumes each request takes one second. A 500 ms duration halves the concurrency needed."
+        },
+        {
+          "id": "d",
+          "text": "1,000 concurrent executions",
+          "correct": false,
+          "rationale": "This is the default account limit, not the concurrency this function actually needs."
+        }
+      ],
+      "explanation": "Lambda concurrency is the number of requests a function is handling at the same moment, and each one uses its own execution environment. A practical estimate is average requests per second multiplied by average duration in seconds. At 400 requests per second and 0.5 seconds each, the function needs about 200 environments. Concurrency is different from requests per second: shorter invocations need less concurrency for the same traffic. This estimate is what you compare with account quotas and with any reserved or provisioned concurrency.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
+          "title": "Understanding Lambda Event Function scaling - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.2-0020",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A Lambda function writes to a database that can handle at most 50 concurrent connections. The function must never run more than 50 executions at once, must always be able to reach 50 even when other functions in the account are busy, and must add no extra charge. What should the architect configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Provisioned concurrency of 50 on the function alias",
+          "correct": false,
+          "rationale": "Provisioned concurrency pre-initializes 50 environments but, without reserved concurrency, can spill over beyond 50, and it costs extra."
+        },
+        {
+          "id": "b",
+          "text": "A memory setting high enough to finish requests quickly",
+          "correct": false,
+          "rationale": "Faster runs lower average concurrency but do not cap it, so bursts could still exceed 50 connections."
+        },
+        {
+          "id": "c",
+          "text": "Reserved concurrency of 50 on the function",
+          "correct": true,
+          "rationale": "Reserved concurrency is both a guaranteed floor and a hard ceiling for the function, at no additional charge."
+        },
+        {
+          "id": "d",
+          "text": "A higher account-level concurrency quota in the Region",
+          "correct": false,
+          "rationale": "A larger account quota lets functions scale higher. It neither caps this function nor reserves capacity for it."
+        }
+      ],
+      "explanation": "Reserved concurrency sets aside part of the account's concurrency for one function. It acts as both a minimum and a maximum: no other function can use the reserved amount, and the function is throttled rather than scaling past it, which protects downstream resources such as a database. It has no additional charge. Provisioned concurrency instead keeps environments initialized to avoid cold starts, costs extra, and on its own lets the function use unreserved concurrency beyond the provisioned amount.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
+          "title": "Understanding Lambda Event Function scaling - AWS Lambda"
+        }
+      ]
+    }
+  ]
+}

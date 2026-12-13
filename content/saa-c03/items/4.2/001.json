@@ -1,0 +1,928 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "4.2",
+  "items": [
+    {
+      "id": "saa-c03-4.2-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A retail company is building an HTTPS storefront on AWS. Requests whose HTTP header identifies the mobile app must go to their own target group, and an AWS Lambda function must serve a lightweight order-status path. The company wants one managed load balancer for both needs. Which load balancer should a solutions architect choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Network Load Balancer with TLS listeners",
+          "correct": false,
+          "rationale": "A Network Load Balancer works at Layer 4. It cannot route on HTTP headers, and its targets are instances, IP addresses or an Application Load Balancer, not Lambda functions."
+        },
+        {
+          "id": "b",
+          "text": "Application Load Balancer with listener rules",
+          "correct": true,
+          "rationale": "Correct. An Application Load Balancer works at Layer 7, supports HTTP header-based routing in its listener rules, and can register Lambda functions as targets."
+        },
+        {
+          "id": "c",
+          "text": "Gateway Load Balancer with endpoints",
+          "correct": false,
+          "rationale": "A Gateway Load Balancer inserts virtual appliances such as firewalls into the traffic path. It does not route HTTP requests to application targets."
+        },
+        {
+          "id": "d",
+          "text": "Classic Load Balancer with sticky sessions enabled",
+          "correct": false,
+          "rationale": "A Classic Load Balancer does not offer HTTP header-based routing and cannot use Lambda functions as targets."
+        }
+      ],
+      "explanation": "Elastic Load Balancing offers different load balancers for different layers. The Application Load Balancer works at Layer 7 with HTTP, HTTPS and gRPC listeners. It evaluates listener rules in priority order, can route on HTTP headers, redirect requests, return fixed responses and authenticate users, and its targets can be instances, IP addresses or Lambda functions. That makes it the single load balancer that can split app traffic by header and also invoke a function for one path. Layer 4 and gateway load balancers do not inspect HTTP requests.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/elasticloadbalancing/features/",
+          "title": "Network Traffic Distribution – Elastic Load Balancing – Amazon Web Services"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html",
+          "title": "Choosing an AWS compute service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A gaming company runs a multiplayer backend on Amazon EC2 instances that exchange UDP traffic with players. Partner networks allow only a fixed list of IP addresses, so the load balancer must present static IP addresses. Traffic can jump suddenly to millions of requests per second. Which load balancer meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Application Load Balancer with gRPC listeners",
+          "correct": false,
+          "rationale": "An Application Load Balancer supports HTTP, HTTPS and gRPC listeners only, so it cannot carry UDP, and it does not offer static or Elastic IP addresses."
+        },
+        {
+          "id": "b",
+          "text": "Gateway Load Balancer with GWLB endpoints",
+          "correct": false,
+          "rationale": "A Gateway Load Balancer is reached through a route table entry and is meant for virtual appliances, not for serving players directly."
+        },
+        {
+          "id": "c",
+          "text": "Classic Load Balancer with TCP listeners",
+          "correct": false,
+          "rationale": "A Classic Load Balancer supports TCP, SSL/TLS, HTTP and HTTPS but not UDP, and it does not provide static IP addresses."
+        },
+        {
+          "id": "d",
+          "text": "Network Load Balancer with UDP listeners",
+          "correct": true,
+          "rationale": "Correct. A Network Load Balancer supports TCP, UDP and TLS listeners, offers static or Elastic IP addresses, and handles millions of requests per second."
+        }
+      ],
+      "explanation": "The Network Load Balancer works at Layer 4 of the OSI model. Its listeners accept TCP, UDP and TLS traffic, it can handle millions of requests per second and sudden, volatile traffic, and it is the Elastic Load Balancing option that supports static and Elastic IP addresses. AWS recommends it when an application needs extreme performance and static IP addresses. An Application Load Balancer is the choice for HTTP-aware routing, but it cannot carry UDP traffic.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/elasticloadbalancing/features/",
+          "title": "Network Traffic Distribution – Elastic Load Balancing – Amazon Web Services"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A company must send all traffic entering a VPC through a fleet of third-party intrusion prevention virtual appliances. The appliance fleet must scale as traffic grows, and new flows must skip appliances that fail health checks. Which solution meets these requirements with the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deploy the appliances behind a Gateway Load Balancer",
+          "correct": true,
+          "rationale": "Correct. A Gateway Load Balancer is built to deploy, scale and manage virtual appliances such as firewalls and intrusion prevention systems, and it reroutes new flows to healthy appliances."
+        },
+        {
+          "id": "b",
+          "text": "Deploy the appliances behind an Application Load Balancer",
+          "correct": false,
+          "rationale": "An Application Load Balancer terminates HTTP, HTTPS and gRPC requests for applications. It cannot pass all IP traffic transparently through inspection appliances."
+        },
+        {
+          "id": "c",
+          "text": "Deploy the appliances behind a Network Load Balancer",
+          "correct": false,
+          "rationale": "A Network Load Balancer serves TCP, UDP and TLS listeners at an address clients connect to. It is not inserted into the route path to inspect all VPC traffic."
+        },
+        {
+          "id": "d",
+          "text": "Route traffic to one large appliance instance per Availability Zone",
+          "correct": false,
+          "rationale": "Single appliance instances do not scale with traffic or fail over automatically, and the company would have to manage routing changes itself."
+        }
+      ],
+      "explanation": "The Gateway Load Balancer combines a Layer 3 gateway with Layer 4 load balancing. Traffic reaches it through a route table entry, and it distributes flows across a fleet of virtual appliances such as firewalls, intrusion detection and prevention systems, and deep packet inspection systems. When an appliance becomes unhealthy, existing flows stay put and new flows go to healthy appliances. Application and Network Load Balancers terminate client connections for applications, so they are not designed to insert inspection appliances transparently into the network path.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/elasticloadbalancing/features/",
+          "title": "Network Traffic Distribution – Elastic Load Balancing – Amazon Web Services"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html",
+          "title": "Choosing an AWS compute service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0004",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A solutions architect is comparing Elastic Load Balancing options for a financial data feed that keeps long-lived TCP connections open to clients. Which two capabilities does a Network Load Balancer provide?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Authentication of users before requests reach targets",
+          "correct": false,
+          "rationale": "User authentication is an Application Load Balancer feature. A Network Load Balancer does not inspect HTTP requests."
+        },
+        {
+          "id": "b",
+          "text": "Static or Elastic IP addresses for the load balancer",
+          "correct": true,
+          "rationale": "Correct. The Network Load Balancer is the Elastic Load Balancing option that supports static and Elastic IP addresses."
+        },
+        {
+          "id": "c",
+          "text": "Routing decisions based on HTTP header values",
+          "correct": false,
+          "rationale": "HTTP header-based routing is available only on the Application Load Balancer, which works at Layer 7."
+        },
+        {
+          "id": "d",
+          "text": "AWS Lambda functions registered as targets",
+          "correct": false,
+          "rationale": "Lambda targets are supported by the Application Load Balancer. Network Load Balancer targets are instances, IP addresses or an Application Load Balancer."
+        },
+        {
+          "id": "e",
+          "text": "Listeners for TCP, UDP and TLS traffic",
+          "correct": true,
+          "rationale": "Correct. A Network Load Balancer works at Layer 4 and accepts TCP, UDP and TLS listeners."
+        }
+      ],
+      "explanation": "Elastic Load Balancing features differ by load balancer type. The Network Load Balancer is a Layer 4 load balancer with TCP, UDP and TLS listeners, support for long-lived TCP connections, static and Elastic IP addresses, and very high throughput. Features that need to read HTTP requests, such as header-based routing, redirects, fixed responses, user authentication and Lambda targets, belong to the Layer 7 Application Load Balancer. Knowing which layer each load balancer works at quickly rules options in or out.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/elasticloadbalancing/features/",
+          "title": "Network Traffic Distribution – Elastic Load Balancing – Amazon Web Services"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A solutions architect wants an Auto Scaling group to keep average CPU utilization near 40 percent, adding and removing instances automatically, without creating or maintaining any Amazon CloudWatch alarms. Which scaling approach meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Simple scaling policy with a cooldown",
+          "correct": false,
+          "rationale": "Simple scaling applies one adjustment when a CloudWatch alarm that you create is breached, then waits for a cooldown."
+        },
+        {
+          "id": "b",
+          "text": "Step scaling policy with step adjustments",
+          "correct": false,
+          "rationale": "Step scaling varies the adjustment by breach size, but it still depends on CloudWatch alarms that you define and manage."
+        },
+        {
+          "id": "c",
+          "text": "Target tracking scaling policy",
+          "correct": true,
+          "rationale": "Correct. Target tracking keeps a metric near a target value and creates and manages the CloudWatch alarms for you."
+        },
+        {
+          "id": "d",
+          "text": "Manual update of desired capacity",
+          "correct": false,
+          "rationale": "Manual changes need an operator to act each time demand changes, so capacity does not adjust automatically."
+        }
+      ],
+      "explanation": "Amazon EC2 Auto Scaling supports three dynamic scaling policies. Target tracking works like a thermostat: you choose a metric, such as average CPU utilization, and a target value, and Auto Scaling handles the CloudWatch alarms and the size of each adjustment. Step and simple scaling act on alarms you define, with simple scaling waiting for a cooldown between activities. AWS recommends target tracking with a metric that falls as capacity is added, so scaling stays proportional to the actual load.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html",
+          "title": "Dynamic scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A news website runs its stateless web tier on a single large Amazon EC2 instance. Traffic varies sharply during the day, and administrators resize the instance before expected peaks, which causes brief outages. The company wants capacity to follow demand and to stop paying for peak capacity during quiet hours. What should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run smaller instances in an Auto Scaling group behind a load balancer",
+          "correct": true,
+          "rationale": "Correct. Scaling horizontally adds instances during peaks and removes them when traffic falls, with no resize outage and no idle peak capacity."
+        },
+        {
+          "id": "b",
+          "text": "Move the web tier to the largest instance size in the same family",
+          "correct": false,
+          "rationale": "This is vertical scaling to peak size. The company would pay for peak capacity all day."
+        },
+        {
+          "id": "c",
+          "text": "Buy a Reserved Instance for the current large instance type to lower its rate",
+          "correct": false,
+          "rationale": "A commitment lowers the rate, but the instance stays sized for peak around the clock and still needs resizing."
+        },
+        {
+          "id": "d",
+          "text": "Add a second large instance of the same type in another Availability Zone",
+          "correct": false,
+          "rationale": "A second fixed instance doubles the peak-sized capacity instead of matching capacity to demand."
+        }
+      ],
+      "explanation": "Vertical scaling adds power to an existing instance, such as a larger instance type, while horizontal scaling adds or removes instances. Horizontal scaling suits dynamic workloads with fluctuating demand: an Auto Scaling group behind a load balancer grows during peaks and shrinks during lulls, so the company pays only for the capacity it uses. Because the tier is stateless, any instance can serve any request, and scaling events do not take the site offline the way a resize of a single instance does.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html",
+          "title": "Choosing an AWS compute service - AWS Decision Guides"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html",
+          "title": "Dynamic scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A team's test environment runs an application that needs about 30 minutes after boot to load reference data into memory before it is usable. Testers work only during the day. The team wants to stop paying for instance usage overnight and have the application ready within moments each morning. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stop the instances each night and run a startup script each morning",
+          "correct": false,
+          "rationale": "A normal stop clears memory, so the application must spend its full warm-up time loading data again after each start."
+        },
+        {
+          "id": "b",
+          "text": "Keep the instances running and buy a Savings Plan to cover them",
+          "correct": false,
+          "rationale": "A Savings Plan lowers the rate but the team still pays for instance usage overnight, which it wants to avoid."
+        },
+        {
+          "id": "c",
+          "text": "Terminate the instances nightly and launch new ones from an AMI",
+          "correct": false,
+          "rationale": "New instances boot fresh and must load the reference data again, so the application is not ready within moments."
+        },
+        {
+          "id": "d",
+          "text": "Enable hibernation and hibernate the instances each night",
+          "correct": true,
+          "rationale": "Correct. Hibernation saves RAM to the EBS root volume and resumes running processes, with no instance usage charges while stopped."
+        }
+      ],
+      "explanation": "EC2 hibernation suspends an instance to disk. Amazon EC2 writes the contents of memory to the EBS root volume, and on start it restores the volume, reloads RAM and resumes the processes that were running, keeping the same instance ID. This lets an application with a long warm-up be pre-warmed once and resumed quickly. While a hibernated instance is stopped there are no instance usage charges, but EBS storage, including the saved RAM contents, is still billed.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html",
+          "title": "Hibernate your Amazon EC2 instance - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "An Auto Scaling group has 6 running instances and a maximum size of 8. At the same moment, a target tracking policy on a queue-based custom metric calls for 3 more instances, and a step scaling policy on CPU utilization calls for 1 more instance. How does Amazon EC2 Auto Scaling respond?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It adds 4 instances, combining both policies",
+          "correct": false,
+          "rationale": "Auto Scaling does not add the results of policies together, and 10 instances would also exceed the maximum size."
+        },
+        {
+          "id": "b",
+          "text": "It adds 2 instances, capped by the maximum size",
+          "correct": true,
+          "rationale": "Correct. Auto Scaling follows the policy that gives the largest capacity, 9 instances, and then keeps the group within its maximum of 8."
+        },
+        {
+          "id": "c",
+          "text": "It adds 1 instance from the step scaling policy",
+          "correct": false,
+          "rationale": "When policies conflict, Auto Scaling favors the one that provides the largest capacity, which is the target tracking policy here."
+        },
+        {
+          "id": "d",
+          "text": "It adds 3 instances from the target tracking policy",
+          "correct": false,
+          "rationale": "The target tracking policy wins, but Auto Scaling never lets the group grow beyond its maximum size of 8."
+        }
+      ],
+      "explanation": "An Auto Scaling group can have several dynamic scaling policies. When more than one triggers at the same time, Amazon EC2 Auto Scaling chooses the policy that provides the largest capacity, for both scale-out and scale-in, to avoid under-provisioning. Any new capacity is then held within the group’s minimum and maximum sizes: if a policy asks for more than the maximum allows, only enough instances to reach the maximum are launched. AWS advises caution when mixing target tracking and step policies because they can conflict.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html",
+          "title": "Dynamic scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A startup wants to run its containerized API on Amazon ECS without provisioning, patching or scaling any Amazon EC2 instances itself. Which compute option should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Fargate",
+          "correct": true,
+          "rationale": "Correct. Fargate is a serverless compute engine for containers that runs ECS tasks without servers or EC2 clusters to manage."
+        },
+        {
+          "id": "b",
+          "text": "Amazon EC2 Auto Scaling",
+          "correct": false,
+          "rationale": "EC2 Auto Scaling adds and removes EC2 instances, but the startup would still manage those instances."
+        },
+        {
+          "id": "c",
+          "text": "AWS Elastic Beanstalk",
+          "correct": false,
+          "rationale": "Elastic Beanstalk is a managed application platform. It is not the serverless capacity option for running ECS tasks."
+        },
+        {
+          "id": "d",
+          "text": "Amazon EC2 Spot Instances",
+          "correct": false,
+          "rationale": "Spot Instances are a purchasing option for EC2 capacity, so the startup would still run and manage instances."
+        }
+      ],
+      "explanation": "AWS Fargate is a serverless compute engine for containers. It works with Amazon ECS, Amazon EKS and AWS Batch, and runs each task or pod in its own isolated environment without servers or clusters of EC2 instances for the customer to manage. Choosing Fargate removes the work of patching and scaling container hosts. Running ECS on EC2 instances gives more control over instance types but brings back that management effort, regardless of how the instances are purchased.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html",
+          "title": "Choosing an AWS compute service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A photo-sharing app must create a thumbnail each time a user uploads an image to Amazon S3. Uploads are sporadic, with long idle periods and occasional bursts. The company wants to pay nothing for compute while idle and does not want to manage servers. Which compute option is MOST cost-effective?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon EC2 instances in an Auto Scaling group",
+          "correct": false,
+          "rationale": "An Auto Scaling group keeps at least its minimum number of instances running, and the company would manage those servers."
+        },
+        {
+          "id": "b",
+          "text": "Amazon ECS service on AWS Fargate with one task",
+          "correct": false,
+          "rationale": "A Fargate service keeps its task running and billed even when no uploads arrive."
+        },
+        {
+          "id": "c",
+          "text": "Amazon EC2 Reserved Instance polling the bucket",
+          "correct": false,
+          "rationale": "A Reserved Instance is a long-term commitment for a server that runs all the time, the opposite of paying nothing while idle."
+        },
+        {
+          "id": "d",
+          "text": "AWS Lambda function invoked by upload events",
+          "correct": true,
+          "rationale": "Correct. Lambda runs code in response to events, scales to zero when idle and bills per request and for run duration."
+        }
+      ],
+      "explanation": "AWS Lambda is serverless compute that handles server management, capacity provisioning and automatic scaling. Lambda functions use an event-driven handler model: an event such as an S3 upload invokes the function, it processes the event and returns. Billing is per request and for the time the code runs, and the function scales to zero between events. For sporadic, event-driven work this avoids paying for idle capacity, which always-on instances or container tasks would incur.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html",
+          "title": "Choosing an AWS compute service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0011",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company wants to lower Amazon EC2 costs by moving suitable workloads to Spot Instances. Which two workloads are good candidates?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nightly log analysis jobs that restart after interruption",
+          "correct": true,
+          "rationale": "Correct. Data analysis jobs that can resume after an interruption fit Spot Instances well."
+        },
+        {
+          "id": "b",
+          "text": "Primary database for the customer-facing order system",
+          "correct": false,
+          "rationale": "A primary production database must not be interrupted, and EC2 can reclaim Spot capacity at any time."
+        },
+        {
+          "id": "c",
+          "text": "Point-of-sale service that must run without interruption",
+          "correct": false,
+          "rationale": "Spot Instances can be interrupted with a two-minute notice, so they do not suit services that must never stop."
+        },
+        {
+          "id": "d",
+          "text": "Background image rendering queue with flexible deadlines",
+          "correct": true,
+          "rationale": "Correct. Background processing with flexible timing can absorb interruptions, which makes it a cost-effective Spot workload."
+        },
+        {
+          "id": "e",
+          "text": "Production API tier that has no On-Demand capacity at all",
+          "correct": false,
+          "rationale": "If Spot capacity is reclaimed, an API with no other capacity would go offline."
+        }
+      ],
+      "explanation": "Spot Instances use spare EC2 capacity at a steep discount compared with On-Demand prices. Amazon EC2 can interrupt a Spot Instance when it needs the capacity back, after a two-minute interruption notice, and a rebalance recommendation can warn of elevated risk earlier. That makes Spot a cost-effective choice when the timing of work is flexible and the work can be interrupted, such as data analysis, batch jobs, background processing and optional tasks. Workloads that must run continuously need On-Demand or committed capacity.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html",
+          "title": "Spot Instances - Amazon Elastic Compute Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html",
+          "title": "Amazon EC2 billing and purchasing options - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A company runs a steady compute baseline around the clock. Over the next three years it plans to change Amazon EC2 instance families, move some services to another AWS Region, and migrate part of the workload to AWS Fargate and AWS Lambda. Which purchasing option keeps discounting the usage through all of these changes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reserved Instances for the current instance types",
+          "correct": false,
+          "rationale": "Reserved Instances commit to an instance configuration, including type and Region, so they would stop matching the moved and migrated usage."
+        },
+        {
+          "id": "b",
+          "text": "Spot Instances for the entire steady baseline",
+          "correct": false,
+          "rationale": "Spot capacity can be interrupted, which does not suit a steady baseline, and it does not apply to Fargate or Lambda usage."
+        },
+        {
+          "id": "c",
+          "text": "Compute Savings Plans with a 3-year term",
+          "correct": true,
+          "rationale": "Correct. Compute Savings Plans apply to EC2 usage regardless of family, size, OS, tenancy or Region, and also to Fargate and Lambda."
+        },
+        {
+          "id": "d",
+          "text": "Capacity Reservations in each Availability Zone",
+          "correct": false,
+          "rationale": "Capacity Reservations reserve EC2 capacity in a specific Availability Zone. They do not follow usage to other Regions or serverless services."
+        }
+      ],
+      "explanation": "Savings Plans give lower prices than On-Demand in exchange for a commitment to an hourly amount of compute spend for one or three years. Compute Savings Plans are the most flexible type: the discount applies to EC2 instance usage regardless of instance family, size, operating system, tenancy or Region, and it also covers AWS Fargate and AWS Lambda. Reserved Instances instead commit to a specific instance configuration. When a steady workload is expected to change shape or service, a spend commitment keeps saving where a configuration commitment would not.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html",
+          "title": "What are Savings Plans? - Savings Plans"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html",
+          "title": "Amazon EC2 billing and purchasing options - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A company wants to stop its development Amazon EC2 and Amazon RDS instances every evening and start them every weekday morning automatically. Instances are selected by tag across several accounts and Regions. Which AWS offering is designed for this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Compute Optimizer",
+          "correct": false,
+          "rationale": "Compute Optimizer recommends rightsizing and finds idle resources, but it does not stop and start instances on a schedule."
+        },
+        {
+          "id": "b",
+          "text": "Instance Scheduler on AWS",
+          "correct": true,
+          "rationale": "Correct. Instance Scheduler on AWS uses resource tags and AWS Lambda to stop and start EC2 and RDS instances on a customer-defined schedule."
+        },
+        {
+          "id": "c",
+          "text": "Amazon EC2 Auto Scaling groups",
+          "correct": false,
+          "rationale": "Auto Scaling adjusts EC2 capacity within a group. It does not stop and start tagged RDS instances or standalone servers."
+        },
+        {
+          "id": "d",
+          "text": "Savings Plans",
+          "correct": false,
+          "rationale": "Savings Plans lower the rate for committed usage. They do not turn resources off outside working hours."
+        }
+      ],
+      "explanation": "Non-production environments often need to be available only during working hours. Instance Scheduler on AWS is an AWS solution that automates starting and stopping EC2 and RDS instances. It uses resource tags and AWS Lambda to act on instances across multiple accounts and Regions according to schedules you define, and it can hibernate stopped EC2 instances. Turning off resources that are not in use, such as outside business hours, can cut their cost substantially.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/solution-overview.html",
+          "title": "Automate starting and stopping AWS instances - Instance Scheduler on AWS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A company's production order service runs on Amazon EC2 instances. It must keep serving customers if one Availability Zone fails, and traffic varies through the day. The company does not want to pay for peak capacity when demand is low. Which design meets these requirements MOST cost-effectively?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One large instance sized for peak in a single Availability Zone",
+          "correct": false,
+          "rationale": "A single instance in one Availability Zone stops serving customers if that zone fails, and it is paid at peak size all day."
+        },
+        {
+          "id": "b",
+          "text": "Spot Instances only, in one Availability Zone behind a load balancer",
+          "correct": false,
+          "rationale": "Spot capacity can be interrupted, and a single Availability Zone does not survive a zone failure."
+        },
+        {
+          "id": "c",
+          "text": "Two peak-sized instances in separate Availability Zones, always on",
+          "correct": false,
+          "rationale": "This survives a zone failure, but the company pays for two peak-sized instances even when demand is low."
+        },
+        {
+          "id": "d",
+          "text": "Auto Scaling group spanning two Availability Zones with an ALB",
+          "correct": true,
+          "rationale": "Correct. Instances in two zones keep the service up if one zone fails, and Auto Scaling removes capacity when demand falls."
+        }
+      ],
+      "explanation": "Production workloads need availability that matches their business impact. Deploying across multiple Availability Zones mitigates the impact of a zone outage, and Elastic Load Balancing distributes traffic across healthy targets in those zones. Combining that with an Auto Scaling group lets capacity scale out for peaks and scale in during quiet periods, so the company does not pay for idle peak capacity. Always-on peak-sized instances meet the availability need but not the cost need, and single-zone designs fail the availability need.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html",
+          "title": "Choosing an AWS compute service - AWS Decision Guides"
+        },
+        {
+          "url": "https://aws.amazon.com/elasticloadbalancing/features/",
+          "title": "Network Traffic Distribution – Elastic Load Balancing – Amazon Web Services"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html",
+          "title": "Dynamic scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0015",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A company runs production and development in separate AWS accounts. Production must stay fully available. Development servers are used about 50 hours each week, some take a long time to warm up, and developers also run test suites that can simply be rerun if interrupted. Which three actions reduce development costs without affecting production?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Buy 3-year Reserved Instances to cover every development server all week",
+          "correct": false,
+          "rationale": "Reserved Instances commit to consistent usage for the term. Servers that are needed about 50 hours a week do not fit that commitment."
+        },
+        {
+          "id": "b",
+          "text": "Stop development servers outside working hours with Instance Scheduler",
+          "correct": true,
+          "rationale": "Correct. Instance Scheduler on AWS stops tagged instances when they are not needed and starts them again on schedule."
+        },
+        {
+          "id": "c",
+          "text": "Hibernate the slow-to-warm development servers when they are stopped",
+          "correct": true,
+          "rationale": "Correct. Hibernation removes instance usage charges while stopped and resumes the warmed-up processes quickly."
+        },
+        {
+          "id": "d",
+          "text": "Add Capacity Reservations for development servers in every zone",
+          "correct": false,
+          "rationale": "Capacity Reservations hold capacity for instances, which adds cost for an environment that does not need guaranteed capacity."
+        },
+        {
+          "id": "e",
+          "text": "Move production instances to Spot Instances during the week",
+          "correct": false,
+          "rationale": "Spot Instances can be interrupted, which would put production availability at risk."
+        },
+        {
+          "id": "f",
+          "text": "Run the rerunnable test suites on Spot Instances",
+          "correct": true,
+          "rationale": "Correct. Interruptible work that can be rerun is a good fit for discounted Spot capacity."
+        }
+      ],
+      "explanation": "Different classes of workload need different availability. Production should keep its full availability, while non-production environments can accept downtime and interruption in exchange for lower cost. Instance Scheduler on AWS stops development instances outside working hours, and hibernation lets slow-to-warm servers resume quickly without paying for instance usage while stopped. Spot Instances suit flexible work that tolerates interruption, such as rerunnable tests. Long commitments and capacity reservations fit steady, critical usage rather than part-time development servers.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/solution-overview.html",
+          "title": "Automate starting and stopping AWS instances - Instance Scheduler on AWS"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html",
+          "title": "Hibernate your Amazon EC2 instance - Amazon Elastic Compute Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html",
+          "title": "Amazon EC2 billing and purchasing options - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A research team needs Amazon EC2 instances that are purpose built for high-performance, cost-effective deep learning training of large models. Which instances should the team choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Instances powered by AWS Inferentia",
+          "correct": false,
+          "rationale": "Inferentia-based instances are designed for low-latency, high-throughput machine learning inference rather than training."
+        },
+        {
+          "id": "b",
+          "text": "Instances powered by AWS Graviton",
+          "correct": false,
+          "rationale": "Graviton processors give strong price performance for general purpose and compute-intensive CPU workloads, not as deep learning accelerators."
+        },
+        {
+          "id": "c",
+          "text": "Instances powered by AWS Trainium",
+          "correct": true,
+          "rationale": "Correct. Trainium-based instances are purpose built for high-performance, cost-effective deep learning training."
+        },
+        {
+          "id": "d",
+          "text": "Storage optimized instances (I family)",
+          "correct": false,
+          "rationale": "Storage optimized instances provide high I/O throughput for data-heavy workloads, not machine learning acceleration."
+        }
+      ],
+      "explanation": "Amazon EC2 groups instance types into families by their mix of compute, memory, storage and networking, and includes accelerated computing families for machine learning. AWS Trainium powers instances that are purpose built for cost-effective deep learning training, while AWS Inferentia powers instances optimized for deploying models for inference. AWS Graviton is a general CPU family focused on price performance. Matching the accelerator to the phase of the machine learning workflow, training or inference, avoids paying for hardware that does not fit the job.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html",
+          "title": "Amazon EC2 instance types - Amazon Elastic Compute Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html",
+          "title": "Choosing an AWS compute service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A company runs Java microservices on x86-based general purpose instances. The services already build and run on Arm, and the company wants the best price performance from Amazon EC2 without redesigning the services. Which change should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move to Graviton-based general purpose instances",
+          "correct": true,
+          "rationale": "Correct. AWS Graviton processors are designed to give the best price performance on EC2 for workloads that can run on Arm."
+        },
+        {
+          "id": "b",
+          "text": "Move to larger x86 compute optimized instances",
+          "correct": false,
+          "rationale": "Larger compute optimized instances add capacity and cost without addressing price performance for a general purpose workload."
+        },
+        {
+          "id": "c",
+          "text": "Move to accelerated computing instances with GPUs",
+          "correct": false,
+          "rationale": "GPU instances target machine learning and graphics workloads and would cost more for ordinary microservices."
+        },
+        {
+          "id": "d",
+          "text": "Move to Inferentia-based instances for the services",
+          "correct": false,
+          "rationale": "Inferentia accelerates machine learning inference and is not meant for general Java microservices."
+        }
+      ],
+      "explanation": "AWS Graviton is a family of Arm-based processors designed to deliver the best price performance for workloads on Amazon EC2. Graviton-based instances support application servers, microservices, open-source databases and high performance computing, and they cost less and use less energy than comparable x86-based instances. Choose x86 processors when software depends on x86 instructions, and accelerators only for machine learning or other accelerated work. When code already runs on Arm, moving to the Graviton version of the same family is the simplest price-performance gain.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/ec2/graviton/",
+          "title": "ARM Processor - Performance Processor - AWS EC2 Graviton - AWS"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html",
+          "title": "Choosing an AWS compute service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0018",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A company is designing two EC2 fleets. One fleet runs CPU-bound calculations whose code cannot use GPUs. The other fleet hosts a large in-memory database that needs a high memory-to-CPU ratio. Which two instance families should a solutions architect select?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Storage optimized instances (I family)",
+          "correct": false,
+          "rationale": "Storage optimized instances focus on high I/O throughput, which neither fleet needs most."
+        },
+        {
+          "id": "b",
+          "text": "Accelerated computing instances (G family)",
+          "correct": false,
+          "rationale": "G instances add GPUs, which the CPU-bound code cannot use, so the company would pay for idle accelerators."
+        },
+        {
+          "id": "c",
+          "text": "Compute optimized instances (C family)",
+          "correct": true,
+          "rationale": "Correct. Compute optimized instances provide fast CPUs for complex calculations."
+        },
+        {
+          "id": "d",
+          "text": "Memory optimized instances (R family)",
+          "correct": true,
+          "rationale": "Correct. Memory optimized instances have a higher memory-to-CPU ratio for large databases and in-memory caches."
+        },
+        {
+          "id": "e",
+          "text": "Inferentia-based instances (Inf family)",
+          "correct": false,
+          "rationale": "Inferentia instances accelerate machine learning inference, not general calculations or databases."
+        }
+      ],
+      "explanation": "Each EC2 instance family offers a different balance of CPU, memory, storage and networking. High-performance applications that run complex calculations need fast CPUs, found in compute optimized instances, or GPUs when the code can use them. Memory-intensive applications, such as large databases or in-memory caches, need memory optimized instances with a higher memory-to-CPU ratio. Storage optimized instances serve heavy I/O, and accelerated families serve machine learning and graphics. Matching the family to the bottleneck avoids paying for resources the workload does not use.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html",
+          "title": "Choosing an AWS compute service - AWS Decision Guides"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html",
+          "title": "Amazon EC2 instance types - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0019",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "An operations team wants recommendations for downsizing over-provisioned Amazon EC2 instances, based on their recent CPU, network and disk utilization, without writing any code. Which AWS service provides this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Savings Plans",
+          "correct": false,
+          "rationale": "Savings Plans lower the price of committed usage but do not analyze whether instances are the right size."
+        },
+        {
+          "id": "b",
+          "text": "Amazon EC2 Auto Scaling",
+          "correct": false,
+          "rationale": "Auto Scaling changes the number of instances in a group. It does not recommend smaller instance types."
+        },
+        {
+          "id": "c",
+          "text": "Instance Scheduler on AWS",
+          "correct": false,
+          "rationale": "Instance Scheduler stops and starts instances on a schedule. It does not analyze utilization or recommend sizes."
+        },
+        {
+          "id": "d",
+          "text": "AWS Compute Optimizer",
+          "correct": true,
+          "rationale": "Correct. Compute Optimizer analyzes configuration and CloudWatch utilization metrics to produce rightsizing recommendations."
+        }
+      ],
+      "explanation": "AWS Compute Optimizer analyzes the configuration and utilization metrics of resources to produce rightsizing recommendations and identify idle resources. After you opt in, it reviews specifications such as vCPUs and memory, along with Amazon CloudWatch metrics such as CPU use, network traffic and disk activity, over the last 14 days by default. It covers EC2 instances, Auto Scaling groups, EBS volumes, Lambda functions and ECS services on Fargate, and its console requires no coding. Utilization graphs help balance price against performance.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html",
+          "title": "What is AWS Compute Optimizer? - AWS Compute Optimizer"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.2-0020",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "AWS Compute Optimizer reports that an EBS-backed m5.2xlarge instance running an internal reporting tool is over-provisioned and recommends m5.large. The new type is compatible with the instance's current configuration. What is the simplest way to apply the recommendation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Launch a new m5.large instance and migrate the application to it",
+          "correct": false,
+          "rationale": "Migration to a new instance is needed for instance-store root volumes or incompatible types, not for this compatible EBS-backed change."
+        },
+        {
+          "id": "b",
+          "text": "Change the existing instance's type to m5.large",
+          "correct": true,
+          "rationale": "Correct. An EBS-backed instance can have its instance type changed to a compatible type, after which it is billed at the new rate."
+        },
+        {
+          "id": "c",
+          "text": "Attach a smaller EBS volume to reduce the instance capacity",
+          "correct": false,
+          "rationale": "EBS volumes add storage. They do not change the CPU and memory, or the rate, of the instance type."
+        },
+        {
+          "id": "d",
+          "text": "Buy a Reserved Instance for m5.2xlarge to lower its hourly rate",
+          "correct": false,
+          "rationale": "A commitment to the oversized type locks in capacity the workload does not need instead of rightsizing it."
+        }
+      ],
+      "explanation": "You rightsize an EC2 instance by changing its instance type, for example to a smaller size in the same family. Which procedure applies depends on the root volume and compatibility: an EBS-backed instance moving to a compatible type can have its type changed directly, while an instance-store root volume or an incompatible type requires migrating to a new instance. After the change, you pay the rate of the new type. Compute Optimizer recommendations help pick a size that still meets performance needs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-resize.html",
+          "title": "Amazon EC2 instance type changes - Amazon Elastic Compute Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html",
+          "title": "What is AWS Compute Optimizer? - AWS Compute Optimizer"
+        }
+      ]
+    }
+  ]
+}

@@ -3,11 +3,20 @@ import { CERTS, getCert, getDomain, getSubdomain, listSubdomains } from './certs
 
 describe('certs', () => {
   it('lists every certification in display order', () => {
-    expect(CERTS.map((cert) => cert.code)).toEqual(['CLF-C02', 'AIF-C01', 'DVA-C03'])
+    expect(CERTS.map((cert) => cert.code)).toEqual(['CLF-C02', 'AIF-C01', 'DVA-C03', 'SAA-C03'])
   })
 
   it('reads DVA-C03 exam facts from its blueprint', () => {
     expect(getCert('dva-c03')?.exam).toEqual({
+      questions: 65,
+      scored: 50,
+      minutes: 130,
+      passScaled: 720,
+    })
+  })
+
+  it('reads SAA-C03 exam facts from its blueprint', () => {
+    expect(getCert('saa-c03')?.exam).toEqual({
       questions: 65,
       scored: 50,
       minutes: 130,
@@ -20,14 +29,14 @@ describe('certs', () => {
   })
 
   it('returns null for an unknown id', () => {
-    expect(getCert('saa-c03')).toBeNull()
+    expect(getCert('sap-c02')).toBeNull()
   })
 
   it('finds a domain by number, including route-param strings', () => {
     expect(getDomain('clf-c02', 2)?.title).toBe('Security and Compliance')
     expect(getDomain('clf-c02', '2')?.id).toBe('clf-c02/d2')
     expect(getDomain('clf-c02', 9)).toBeNull()
-    expect(getDomain('saa-c03', 1)).toBeNull()
+    expect(getDomain('sap-c02', 1)).toBeNull()
   })
 
   it('finds a sub-domain by task code', () => {
@@ -45,6 +54,6 @@ describe('certs', () => {
         .map((sub) => sub.code)
         .slice(0, 4),
     ).toEqual(['1.1', '1.2', '1.3', '2.1'])
-    expect(listSubdomains('saa-c03')).toEqual([])
+    expect(listSubdomains('sap-c02')).toEqual([])
   })
 })

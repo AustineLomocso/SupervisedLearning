@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { MIN_SPREAD_SIZE, objectiveSpreadIssues } from './objectives.mjs'
+import { MIN_SPREAD_SIZE, maxObjectiveShare, objectiveSpreadIssues } from './objectives.mjs'
 
 /**
  * @param {number[]} counts how many items per objective index
@@ -53,5 +53,19 @@ describe('objectiveSpreadIssues', () => {
 
   it('accepts an objective at exactly 40%', () => {
     expect(objectiveSpreadIssues(itemsFor([20, 15, 15]), 3)).toEqual([])
+  })
+
+  it('allows a two-objective task up to 60% on one objective', () => {
+    expect(objectiveSpreadIssues(itemsFor([30, 20]), 2)).toEqual([])
+    expect(objectiveSpreadIssues(itemsFor([31, 19]), 2)).toEqual([
+      'objective 0 has 31 of 50 questions (62%); keep it to 60% or less',
+    ])
+  })
+
+  it('keeps the 40% cap from three objectives up', () => {
+    expect(maxObjectiveShare(1)).toBe(1.1)
+    expect(maxObjectiveShare(2)).toBeCloseTo(0.6)
+    expect(maxObjectiveShare(3)).toBe(0.4)
+    expect(maxObjectiveShare(10)).toBe(0.4)
   })
 })

@@ -1,0 +1,904 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "4.4",
+  "items": [
+    {
+      "id": "saa-c03-4.4-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A VPC has private subnets in Availability Zones A and B. Both subnets route outbound internet traffic to a single NAT gateway that was created in Availability Zone A. What happens to instances in Availability Zone B if Availability Zone A becomes unavailable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The NAT gateway fails over by itself to a standby copy in Availability Zone B",
+          "correct": false,
+          "rationale": "A NAT gateway is redundant only inside the Availability Zone where it was created. There is no automatic standby in another zone."
+        },
+        {
+          "id": "b",
+          "text": "The instances send internet traffic straight to the internet gateway instead",
+          "correct": false,
+          "rationale": "The private subnets have no route to the internet gateway, and instances without public addresses could not use one anyway."
+        },
+        {
+          "id": "c",
+          "text": "The instances in Availability Zone B lose their outbound internet access",
+          "correct": true,
+          "rationale": "Correct. Resources that share a NAT gateway in a failed zone lose internet access, even when their own zone is healthy."
+        },
+        {
+          "id": "d",
+          "text": "The Elastic IP address moves to a new NAT gateway in Availability Zone B",
+          "correct": false,
+          "rationale": "AWS does not create replacement NAT gateways or move their addresses between zones. You would have to build and route to a new gateway yourself."
+        }
+      ],
+      "explanation": "Each NAT gateway is created in one specific Availability Zone and is implemented with redundancy only within that zone. When private subnets in several zones share one NAT gateway, that gateway becomes a cross-zone dependency: if its zone goes down, every subnet that routes to it loses outbound internet access. AWS recommends a NAT gateway in each Availability Zone, with each private subnet routing to the gateway in its own zone, when outbound access must survive a zone failure.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html",
+          "title": "NAT gateway basics - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A startup runs a development VPC with private subnets in two Availability Zones. The instances reach the internet only to download occasional operating system patches. The team wants to keep its NAT gateway spending as low as possible and accepts that a zone outage could briefly cut outbound access for the other zone. Which design meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a NAT gateway in each zone and route each subnet to its local gateway",
+          "correct": false,
+          "rationale": "This is the resilient production pattern. It runs twice as many gateways as the stated requirements need."
+        },
+        {
+          "id": "b",
+          "text": "Create a gateway VPC endpoint so the instances can reach the patch servers",
+          "correct": false,
+          "rationale": "Gateway endpoints serve only Amazon S3 and Amazon DynamoDB. They cannot reach patch repositories on the internet."
+        },
+        {
+          "id": "c",
+          "text": "Add a route from both private subnets directly to the VPC internet gateway",
+          "correct": false,
+          "rationale": "Private subnets by definition have no route to an internet gateway. Adding one would turn them into public subnets."
+        },
+        {
+          "id": "d",
+          "text": "Create one NAT gateway in a public subnet and route both subnets to it",
+          "correct": true,
+          "rationale": "Correct. A single shared gateway minimizes the number of gateways, and the team has accepted the resulting zone dependency."
+        }
+      ],
+      "explanation": "Choosing NAT gateway placement is a trade-off between resilience and cost. A NAT gateway is redundant only within its own Availability Zone, so a shared gateway means subnets in other zones lose internet access if that zone fails. For production workloads, AWS recommends one NAT gateway per zone with same-zone routing. For a development environment where brief loss of outbound access is acceptable, one shared gateway is the leaner choice. Read the stem for the tolerance it states before picking the per-zone design.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html",
+          "title": "NAT gateway basics - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html",
+          "title": "Gateway endpoints - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-pricing.html",
+          "title": "Pricing for NAT gateways - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A production web application runs on instances in private subnets across three Availability Zones. The instances need outbound internet access that keeps working if any one zone fails. The company also wants to avoid sending this egress traffic between Availability Zones. What should a solutions architect configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One NAT gateway with several secondary Elastic IP addresses attached",
+          "correct": false,
+          "rationale": "Extra addresses raise the number of simultaneous connections, but the gateway still lives in one zone and fails with it."
+        },
+        {
+          "id": "b",
+          "text": "A NAT gateway in each zone, with every subnet routed to the gateway in its own zone",
+          "correct": true,
+          "rationale": "Correct. Same-zone routing removes the cross-zone dependency and keeps egress traffic inside each zone."
+        },
+        {
+          "id": "c",
+          "text": "A NAT gateway in each zone, with every subnet routed to the gateway in the first zone",
+          "correct": false,
+          "rationale": "All traffic still depends on one zone and crosses zones to reach it. The other two gateways sit idle."
+        },
+        {
+          "id": "d",
+          "text": "One NAT gateway, which AWS automatically replicates to the other Availability Zones",
+          "correct": false,
+          "rationale": "A NAT gateway is redundant only within the zone where it was created. AWS does not replicate it to other zones."
+        }
+      ],
+      "explanation": "To make outbound internet access resilient, create a NAT gateway in every Availability Zone that hosts private resources, and configure each private subnet route table to use the gateway in the same zone. If one zone fails, only that zone loses its gateway. Same-zone routing also avoids traffic between Availability Zones, which is billed for both inbound and outbound bytes on each metered resource. Adding Elastic IP addresses to one gateway helps with connection limits, not with zone failure.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html",
+          "title": "NAT gateway basics - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html",
+          "title": "Understanding data transfer charges - AWS Data Exports"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A company needs an encrypted connection between its on-premises data center and a VPC that runs over the company's existing internet link. Each connection should provide two tunnels for high availability. Which AWS option meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Site-to-Site VPN",
+          "correct": true,
+          "rationale": "Correct. Site-to-Site VPN creates IPsec connections over the internet, and each connection includes two tunnels."
+        },
+        {
+          "id": "b",
+          "text": "An AWS Direct Connect dedicated connection",
+          "correct": false,
+          "rationale": "Direct Connect uses a dedicated fiber link to a Direct Connect location, not the existing internet link, and is not IPsec by itself."
+        },
+        {
+          "id": "c",
+          "text": "A VPC peering connection",
+          "correct": false,
+          "rationale": "VPC peering connects two VPCs. It does not connect an on-premises data center to a VPC."
+        },
+        {
+          "id": "d",
+          "text": "AWS Client VPN",
+          "correct": false,
+          "rationale": "Client VPN provides remote access for individual software clients, not a network-to-network link for a data center."
+        }
+      ],
+      "explanation": "AWS Site-to-Site VPN establishes managed IPsec VPN connections between your on-premises network and your VPCs over the internet. Each VPN connection includes two tunnels that you can use at the same time for high availability. On the AWS side, the connection ends at a virtual private gateway or a transit gateway; on your side, at a customer gateway device. Because it reuses an existing internet connection, it is the quickest and lowest-commitment way to add encrypted hybrid connectivity.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html",
+          "title": "What is AWS Site-to-Site VPN? - AWS Site-to-Site VPN"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/introduction.html",
+          "title": "Introduction - Amazon Virtual Private Cloud Connectivity Options"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A financial services firm moves large nightly batches from its data center to a VPC. Policy requires that the traffic follow a dedicated path that bypasses internet service providers and that it be encrypted with IPsec between the firm's network and AWS. Which connectivity option meets both requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A Direct Connect connection with a private virtual interface to the VPC",
+          "correct": false,
+          "rationale": "Direct Connect alone gives a private, dedicated path but does not add IPsec encryption."
+        },
+        {
+          "id": "b",
+          "text": "A Site-to-Site VPN connection over the firm's internet service provider",
+          "correct": false,
+          "rationale": "This provides IPsec encryption, but the traffic crosses the internet rather than bypassing providers."
+        },
+        {
+          "id": "c",
+          "text": "A Site-to-Site VPN connection running over a Direct Connect connection",
+          "correct": true,
+          "rationale": "Correct. Combining the two gives a private, dedicated path that is also IPsec-encrypted."
+        },
+        {
+          "id": "d",
+          "text": "A Direct Connect connection with a transit virtual interface to a gateway",
+          "correct": false,
+          "rationale": "A transit interface reaches transit gateways, but like any Direct Connect interface it adds no IPsec encryption by itself."
+        }
+      ],
+      "explanation": "AWS Direct Connect links your network to a Direct Connect location over a dedicated fiber connection, bypassing internet service providers. Site-to-Site VPN adds IPsec encryption but normally runs over the internet. When a scenario demands both a dedicated private path and IPsec encryption, the AWS connectivity options whitepaper describes running Site-to-Site VPN over Direct Connect to get a private, encrypted connection. Neither service on its own satisfies both requirements.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/introduction.html",
+          "title": "Introduction - Amazon Virtual Private Cloud Connectivity Options"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+          "title": "What is Direct Connect? - AWS Direct Connect"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0006",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A company is building a cost estimate before ordering an AWS Direct Connect connection. Which billing elements should the estimate include?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Port hours based on the port capacity and connection type",
+          "correct": true,
+          "rationale": "Correct. Port-hour pricing depends on capacity and on whether the connection is dedicated or hosted."
+        },
+        {
+          "id": "b",
+          "text": "Data transfer into AWS from the on-premises network",
+          "correct": false,
+          "rationale": "Direct Connect bills outbound data transfer, not inbound data transfer into AWS."
+        },
+        {
+          "id": "c",
+          "text": "An hourly charge for each multi-account Direct Connect gateway",
+          "correct": false,
+          "rationale": "There are no additional charges for using a multi-account Direct Connect gateway."
+        },
+        {
+          "id": "d",
+          "text": "Data transfer out of AWS across the Direct Connect connection",
+          "correct": true,
+          "rationale": "Correct. Outbound data transfer is the second Direct Connect billing element."
+        },
+        {
+          "id": "e",
+          "text": "A monthly fee for each BGP session configured on a virtual interface",
+          "correct": false,
+          "rationale": "Direct Connect has only two billing elements, port hours and outbound data transfer. BGP sessions are not billed separately."
+        }
+      ],
+      "explanation": "AWS Direct Connect has two billing elements: port hours and outbound data transfer. Port-hour pricing depends on the port capacity and on the connection type, dedicated or hosted. Data transfer out for private and transit virtual interfaces is allocated to the AWS account responsible for the transfer, and there are no extra charges for using a multi-account Direct Connect gateway. Billing for a dedicated port starts when it becomes active, or 90 days after the authorization letter is issued, whichever comes first.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+          "title": "What is Direct Connect? - AWS Direct Connect"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/dedicated_connection.html",
+          "title": "Dedicated Direct Connect connections - AWS Direct Connect"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "An analytics application runs on Amazon EC2 instances in private subnets and writes a large volume of items to an Amazon DynamoDB table in the same Region. All of this traffic currently flows through a NAT gateway. The instances must stay in private subnets. Which change will MOST cost-effectively reduce the networking cost?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a DynamoDB gateway endpoint for the private subnets' route tables",
+          "correct": true,
+          "rationale": "Correct. Gateway endpoints reach DynamoDB without a NAT device and have no additional charge."
+        },
+        {
+          "id": "b",
+          "text": "Create a VPC peering connection between the VPC and DynamoDB",
+          "correct": false,
+          "rationale": "VPC peering connects two VPCs. DynamoDB is not a VPC, so it cannot be a peering target."
+        },
+        {
+          "id": "c",
+          "text": "Add a NAT gateway in each Availability Zone to carry the DynamoDB traffic",
+          "correct": false,
+          "rationale": "More NAT gateways add resources while the DynamoDB traffic still passes through a NAT device."
+        },
+        {
+          "id": "d",
+          "text": "Order a Direct Connect connection with a public virtual interface",
+          "correct": false,
+          "rationale": "Direct Connect links an on-premises network to AWS. It does not change how instances inside a VPC reach DynamoDB."
+        }
+      ],
+      "explanation": "Gateway VPC endpoints give instances reliable access to Amazon S3 and Amazon DynamoDB without an internet gateway or NAT device, and there is no additional charge for using them. When you create one, you select the route tables of the subnets that should use it, and AWS adds a route whose destination is the service's prefix list. Instances in those subnets then reach the service through the endpoint automatically, with no application change, and the traffic no longer passes through the NAT gateway.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html",
+          "title": "Gateway endpoints - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company created an Amazon S3 gateway endpoint in its VPC in the eu-west-1 Region and associated it with the route tables of its private subnets. A review shows that traffic to one bucket still flows through the NAT gateway. That bucket is in the us-east-1 Region. What explains this behavior?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The 0.0.0.0/0 route to the NAT gateway takes precedence over all endpoint routes",
+          "correct": false,
+          "rationale": "The endpoint route uses a more specific prefix list, so it wins over a default route for S3 in the same Region."
+        },
+        {
+          "id": "b",
+          "text": "Gateway endpoints carry DynamoDB traffic only, so all S3 traffic uses the NAT gateway",
+          "correct": false,
+          "rationale": "Gateway endpoints support both Amazon S3 and Amazon DynamoDB."
+        },
+        {
+          "id": "c",
+          "text": "The gateway endpoint needs its own security group before it can carry S3 traffic",
+          "correct": false,
+          "rationale": "Security group rules apply to the instances, not the endpoint, and a blocking rule would drop traffic rather than reroute it."
+        },
+        {
+          "id": "d",
+          "text": "Endpoint prefix lists are Region-specific, so that bucket's Region does not match",
+          "correct": true,
+          "rationale": "Correct. Prefix lists are specific to a Region, so traffic to S3 in another Region follows the default route."
+        }
+      ],
+      "explanation": "A gateway endpoint adds a route whose destination is an AWS-managed prefix list for the service. Routing uses the longest prefix match, so for S3 traffic in the same Region the endpoint route takes precedence over a 0.0.0.0/0 route. Prefix lists are specific to a Region, however. Requests to a bucket in a different Region do not match the endpoint route and leave through the default route, here the NAT gateway. To benefit from the endpoint, keep frequently accessed data in the VPC's own Region.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html",
+          "title": "Gateway endpoints - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A company copies nightly backups from the US East (Ohio) Region to the Asia Pacific (Hyderabad) Region. A cost analyst wants to know which part of this transfer generates the data transfer charge. What should the analyst expect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the data arriving in Asia Pacific (Hyderabad) is charged",
+          "correct": false,
+          "rationale": "There is no charge for data transferred into the destination Region."
+        },
+        {
+          "id": "b",
+          "text": "Only the data leaving US East (Ohio) is charged",
+          "correct": true,
+          "rationale": "Correct. The charge for transfer between Regions is determined by the data sent out of the source Region."
+        },
+        {
+          "id": "c",
+          "text": "Both directions are charged at the same rate",
+          "correct": false,
+          "rationale": "Two line items appear, but the line item for data into the destination Region has no charge."
+        },
+        {
+          "id": "d",
+          "text": "No charge applies because both Regions belong to AWS",
+          "correct": false,
+          "rationale": "Data transfer between AWS Regions is billed on the outbound side."
+        }
+      ],
+      "explanation": "Data transfer between AWS Regions produces two line items in the Cost and Usage Report: one for data leaving the source Region and one for data entering the destination Region. Only the outbound line item carries a charge. This differs from transfer between Availability Zones in the same Region, where a resource is charged for both inbound and outbound bytes, and from internet traffic, where data coming in is free and data going out is charged. Knowing which side pays helps you place replication and backup jobs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html",
+          "title": "Understanding data transfer charges - AWS Data Exports"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A gaming company runs its matchmaking API behind a Network Load Balancer in one Region. Players around the world report inconsistent latency. Partner networks must allowlist a small, fixed set of IP addresses, and every response is unique, so caching would not help. Which solution is the MOST cost-effective way to improve performance without deploying to more Regions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Order a Direct Connect connection into the application's Region",
+          "correct": false,
+          "rationale": "Direct Connect links the company's own network to AWS. It does not change the path that players take over the internet."
+        },
+        {
+          "id": "b",
+          "text": "Create a CloudFront distribution with the load balancer as its origin",
+          "correct": false,
+          "rationale": "CloudFront gains most from cacheable content and does not provide the fixed IP addresses that partners need."
+        },
+        {
+          "id": "c",
+          "text": "Create a custom routing accelerator that maps players to the load balancer",
+          "correct": false,
+          "rationale": "Custom routing accelerators support only VPC subnet endpoints and map users to specific destinations."
+        },
+        {
+          "id": "d",
+          "text": "Create a standard accelerator with the load balancer as its endpoint",
+          "correct": true,
+          "rationale": "Correct. A standard accelerator provides static anycast IPs and carries traffic over the AWS global network."
+        }
+      ],
+      "explanation": "AWS Global Accelerator gives an accelerator two static IPv4 addresses that are anycast from the AWS edge network. Traffic enters the AWS network close to the user and travels over the AWS global network to the optimal healthy endpoint. Standard accelerators support Network Load Balancers, Application Load Balancers, EC2 instances and Elastic IP addresses in one or more Regions, so a single-Region application still benefits. Custom routing accelerators route only to VPC subnet endpoints. The fixed addresses also simplify allowlisting.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html",
+          "title": "What is AWS Global Accelerator? - AWS Global Accelerator"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "Which Amazon CloudFront feature adds a further caching layer so that requests from all edge locations and regional edge caches reach the origin from a single location?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cache behaviors with path patterns",
+          "correct": false,
+          "rationale": "Cache behaviors apply different settings to different paths. They do not add a caching layer in front of the origin."
+        },
+        {
+          "id": "b",
+          "text": "Origin Shield",
+          "correct": true,
+          "rationale": "Correct. Origin Shield sits in front of the origin so all CloudFront cache layers fetch through one location."
+        },
+        {
+          "id": "c",
+          "text": "Regional edge caches",
+          "correct": false,
+          "rationale": "Regional edge caches are one of the layers that Origin Shield serves; they do not funnel requests through one location."
+        },
+        {
+          "id": "d",
+          "text": "Custom origin headers",
+          "correct": false,
+          "rationale": "Custom origin headers add or remove headers sent to the origin. They do not add a cache layer."
+        }
+      ],
+      "explanation": "CloudFront Origin Shield improves the cache hit ratio by providing an additional layer of caching in front of the origin. With Origin Shield, all requests from all CloudFront caching layers to the origin come from a single location. CloudFront can retrieve each object with one origin request, and the edge locations and regional edge caches then fetch it from Origin Shield. This reduces load on the origin and the number of requests it must serve.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-hit-ratio.html",
+          "title": "Increase the proportion of requests that are served directly from the CloudFront caches (cache hit ratio) - Amazon CloudFront"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A retailer serves product images through Amazon CloudFront. The origin returns a different image size for phones, tablets and desktops, so the cache key includes the User-Agent header. The cache hit ratio is low and the origin is overloaded. What should a solutions architect do to raise the cache hit ratio?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Include every request header in the cache key",
+          "correct": false,
+          "rationale": "CloudFront caches a separate copy for every header value combination, which would lower the hit ratio further."
+        },
+        {
+          "id": "b",
+          "text": "Shorten the Cache-Control max-age that the origin sets",
+          "correct": false,
+          "rationale": "Shorter cache durations make CloudFront contact the origin more often, which reduces the hit ratio."
+        },
+        {
+          "id": "c",
+          "text": "Cache on the CloudFront device-type headers instead",
+          "correct": true,
+          "rationale": "Correct. The device-type headers have only a few values, unlike User-Agent, so far fewer copies are cached."
+        },
+        {
+          "id": "d",
+          "text": "Forward all viewer cookies to the image origin",
+          "correct": false,
+          "rationale": "Cookies do not decide the image size here. Adding them would create more cache variants, not fewer."
+        }
+      ],
+      "explanation": "CloudFront caches a separate object for every combination of the header values in the cache key. The User-Agent header has an enormous number of possible values, so caching on it fragments the cache and sends many requests to the origin. AWS recommends caching on the CloudFront device-type headers, such as CloudFront-Is-Mobile-Viewer and CloudFront-Is-Tablet-Viewer, instead. If tablets and desktops get the same image, include only the headers that change the response.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-hit-ratio.html",
+          "title": "Increase the proportion of requests that are served directly from the CloudFront caches (cache hit ratio) - Amazon CloudFront"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0013",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A news website uses Amazon CloudFront, but most requests still reach the origin. The origin returns different content based only on an edition query string parameter and a region cookie. Other query strings and cookies do not change the response. Which changes will increase the cache hit ratio?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Put only the edition query string parameter in the cache key",
+          "correct": true,
+          "rationale": "Correct. Forwarding only parameters that produce unique objects avoids caching identical copies."
+        },
+        {
+          "id": "b",
+          "text": "Cache based on all request headers so each viewer gets an exact match",
+          "correct": false,
+          "rationale": "Every header value combination creates a separate cached object, which lowers the hit ratio."
+        },
+        {
+          "id": "c",
+          "text": "Forward only the region cookie instead of forwarding every cookie",
+          "correct": true,
+          "rationale": "Correct. CloudFront caches every forwarded cookie combination, so forwarding only the cookie that matters reduces duplicates."
+        },
+        {
+          "id": "d",
+          "text": "Set the origin's Cache-Control max-age to zero so content stays fresh",
+          "correct": false,
+          "rationale": "A zero max-age forces CloudFront to check the origin constantly, which reduces the hit ratio."
+        },
+        {
+          "id": "e",
+          "text": "Have the origin set the longest practical Cache-Control max-age value",
+          "correct": true,
+          "rationale": "Correct. Longer cache durations mean CloudFront asks the origin for updates less often."
+        },
+        {
+          "id": "f",
+          "text": "Cache based on the User-Agent header to separate browser versions",
+          "correct": false,
+          "rationale": "User-Agent has a huge number of values and the content does not depend on it, so the cache would fragment."
+        }
+      ],
+      "explanation": "The cache hit ratio is the share of viewer requests that CloudFront serves directly from its cache. Every query string parameter, cookie and header in the cache key multiplies the number of cached variants, even when the origin returns identical content. Include only the values that actually change the response, and keep parameter case and order consistent. Pair this with the longest practical Cache-Control max-age at the origin, because shorter durations make CloudFront revalidate with the origin more often.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-hit-ratio.html",
+          "title": "Increase the proportion of requests that are served directly from the CloudFront caches (cache hit ratio) - Amazon CloudFront"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A solutions architect reviews the company's AWS Cost and Usage Report and finds that a line item with the usage type USE2-DataTransfer-Regional-Bytes has grown sharply. Which traffic should the architect investigate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Traffic from US East (Ohio) out to the public internet",
+          "correct": false,
+          "rationale": "Internet egress from that Region appears as USE2-DataTransfer-Out-Bytes."
+        },
+        {
+          "id": "b",
+          "text": "Traffic from US East (Ohio) to another AWS Region",
+          "correct": false,
+          "rationale": "Transfers to another Region appear with AWS-Out-Bytes usage types that name both Regions."
+        },
+        {
+          "id": "c",
+          "text": "CloudFront traffic served from edge locations",
+          "correct": false,
+          "rationale": "CloudFront transfer uses DataTransfer-Out usage types with the AmazonCloudFront product code."
+        },
+        {
+          "id": "d",
+          "text": "Traffic between Availability Zones in US East (Ohio)",
+          "correct": true,
+          "rationale": "Correct. DataTransfer-Regional-Bytes identifies data transfer between zones in the named Region."
+        }
+      ],
+      "explanation": "The lineItem/UsageType column of the Cost and Usage Report shows what kind of data transfer you are paying for. Region-DataTransfer-Regional-Bytes is traffic between Availability Zones in the same Region, and each metered resource is charged for both inbound and outbound bytes. A sharp rise often means chatty components were placed in different zones, or traffic is crossing zones to reach a shared resource. Reviewing these usage types is a quick way to find network optimizations in existing workloads.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html",
+          "title": "Understanding data transfer charges - AWS Data Exports"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0015",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A solutions architect must find which instances in a VPC exchange the most traffic across Availability Zones. The analysis must not affect network throughput or latency, and the team wants to query several weeks of data with SQL. Which actions meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Install a packet capture agent on every instance in the VPC",
+          "correct": false,
+          "rationale": "Agents on each instance add operational overhead and consume instance resources, while flow logs need no agents."
+        },
+        {
+          "id": "b",
+          "text": "Turn on VPC Flow Logs and publish the records to Amazon S3",
+          "correct": true,
+          "rationale": "Correct. Flow logs capture IP traffic for network interfaces and are collected outside the traffic path."
+        },
+        {
+          "id": "c",
+          "text": "Turn on CloudFront standard logs for the application",
+          "correct": false,
+          "rationale": "CloudFront logs show viewer requests at the edge, not traffic between instances inside the VPC."
+        },
+        {
+          "id": "d",
+          "text": "Query the stored flow log records by using Amazon Athena",
+          "correct": true,
+          "rationale": "Correct. Athena can query flow logs stored in Amazon S3 with standard SQL."
+        },
+        {
+          "id": "e",
+          "text": "Add a NAT gateway in each Availability Zone to meter traffic",
+          "correct": false,
+          "rationale": "NAT gateways provide outbound internet access. They do not report traffic between instances."
+        }
+      ],
+      "explanation": "VPC Flow Logs capture information about the IP traffic going to and from network interfaces in a VPC and can publish it to Amazon CloudWatch Logs, Amazon S3 or Amazon Data Firehose. Flow log data is collected outside the path of your network traffic, so creating or deleting a flow log does not affect throughput or latency. Stored in S3, the records can be queried with Amazon Athena to find the source and destination pairs that send the most cross-zone traffic.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html",
+          "title": "Logging IP traffic using VPC Flow Logs - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "During a traffic spike, clients of an Amazon API Gateway REST API start receiving HTTP 429 Too Many Requests responses. What does this response indicate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "API Gateway throttled requests over the rate and burst limits",
+          "correct": true,
+          "rationale": "Correct. API Gateway returns 429 once submissions exceed the steady-state rate and burst limits."
+        },
+        {
+          "id": "b",
+          "text": "The backend integration timed out before it returned a response",
+          "correct": false,
+          "rationale": "Integration timeouts are server-side errors, not 429 throttling responses."
+        },
+        {
+          "id": "c",
+          "text": "The clients failed authorization for the method they called",
+          "correct": false,
+          "rationale": "Authorization failures return access errors, not a throttling response."
+        },
+        {
+          "id": "d",
+          "text": "The API stage was deleted while the clients were still calling it",
+          "correct": false,
+          "rationale": "A missing stage cannot throttle requests. API Gateway returns 429 only when it throttles."
+        }
+      ],
+      "explanation": "API Gateway throttles requests with a token bucket algorithm, in which each token counts for one request. The rate sets how quickly tokens are added, and the burst sets the capacity of the bucket. When request submissions exceed both the steady-state rate and the burst limit, API Gateway begins to throttle and clients may receive 429 Too Many Requests responses. Clients should catch these responses and resubmit the failed requests in a rate-limited way. Throttles are best-effort targets, not guaranteed ceilings.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html",
+          "title": "Throttle requests to your REST APIs for better throughput in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A company sells access to an Amazon API Gateway REST API to partner companies on different subscription tiers. Each partner must have its own request rate limit and its own request quota, and partners identify themselves with API keys. What should a solutions architect configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Usage plans that tie each partner's API key to throttles and quotas",
+          "correct": true,
+          "rationale": "Correct. Usage plans apply per-client throttling and quotas, using API keys to identify each client."
+        },
+        {
+          "id": "b",
+          "text": "A stage-level throttling target that applies to every method on the stage",
+          "correct": false,
+          "rationale": "Stage-level throttling applies to all callers together, so it cannot give each partner a separate limit."
+        },
+        {
+          "id": "c",
+          "text": "Method-level throttling targets configured directly on the production stage",
+          "correct": false,
+          "rationale": "Method limits on a stage are shared by every caller of that method and do not set per-partner quotas."
+        },
+        {
+          "id": "d",
+          "text": "An increase to the account-level throttling limit for the Region",
+          "correct": false,
+          "rationale": "Account-level limits cover all APIs in the account and Region. They do not distinguish between partners."
+        }
+      ],
+      "explanation": "API Gateway has four kinds of throttling settings: AWS Regional limits, per-account limits, per-API and per-stage limits, and per-client limits. Per-client limits come from usage plans, which use API keys to identify clients and can set both a throttling rate and burst and a request quota. That makes usage plans the way to offer tiered access, because each key gets its own limits. Per-client limits cannot be higher than the per-account limits.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html",
+          "title": "Throttle requests to your REST APIs for better throughput in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0018",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 5,
+      "stem": "A public Amazon API Gateway REST API has many methods. One method, POST /reports, triggers expensive processing and overloads the backend during peaks, while the other methods perform well. Callers do not use API keys. The company wants to protect the backend without limiting the other methods. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lower the default throttling rate and burst for the whole stage",
+          "correct": false,
+          "rationale": "A stage-wide limit would also throttle the methods that already perform well."
+        },
+        {
+          "id": "b",
+          "text": "Ask AWS Support to lower the account-level throttling limit",
+          "correct": false,
+          "rationale": "Account-level limits apply to every API in the account and Region, not to one method."
+        },
+        {
+          "id": "c",
+          "text": "Set a method-level throttle for POST /reports on the stage",
+          "correct": true,
+          "rationale": "Correct. Per-method limits on a stage throttle only the chosen method and leave the others untouched."
+        },
+        {
+          "id": "d",
+          "text": "Create a usage plan with a per-client quota for each caller's key",
+          "correct": false,
+          "rationale": "Usage plans identify clients by API key. These callers do not use keys, so per-client limits cannot apply."
+        }
+      ],
+      "explanation": "API Gateway lets you set throttling targets for a whole stage or for individual methods on a stage. Method-level settings are the precise tool when one operation is expensive: they cap that method's rate and burst while other methods keep their own limits. API Gateway applies settings in order, starting with per-client or per-method limits in a usage plan, then per-method limits on the stage, then account-level and AWS Regional limits. Usage plans need API keys to identify clients.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html",
+          "title": "Throttle requests to your REST APIs for better throughput in API Gateway - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0019",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A company connects its data center to AWS with a Site-to-Site VPN connection attached to a transit gateway. A new replication job needs more bandwidth than a single standard VPN tunnel can carry. What should a solutions architect do to increase the available bandwidth?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Request a Service Quotas increase for the bandwidth of each VPN tunnel",
+          "correct": false,
+          "rationale": "The maximum bandwidth per standard VPN tunnel is not an adjustable quota."
+        },
+        {
+          "id": "b",
+          "text": "Add dynamically routed VPN connections and use ECMP across them",
+          "correct": true,
+          "rationale": "Correct. On a transit gateway, ECMP aggregates multiple dynamically routed VPN tunnels for higher bandwidth."
+        },
+        {
+          "id": "c",
+          "text": "Attach a second virtual private gateway to the VPC for more tunnels",
+          "correct": false,
+          "rationale": "Only one virtual private gateway can be attached to a VPC at a time."
+        },
+        {
+          "id": "d",
+          "text": "Add statically routed VPN connections and enable ECMP across them",
+          "correct": false,
+          "rationale": "ECMP is not supported on VPN connections that use static routing."
+        }
+      ],
+      "explanation": "Each standard Site-to-Site VPN tunnel has a fixed maximum bandwidth that cannot be raised through a quota request. For VPN connections on a transit gateway, equal-cost multi-path (ECMP) routing spreads traffic across multiple tunnels so their bandwidth adds up. ECMP requires dynamic (BGP) routing and is not supported with static routing. A virtual private gateway attaches to only one VPC at a time, so a transit gateway is also the better hub when several VPCs share the connection.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html",
+          "title": "AWS Site-to-Site VPN quotas - AWS Site-to-Site VPN"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html",
+          "title": "What is AWS Site-to-Site VPN? - AWS Site-to-Site VPN"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.4-0020",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A company has a 1 Gbps dedicated AWS Direct Connect connection and now needs 10 Gbps. It also wants to group several dedicated connections so that they can be managed as a single connection. Which statements should the solutions architect plan around?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The existing port can be raised to 10 Gbps in the console after activation",
+          "correct": false,
+          "rationale": "The port speed of a dedicated connection cannot be changed after the connection request is created."
+        },
+        {
+          "id": "b",
+          "text": "A new 10 Gbps dedicated connection is needed because port speed is fixed",
+          "correct": true,
+          "rationale": "Correct. To change a dedicated port speed, you create and configure a new connection."
+        },
+        {
+          "id": "c",
+          "text": "Adding a Site-to-Site VPN tunnel raises the Direct Connect port speed",
+          "correct": false,
+          "rationale": "A VPN is a separate connection. It does not change the speed of a Direct Connect port."
+        },
+        {
+          "id": "d",
+          "text": "Dedicated connections can be grouped in a link aggregation group (LAG)",
+          "correct": true,
+          "rationale": "Correct. A LAG lets you treat multiple dedicated connections as a single one."
+        },
+        {
+          "id": "e",
+          "text": "A LAG can combine connections of different speeds at different locations",
+          "correct": false,
+          "rationale": "A connection added to a LAG is created with the same port speed and location as the LAG."
+        }
+      ],
+      "explanation": "Dedicated Direct Connect connections are available at fixed port speeds of 1, 10, 100 and 400 Gbps. You choose the speed when you request the connection and cannot change it later; to move to a different speed, you create and configure a new connection. To combine capacity, add dedicated connections to a link aggregation group, which treats them as one connection. Connections in a LAG share the same port speed and Direct Connect location. Hosted connections differ: the partner can change their speed.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/dedicated_connection.html",
+          "title": "Dedicated Direct Connect connections - AWS Direct Connect"
+        }
+      ]
+    }
+  ]
+}
