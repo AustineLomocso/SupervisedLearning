@@ -1,0 +1,900 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "4.1",
+  "items": [
+    {
+      "id": "saa-c03-4.1-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A film studio sends 6 GB raw video files to an Amazon S3 bucket from a field office whose network connection often drops. Each dropped connection forces the whole file to be sent again, which wastes hours of transfer time. Which upload approach should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Send each file in one PutObject request and retry it on failure",
+          "correct": false,
+          "rationale": "A single-request upload must restart from the beginning after a network error, which is the problem the studio already has."
+        },
+        {
+          "id": "b",
+          "text": "Use multipart upload so that only the failed parts are resent",
+          "correct": true,
+          "rationale": "Multipart upload sends independent parts, possibly in parallel. After a network error only the interrupted parts are retried."
+        },
+        {
+          "id": "c",
+          "text": "Set S3 Intelligent-Tiering as the bucket's default storage class",
+          "correct": false,
+          "rationale": "The storage class controls storage cost and access tiers. It does not change how an upload recovers from network errors."
+        },
+        {
+          "id": "d",
+          "text": "Write the files to S3 Glacier Flexible Retrieval during the upload",
+          "correct": false,
+          "rationale": "Choosing an archive class changes where the object is stored, not how the transfer behaves on an unreliable connection."
+        }
+      ],
+      "explanation": "Multipart upload splits one object into parts that are uploaded independently and in any order, and Amazon S3 assembles them when the upload is completed. AWS recommends it for objects of 100 MB or more. On a fast, stable link, parts upload in parallel to use the full bandwidth. On a spotty link, a failure affects only the part in flight, so the client retries that part instead of restarting the whole object. Storage classes affect cost after the upload, not upload resilience.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+          "title": "Uploading and copying objects using multipart upload in Amazon S3 - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A utility company's meters write millions of 3 KB readings each day to Amazon S3, one object per reading. Readings must be kept for 10 years, and after 6 months they are read only for rare audits where a wait of hours is acceptable. A cost review shows that archiving the readings would add large per-object charges. Which strategy is MOST cost-effective?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Archive each reading object to S3 Glacier Flexible Retrieval after six months",
+          "correct": false,
+          "rationale": "Each archived object adds a transition request and 40 KB of metadata storage, which outweighs the 3 KB of data in every reading."
+        },
+        {
+          "id": "b",
+          "text": "Store each reading object in S3 Intelligent-Tiering from the start",
+          "correct": false,
+          "rationale": "Objects smaller than 128 KB are not monitored by Intelligent-Tiering and always stay in the Frequent Access tier, so the readings never get cheaper."
+        },
+        {
+          "id": "c",
+          "text": "Combine readings into larger hourly objects, then archive to Deep Archive",
+          "correct": true,
+          "rationale": "Aggregating small objects cuts the number of transition requests and the fixed per-object archive overhead, and Deep Archive suits data that is rarely read with hours of retrieval time."
+        },
+        {
+          "id": "d",
+          "text": "Upload each reading with multipart upload and keep it in S3 Standard-IA",
+          "correct": false,
+          "rationale": "Multipart upload helps large objects, not 3 KB ones, and Standard-IA bills every object as at least 128 KB."
+        }
+      ],
+      "explanation": "Per-object costs dominate when objects are tiny. Every lifecycle transition to S3 Glacier Flexible Retrieval or S3 Glacier Deep Archive is a billed request, and each archived object carries about 40 KB of extra metadata storage. By default, S3 Lifecycle doesn't even transition objects under 128 KB. Standard-IA and Glacier Instant Retrieval bill a 128 KB minimum per object. AWS recommends aggregating many small objects into fewer large ones before archiving, which turns millions of requests and overheads into a few.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html",
+          "title": "Transitioning objects using Amazon S3 Lifecycle - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+          "title": "Understanding and managing Amazon S3 storage classes - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A retailer moved several million 16 KB product thumbnails from S3 Standard to S3 Standard-IA to save money. The next bill shows higher storage charges for those objects than expected. What is the MOST likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Standard-IA bills each object as at least 128 KB of storage",
+          "correct": true,
+          "rationale": "Standard-IA has a 128 KB minimum billable object size, so each 16 KB thumbnail is charged as 128 KB."
+        },
+        {
+          "id": "b",
+          "text": "Standard-IA stores every object in only one Availability Zone",
+          "correct": false,
+          "rationale": "Standard-IA stores data across multiple Availability Zones. One Zone-IA is the single-zone class, and zone count doesn't explain the bill."
+        },
+        {
+          "id": "c",
+          "text": "Standard-IA adds 40 KB of archive metadata to each object",
+          "correct": false,
+          "rationale": "The 40 KB metadata overhead applies to objects archived in Glacier Flexible Retrieval or Deep Archive, not to Standard-IA."
+        },
+        {
+          "id": "d",
+          "text": "Standard-IA charges a monthly monitoring fee for each object",
+          "correct": false,
+          "rationale": "A per-object monitoring and automation fee belongs to S3 Intelligent-Tiering, not to Standard-IA."
+        }
+      ],
+      "explanation": "Sizing storage correctly includes knowing how each class meters objects. S3 Standard-IA, S3 One Zone-IA and S3 Glacier Instant Retrieval have a 128 KB minimum billable object size, so an object smaller than that is charged as 128 KB. These classes suit larger, long-lived objects. For millions of small objects, S3 Standard can be cheaper, or the objects can be combined into larger ones before moving to an infrequent-access class.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+          "title": "Understanding and managing Amazon S3 storage classes - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A company created an Amazon RDS for MySQL DB instance with 4 TiB of allocated storage, expecting growth that never came. The database uses 400 GiB and is not expected to grow much. The company wants to stop paying for the unused storage. The engine supports blue/green deployments. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Modify the DB instance and enter a smaller allocated storage value",
+          "correct": false,
+          "rationale": "RDS doesn't let you reduce the allocated storage of an existing DB instance with a modify operation."
+        },
+        {
+          "id": "b",
+          "text": "Turn on storage autoscaling so that RDS releases the unused space",
+          "correct": false,
+          "rationale": "Storage autoscaling only increases storage. It can't decrease allocated storage."
+        },
+        {
+          "id": "c",
+          "text": "Set the maximum storage threshold below the current allocation",
+          "correct": false,
+          "rationale": "The maximum storage threshold must be at least 10 percent above the current allocation, and it never shrinks storage."
+        },
+        {
+          "id": "d",
+          "text": "Create a smaller green database with a blue/green deployment",
+          "correct": true,
+          "rationale": "A blue/green deployment with a lower storage size in the green environment is a documented way to move to less allocated storage."
+        }
+      ],
+      "explanation": "Amazon RDS storage can grow but cannot be reduced in place. To right-size an over-provisioned DB instance, create a green database with lower allocated storage in a blue/green deployment and promote it, or create a new, smaller DB instance, migrate the data and switch endpoints. This is why AWS recommends sizing initial storage for the typical workload and letting storage autoscaling handle unexpected growth, instead of allocating far more than needed up front.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html",
+          "title": "Managing capacity automatically with Amazon RDS storage autoscaling - Amazon Relational Database Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A research institute that has never used AWS Snow Family devices must move a large, unchanging archive into Amazon S3 once. Its internet link is small and fully used by daily operations, and the move is not time critical. Which approach meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run an AWS DataSync task over the existing internet link",
+          "correct": false,
+          "rationale": "DataSync is an online transfer that would consume the bandwidth that daily operations depend on."
+        },
+        {
+          "id": "b",
+          "text": "Order AWS Snowball Edge devices and ship the archive on them",
+          "correct": false,
+          "rationale": "Snowball Edge is no longer available to new customers, and the institute has never used it."
+        },
+        {
+          "id": "c",
+          "text": "Take the data to AWS Data Transfer Terminal for upload",
+          "correct": true,
+          "rationale": "AWS recommends Data Transfer Terminal or Partner solutions for offline, physical transfers when bandwidth is constrained."
+        },
+        {
+          "id": "d",
+          "text": "Deploy Amazon S3 File Gateway and copy the archive to its share",
+          "correct": false,
+          "rationale": "S3 File Gateway uploads data to S3 over the network, so it competes for the same limited bandwidth."
+        }
+      ],
+      "explanation": "AWS separates migrations into online and offline. Online transfers, such as AWS DataSync or AWS Storage Gateway, suit time-critical or frequently updated data but use network bandwidth. Offline transfers suit one-time moves of static data when bandwidth is limited and the data can be in transit for a while. The Snow Family is available only to existing customers, so new customers use AWS Data Transfer Terminal or AWS Partner solutions for physical transfers.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html",
+          "title": "What is Snowball Edge? - AWS Snowball Edge Developer Guide"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "An engineering firm wants to free capacity on its on-premises NFS filer by moving 10 years of closed project folders to AWS. The data will almost never be read again, a retrieval time of hours is acceptable, and the network has enough spare bandwidth. Which transfer design is MOST cost-effective?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS DataSync writing directly to the S3 Glacier Deep Archive class",
+          "correct": true,
+          "rationale": "DataSync can move cold on-premises data straight into Deep Archive, so the data never pays for a warmer class or a later transition."
+        },
+        {
+          "id": "b",
+          "text": "AWS DataSync to S3 Standard, then a lifecycle rule to Deep Archive",
+          "correct": false,
+          "rationale": "This reaches the same class but first pays for S3 Standard storage and then for a transition request on every object."
+        },
+        {
+          "id": "c",
+          "text": "Amazon S3 File Gateway share that stores files in S3 Standard-IA",
+          "correct": false,
+          "rationale": "A file gateway suits ongoing on-premises access, and Standard-IA costs more than an archive class for data that is almost never read."
+        },
+        {
+          "id": "d",
+          "text": "AWS DataSync writing directly to S3 Glacier Instant Retrieval",
+          "correct": false,
+          "rationale": "Instant Retrieval pays for millisecond access that this archive doesn't need, so it isn't the lowest-cost archive class here."
+        }
+      ],
+      "explanation": "AWS DataSync transfers file data from NFS, SMB and other sources into AWS storage services. One of its main use cases is archiving cold data: it can write on-premises data straight into long-term classes such as S3 Glacier Flexible Retrieval or S3 Glacier Deep Archive. Landing data in S3 Standard first and transitioning it later means paying for the warmer class and for one transition request per object. Choose the coldest class whose retrieval time the business accepts.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html",
+          "title": "What is AWS DataSync? - AWS DataSync"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html",
+          "title": "Transitioning objects using Amazon S3 Lifecycle - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A startup's new mobile game is gaining users quickly, and its Amazon RDS for PostgreSQL database is filling its storage at an unpredictable rate. The team does not want to watch free space and resize storage by hand. What should the team configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add an RDS read replica in a second Availability Zone now",
+          "correct": false,
+          "rationale": "A read replica offloads read traffic. It does not add storage to the primary DB instance."
+        },
+        {
+          "id": "b",
+          "text": "Turn on RDS storage autoscaling with a maximum threshold",
+          "correct": true,
+          "rationale": "Storage autoscaling grows storage automatically when free space runs low, up to the maximum storage threshold."
+        },
+        {
+          "id": "c",
+          "text": "Convert the DB instance to a Multi-AZ deployment",
+          "correct": false,
+          "rationale": "Multi-AZ improves availability. It doesn't change how much storage the database has."
+        },
+        {
+          "id": "d",
+          "text": "Allocate the engine's maximum storage at creation",
+          "correct": false,
+          "rationale": "Allocating the maximum up front pays for storage that may never be used, and RDS storage can't be shrunk later."
+        }
+      ],
+      "explanation": "Amazon RDS storage autoscaling is designed for unpredictable workloads. When free space stays at or below 10 percent of allocated storage for at least five minutes, RDS adds storage automatically, up to a maximum storage threshold that you set. Turning it on needs no reboot and causes no downtime. It is the low-effort, cost-aware alternative to over-provisioning, because you start with a size that fits the typical workload and grow only when needed.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html",
+          "title": "Managing capacity automatically with Amazon RDS storage autoscaling - Amazon Relational Database Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0008",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A company turns on Amazon RDS storage autoscaling for a DB instance that receives a very large bulk data import each night and is otherwise idle. A solutions architect must document how the feature will behave for this workload. Which statements should the documentation include?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enabling autoscaling requires a reboot of the DB instance",
+          "correct": false,
+          "rationale": "Enabling or changing storage autoscaling takes effect immediately with no reboot and no downtime."
+        },
+        {
+          "id": "b",
+          "text": "Storage added by autoscaling is never released afterward",
+          "correct": true,
+          "rationale": "Autoscaling can't decrease allocated storage, so storage added for an import stays allocated and billed."
+        },
+        {
+          "id": "c",
+          "text": "Autoscaling adds read replicas when the import load peaks",
+          "correct": false,
+          "rationale": "RDS doesn't scale read replicas automatically. Storage autoscaling changes only allocated storage."
+        },
+        {
+          "id": "d",
+          "text": "Autoscaling also applies when the instance uses magnetic storage",
+          "correct": false,
+          "rationale": "Storage autoscaling can't be used with magnetic storage."
+        },
+        {
+          "id": "e",
+          "text": "A large import can fill storage before autoscaling catches up",
+          "correct": true,
+          "rationale": "Modifications wait for storage optimization and are limited per 24 hours, so a large data load can leave the database full for hours."
+        }
+      ],
+      "explanation": "RDS storage autoscaling suits gradual, unpredictable growth, but it has limits. It only scales up, so allocated storage never shrinks. Each modification must wait until storage optimization from the previous one completes, and only a few modifications can occur in 24 hours, so a very large load can outrun it and leave the database storage-full. It doesn't work with magnetic storage and needs no reboot to enable. For predictable bulk loads, size storage for the load in advance.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html",
+          "title": "Managing capacity automatically with Amazon RDS storage autoscaling - Amazon Relational Database Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "An S3 bucket receives large backup files through multipart upload. Some uploads are abandoned when client jobs crash, and the bucket keeps being billed for the parts. Which change stops these charges with the LEAST ongoing effort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Turn on S3 Versioning so that old parts are kept as versions",
+          "correct": false,
+          "rationale": "Versioning keeps more data, not less. It doesn't remove parts of uploads that were never completed."
+        },
+        {
+          "id": "b",
+          "text": "Transition the bucket's objects to S3 Glacier Deep Archive",
+          "correct": false,
+          "rationale": "Parts of an incomplete upload are not objects yet, so a transition doesn't apply to them or stop their charges."
+        },
+        {
+          "id": "c",
+          "text": "Run a weekly script that lists all objects and deletes the old ones",
+          "correct": false,
+          "rationale": "A custom script adds ongoing effort that a built-in lifecycle action avoids, and parts of incomplete uploads are not yet objects."
+        },
+        {
+          "id": "d",
+          "text": "Add a lifecycle rule that runs AbortIncompleteMultipartUpload",
+          "correct": true,
+          "rationale": "This lifecycle action deletes the parts of uploads that are still incomplete after the number of days you choose."
+        }
+      ],
+      "explanation": "After a multipart upload starts, Amazon S3 stores and bills the uploaded parts until the upload is completed or stopped; an upload never expires on its own. Crashed clients therefore leave billable parts behind. AWS recommends an S3 Lifecycle rule with the AbortIncompleteMultipartUpload action, which removes parts of uploads that remain incomplete for a set number of days. Deleting incomplete multipart uploads has no early-deletion charge in any storage class.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+          "title": "Uploading and copying objects using multipart upload in Amazon S3 - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A company archived a set of design files to S3 Glacier Flexible Retrieval two years ago. A new project now needs those files with millisecond access for several months. How can the company change the files to the S3 Standard-IA storage class?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Restore a copy, then overwrite the object as Standard-IA",
+          "correct": true,
+          "rationale": "Archived objects must be restored first; a copy operation can then overwrite the object with the new storage class."
+        },
+        {
+          "id": "b",
+          "text": "Add a lifecycle rule that transitions the files into Standard-IA",
+          "correct": false,
+          "rationale": "Lifecycle transitions only move data to colder classes. From Glacier Flexible Retrieval, a rule can only go to Deep Archive."
+        },
+        {
+          "id": "c",
+          "text": "Change the bucket's default storage class to Standard-IA",
+          "correct": false,
+          "rationale": "The bucket default applies to new objects written without a storage class header, not to existing archived objects."
+        },
+        {
+          "id": "d",
+          "text": "Turn on the Archive Access tier of S3 Intelligent-Tiering",
+          "correct": false,
+          "rationale": "Intelligent-Tiering settings apply to objects in that class. They don't move objects out of Glacier Flexible Retrieval."
+        }
+      ],
+      "explanation": "S3 Lifecycle transitions follow a one-way, downhill waterfall. An object in S3 Glacier Flexible Retrieval can be transitioned by a rule only to S3 Glacier Deep Archive, and nothing leaves Deep Archive by rule. To move archived data back to a warmer class such as S3 Standard, Standard-IA or Intelligent-Tiering, first restore a temporary copy, then use the copy operation (through the AWS CLI, SDKs or REST API) to overwrite the object with the new storage class.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html",
+          "title": "Transitioning objects using Amazon S3 Lifecycle - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 9,
+      "stem": "A company is building a photo-sharing application. It needs durable storage for millions of user-uploaded images that the application reads and writes through an HTTP API, and that can later move to cheaper classes as they age. Which AWS storage service is the MOST cost-effective fit?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon EBS volumes attached to the web servers",
+          "correct": false,
+          "rationale": "EBS is block storage attached to individual instances. It isn't accessed through an HTTP API and has no object storage classes."
+        },
+        {
+          "id": "b",
+          "text": "Amazon FSx for Lustre file systems for the images",
+          "correct": false,
+          "rationale": "FSx for Lustre is a high-performance file system for HPC and ML workloads, not an object store for web images."
+        },
+        {
+          "id": "c",
+          "text": "Amazon S3 general purpose buckets for the images",
+          "correct": true,
+          "rationale": "S3 stores unstructured objects durably, is accessed over an HTTP API and offers storage classes from frequent access to archive."
+        },
+        {
+          "id": "d",
+          "text": "Amazon EFS file systems mounted on the web servers",
+          "correct": false,
+          "rationale": "EFS provides shared NFS file storage. The application needs object access through an API, not a mounted file system."
+        }
+      ],
+      "explanation": "Choosing the storage type that matches how data is accessed is the first step in cost optimization. Object storage keeps unstructured data such as images with metadata and a unique identifier, and applications reach it through an HTTP API. Amazon S3 general purpose buckets add a range of storage classes and lifecycle rules, so data can move from frequent-access to archive classes as it ages. Block storage (EBS) and file storage (EFS, FSx) suit instance-attached and shared-file workloads.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A bank must keep a final Amazon EBS snapshot of each decommissioned server volume for several years for compliance. The snapshots will almost never be restored, and a restore that takes longer than usual is acceptable. Which approach keeps the snapshots at the LOWEST storage cost?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep the snapshots in the EBS Snapshot Standard tier",
+          "correct": false,
+          "rationale": "The standard tier is the default for snapshots that may be needed quickly and costs more for long, rarely used retention."
+        },
+        {
+          "id": "b",
+          "text": "Move the snapshots to the EBS Snapshots Archive tier",
+          "correct": true,
+          "rationale": "The archive tier is built for low-cost, long-term storage of rarely accessed snapshots kept 90 days or more."
+        },
+        {
+          "id": "c",
+          "text": "Copy the snapshots to a second AWS Region each month",
+          "correct": false,
+          "rationale": "Cross-Region copies add another set of stored snapshots, which raises the cost instead of lowering it."
+        },
+        {
+          "id": "d",
+          "text": "Keep the volumes attached to stopped EC2 instances",
+          "correct": false,
+          "rationale": "Keeping whole volumes provisioned is not a low-cost archive method and does not use the snapshot archive tier."
+        }
+      ],
+      "explanation": "Amazon EBS Snapshots Archive is a lower-cost storage tier for snapshots you rarely need and plan to keep for 90 days or longer, such as the only snapshot of a retired volume or compliance snapshots. Archiving converts the incremental snapshot into a full snapshot and moves it out of the standard tier. To use it again, you restore it to the standard tier, which takes longer than reading a standard snapshot. Snapshots that may be needed quickly belong in the standard tier.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive.html",
+          "title": "Archive Amazon EBS snapshots - Amazon EBS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0013",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A healthcare company uses AWS Backup for its Amazon EFS file systems and Amazon EBS volumes. Regulations require backups to be kept for 7 years and protected so that no one, including administrators, can delete them early. The backups are rarely restored, and storage costs must be minimized. Which actions meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a backup plan lifecycle rule that moves backups to cold storage",
+          "correct": true,
+          "rationale": "Backup plan lifecycle rules transition supported backups from warm to a lower-cost cold storage tier on a schedule you define."
+        },
+        {
+          "id": "b",
+          "text": "Copy every backup to a second Region as part of the backup plan",
+          "correct": false,
+          "rationale": "Cross-Region copies help with distance requirements, which aren't stated here, and they add storage cost."
+        },
+        {
+          "id": "c",
+          "text": "Enable AWS Backup Audit Manager to block deletion of the backups",
+          "correct": false,
+          "rationale": "Backup Audit Manager evaluates and reports compliance with controls. It doesn't prevent anyone from deleting backups."
+        },
+        {
+          "id": "d",
+          "text": "Apply AWS Backup Vault Lock to the vault that stores the backups",
+          "correct": true,
+          "rationale": "Vault Lock enforces a WORM model so that no one, including the account owner, can delete backups or shorten retention."
+        },
+        {
+          "id": "e",
+          "text": "Replace the backup plan with scheduled scripts that copy all the data",
+          "correct": false,
+          "rationale": "Custom scripts add operational effort and provide neither cold storage tiering nor deletion protection."
+        }
+      ],
+      "explanation": "AWS Backup centralizes policy-based backups across AWS services. To control long-term cost, backup plans can include lifecycle rules that transition supported backups, such as those of Amazon EFS and Amazon EBS, to a low-cost cold storage tier. To meet immutability requirements, AWS Backup Vault Lock enforces write-once-read-many (WORM) protection, preventing anyone from deleting backups or changing their retention. Backup Audit Manager reports on compliance but doesn't enforce it, and cross-Region copies address distance requirements at extra cost.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+          "title": "What is AWS Backup? - AWS Backup"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html",
+          "title": "AWS Backup feature availability - AWS Backup"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 6,
+      "stem": "A company wants to move 80 TB of shared files from an on-premises SMB file server to Amazon FSx for Windows File Server over its network. The transfer must be encrypted and must verify that data arrives intact. Which service should the company use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Backup with an on-premises backup appliance",
+          "correct": false,
+          "rationale": "AWS Backup protects resources with backup plans and vaults. It is not a migration service for moving file shares into FSx."
+        },
+        {
+          "id": "b",
+          "text": "Amazon S3 File Gateway with an SMB file share",
+          "correct": false,
+          "rationale": "S3 File Gateway stores files as objects in Amazon S3. It doesn't write data into an FSx file system."
+        },
+        {
+          "id": "c",
+          "text": "S3 multipart upload from an on-premises server",
+          "correct": false,
+          "rationale": "Multipart upload sends objects to Amazon S3, not to an FSx for Windows File Server file system."
+        },
+        {
+          "id": "d",
+          "text": "AWS DataSync with an SMB source location",
+          "correct": true,
+          "rationale": "DataSync copies data from SMB, NFS and other sources into FSx, EFS or S3 with encryption and integrity validation."
+        }
+      ],
+      "explanation": "AWS DataSync is an online data transfer service. It reads from on-premises NFS, SMB, HDFS and object storage, and from other clouds, and writes to Amazon S3, Amazon EFS and the Amazon FSx file systems. It automates the transfer infrastructure, uses a parallel, multi-threaded protocol for speed, and includes encryption and data integrity validation so data arrives intact. It is the standard choice for migrating file shares over the network.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html",
+          "title": "What is AWS DataSync? - AWS DataSync"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A law firm wants to stop buying on-premises storage. Its document applications must keep saving files to an NFS mount in the office with low-latency access to recent files, while the files are stored as objects in Amazon S3 under lifecycle policies. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deploy Amazon S3 File Gateway on premises and mount its share",
+          "correct": true,
+          "rationale": "S3 File Gateway presents an NFS or SMB share backed by S3 objects and caches data locally for low-latency access."
+        },
+        {
+          "id": "b",
+          "text": "Run a nightly AWS DataSync task from the filer to Amazon S3",
+          "correct": false,
+          "rationale": "DataSync copies data on a schedule but leaves the on-premises filer as primary storage, so the firm keeps buying storage."
+        },
+        {
+          "id": "c",
+          "text": "Create an Amazon EFS file system and mount it from the office",
+          "correct": false,
+          "rationale": "EFS stores data in a file system rather than as S3 objects, so S3 lifecycle policies would not apply."
+        },
+        {
+          "id": "d",
+          "text": "Ship the files to AWS and serve them from S3 Express One Zone",
+          "correct": false,
+          "rationale": "S3 Express One Zone is an object storage class accessed by API. It gives the office no NFS mount or local cache."
+        }
+      ],
+      "explanation": "Amazon S3 File Gateway combines a service with a virtual or hardware appliance deployed on premises. Applications read and write files over NFS or SMB, and the gateway stores them as objects in Amazon S3, where lifecycle policies, versioning and replication apply. A local cache gives low-latency access to recently used data. It is a cost-effective replacement for on-premises file storage when applications must keep using a file share.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html",
+          "title": "What is Amazon S3 File Gateway - AWS Storage Gateway"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 7,
+      "stem": "A hospital stores medical images in Amazon S3. After the first month, each image is opened about once a quarter, but when a doctor requests one it must load within milliseconds. The images must be kept for years. Which storage class is the MOST cost-effective?",
+      "options": [
+        {
+          "id": "a",
+          "text": "S3 Glacier Deep Archive",
+          "correct": false,
+          "rationale": "Deep Archive objects must be restored first, which takes hours, so they can't load within milliseconds."
+        },
+        {
+          "id": "b",
+          "text": "S3 One Zone-IA",
+          "correct": false,
+          "rationale": "One Zone-IA keeps data in one Availability Zone, which doesn't suit patient images that can't be re-created."
+        },
+        {
+          "id": "c",
+          "text": "S3 Glacier Instant Retrieval",
+          "correct": true,
+          "rationale": "Glacier Instant Retrieval is designed for long-lived data accessed about once a quarter that still needs millisecond access."
+        },
+        {
+          "id": "d",
+          "text": "S3 Glacier Flexible Retrieval",
+          "correct": false,
+          "rationale": "Flexible Retrieval objects are archived and must be restored, with retrieval times of minutes to hours."
+        }
+      ],
+      "explanation": "S3 Glacier Instant Retrieval is the archive class for rarely accessed data that still needs real-time, millisecond access, such as data read about once a quarter. It stores data across multiple Availability Zones and has a 90-day minimum storage duration and retrieval fees. S3 Glacier Flexible Retrieval and S3 Glacier Deep Archive cost less to store but require a restore before reading, so they fail any millisecond-access requirement.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+          "title": "Understanding and managing Amazon S3 storage classes - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0017",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 7,
+      "stem": "A marketing analytics team keeps large datasets in S3 Intelligent-Tiering because nobody can predict which datasets will be used. Any dataset can be opened by a live dashboard at any time and must return data within milliseconds. The team wants to lower storage costs further. What should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Activate the Deep Archive Access tier for objects idle for 180 days",
+          "correct": false,
+          "rationale": "Objects in the Deep Archive Access tier must be restored before reading, which breaks the millisecond requirement."
+        },
+        {
+          "id": "b",
+          "text": "Keep only the automatic tiers and leave the archive tiers inactive",
+          "correct": true,
+          "rationale": "The automatic Infrequent Access and Archive Instant Access tiers already lower costs for idle objects while keeping millisecond access."
+        },
+        {
+          "id": "c",
+          "text": "Add a lifecycle rule moving the datasets to Glacier Flexible Retrieval",
+          "correct": false,
+          "rationale": "Flexible Retrieval objects are archived and need a restore of minutes to hours before the dashboard can read them."
+        },
+        {
+          "id": "d",
+          "text": "Move all datasets to S3 Standard-IA with a lifecycle rule",
+          "correct": false,
+          "rationale": "Standard-IA charges retrieval fees, which add up for unpredictable access, and it doesn't tier down further on its own."
+        }
+      ],
+      "explanation": "S3 Intelligent-Tiering moves each object automatically: to Infrequent Access after 30 consecutive days without access and to Archive Instant Access after 90 days, both with low-latency, millisecond performance and no retrieval fees. The Archive Access and Deep Archive Access tiers are optional and save more, but objects in them must be restored before use. Activate them only when the application can wait minutes to hours. A millisecond requirement means relying on the automatic tiers alone.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html",
+          "title": "How S3 Intelligent-Tiering works - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0018",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 9,
+      "stem": "A company is moving two workloads to AWS. A group of Windows application servers needs a shared file system that it accesses over SMB. A Linux database runs on a single Amazon EC2 instance and needs low-latency storage attached directly to that instance. Which storage services should the company choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon FSx for Lustre for the Windows file share",
+          "correct": false,
+          "rationale": "FSx for Lustre targets Linux-based HPC and ML workloads, not SMB shares for Windows clients."
+        },
+        {
+          "id": "b",
+          "text": "Amazon S3 Express One Zone for the database",
+          "correct": false,
+          "rationale": "S3 Express One Zone is object storage reached through an API. It doesn't attach to an instance as a disk."
+        },
+        {
+          "id": "c",
+          "text": "Amazon FSx for Windows File Server for the share",
+          "correct": true,
+          "rationale": "FSx for Windows File Server provides fully managed Windows file servers with full SMB support."
+        },
+        {
+          "id": "d",
+          "text": "Amazon EFS for both the share and the database",
+          "correct": false,
+          "rationale": "EFS is shared NFS file storage. It isn't an SMB share for Windows clients, and it isn't block storage for the database."
+        },
+        {
+          "id": "e",
+          "text": "Amazon EBS volumes for the database instance",
+          "correct": true,
+          "rationale": "EBS is low-latency block storage attached to a single EC2 instance, which suits a database."
+        }
+      ],
+      "explanation": "Cost optimization starts with choosing the storage type that matches how data is accessed, so you don't pay for features the workload can't use. Block storage such as Amazon EBS attaches to one instance and suits databases that need low latency. File storage provides shared access: Amazon FSx for Windows File Server for SMB and Windows clients, FSx for Lustre for Linux HPC, and Amazon EFS for NFS. Object storage in Amazon S3 is reached through an API.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0019",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 3,
+      "objective": 8,
+      "stem": "A company writes application logs to Amazon S3. Logs are read often for 30 days, then occasionally for troubleshooting until day 120, when each read must return in milliseconds. After that, logs are kept for compliance and read less than once a year, and a retrieval time of hours is acceptable. The logs are the only copy and can't be re-created. Which configuration choices form the MOST cost-effective lifecycle?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Write new logs to S3 Express One Zone",
+          "correct": false,
+          "rationale": "Express One Zone targets latency-sensitive workloads in one Availability Zone, which is a poor fit for the only copy of the logs."
+        },
+        {
+          "id": "b",
+          "text": "Write new logs to S3 Standard",
+          "correct": true,
+          "rationale": "S3 Standard suits frequently accessed data in the first 30 days and stores it across multiple Availability Zones."
+        },
+        {
+          "id": "c",
+          "text": "Transition logs to S3 Standard-IA at day 30",
+          "correct": true,
+          "rationale": "Standard-IA gives millisecond access at a lower storage cost for occasional reads and keeps data in multiple Availability Zones."
+        },
+        {
+          "id": "d",
+          "text": "Transition logs to S3 One Zone-IA at day 30",
+          "correct": false,
+          "rationale": "One Zone-IA is for re-creatable data. These logs are the only copy and must survive the loss of an Availability Zone."
+        },
+        {
+          "id": "e",
+          "text": "Transition logs back to Standard-IA from Deep Archive on demand",
+          "correct": false,
+          "rationale": "Lifecycle rules can't move objects out of Deep Archive to a warmer class, and the logs don't need it."
+        },
+        {
+          "id": "f",
+          "text": "Transition logs to S3 Glacier Deep Archive on day 120",
+          "correct": true,
+          "rationale": "Deep Archive suits long-lived data read less than once a year when hours of retrieval time are acceptable."
+        }
+      ],
+      "explanation": "A data lifecycle matches each phase of an object's life to the cheapest class that meets its access needs. Frequently read new data belongs in S3 Standard. Occasionally read data that still needs millisecond access moves to Standard-IA, or One Zone-IA only when the data can be re-created. Long-term data read less than once a year, with hours of retrieval acceptable, moves to S3 Glacier Deep Archive. Lifecycle transitions run only toward colder classes.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html",
+          "title": "Transitioning objects using Amazon S3 Lifecycle - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+          "title": "Understanding and managing Amazon S3 storage classes - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.1-0020",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 8,
+      "stem": "An architecture firm stores project files on Amazon EFS. Files are edited heavily during a project, but after a project closes its files are opened only a few times a year. The firm wants to cut storage costs without changing the application or managing file moves itself. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy closed project folders to S3 Glacier Deep Archive each month",
+          "correct": false,
+          "rationale": "Copying files out requires custom work and changes where the application finds them, and Deep Archive needs hours to restore."
+        },
+        {
+          "id": "b",
+          "text": "Move the file system to Amazon EBS volumes on each EC2 instance",
+          "correct": false,
+          "rationale": "EBS volumes attach to single instances, so this breaks shared access and requires application changes."
+        },
+        {
+          "id": "c",
+          "text": "Replace the file system with Amazon FSx for Lustre storage",
+          "correct": false,
+          "rationale": "FSx for Lustre is a high-performance file system for HPC and ML, not a lower-cost home for rarely used files."
+        },
+        {
+          "id": "d",
+          "text": "Use EFS Lifecycle Management to move cold files to EFS Archive",
+          "correct": true,
+          "rationale": "Lifecycle Management moves files to the lower-cost EFS Archive class automatically after a period without access."
+        }
+      ],
+      "explanation": "Data lifecycles apply to file storage as well as object storage. The Amazon EFS Archive storage class is designed for cold file data accessed only a few times a year. You enable it through EFS Lifecycle Management, whose default policy moves files to Archive after 90 days without access. Because Archive is a storage class of the same file system, the application keeps working unchanged. Similar tiering exists for FSx for OpenZFS and FSx for Lustre through the FSx Intelligent-Tiering storage class.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html",
+          "title": "Managing storage lifecycle - Amazon Elastic File System"
+        }
+      ]
+    }
+  ]
+}

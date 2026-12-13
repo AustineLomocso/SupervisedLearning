@@ -858,5 +858,25 @@
     "url": "https://docs.aws.amazon.com/redshift/latest/dg/c-using-spectrum.html",
     "title": "Amazon Redshift Spectrum - Amazon Redshift",
     "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/advanced-ddb-backup.html",
+    "title": "Advanced DynamoDB backup - AWS Backup",
+    "tasks": ["4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html",
+    "title": "Managing storage lifecycle - Amazon Elastic File System",
+    "tasks": ["4.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-pricing.html",
+    "title": "Pricing for NAT gateways - Amazon Virtual Private Cloud",
+    "tasks": ["4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html",
+    "title": "AWS Backup feature availability - AWS Backup",
+    "tasks": ["4.1"]
   }
 ]

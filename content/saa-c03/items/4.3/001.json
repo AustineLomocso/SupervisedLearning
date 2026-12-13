@@ -1,0 +1,904 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "4.3",
+  "items": [
+    {
+      "id": "saa-c03-4.3-0001",
+      "version": 1,
+      "objective": 0,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "A company runs a production Amazon RDS for PostgreSQL DB instance that was created with the AWS CLI and kept the default backup settings. An internal audit policy now requires that automated backups of the instance be available for the previous 21 days. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Take a manual DB snapshot every day and delete each one after 21 days",
+          "correct": false,
+          "rationale": "Manual snapshots work but add scheduling and cleanup effort. The requirement is about automated backups, which RDS keeps for a configurable period."
+        },
+        {
+          "id": "b",
+          "text": "Modify the DB instance and set its backup retention period to 21 days",
+          "correct": true,
+          "rationale": "Correct. The backup retention period can be set between 0 and 35 days, so 21 days is a simple setting change."
+        },
+        {
+          "id": "c",
+          "text": "Convert the DB instance to a Multi-AZ deployment with a standby replica",
+          "correct": false,
+          "rationale": "A Multi-AZ standby improves availability. It does not change how long automated backups are retained."
+        },
+        {
+          "id": "d",
+          "text": "Create a read replica and promote it to a standalone instance every 21 days",
+          "correct": false,
+          "rationale": "Promoting read replicas creates new databases on a schedule. It does not retain 21 days of automated backups."
+        }
+      ],
+      "explanation": "Amazon RDS keeps automated backups for the backup retention period that you set on the DB instance. The value can be anywhere from 0 to 35 days. An instance created through the API or AWS CLI defaults to 1 day, while one created in the console defaults to 7 days, so a stricter policy usually means modifying the instance. Setting the period to 0 turns automated backups off, and you cannot do that while the instance has read replicas. Requirements longer than 35 days need another mechanism, such as manual snapshots or AWS Backup.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html",
+          "title": "Backup retention period - Amazon Relational Database Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0002",
+      "version": 1,
+      "objective": 0,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A retail company stores its product catalog in an Amazon DynamoDB table. Last week a faulty batch job overwrote thousands of items, and the team could restore only to the previous nightly snapshot. The company wants to restore the table to any second within the last 14 days, with no backup schedule to maintain. What should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create DynamoDB on-demand backups every hour with a scheduled AWS Lambda function",
+          "correct": false,
+          "rationale": "Hourly backups still lose up to an hour of changes and add a schedule to maintain, which the company wants to avoid."
+        },
+        {
+          "id": "b",
+          "text": "Turn on DynamoDB Streams and replay the stream to rebuild the table after a failure",
+          "correct": false,
+          "rationale": "Rebuilding a table from a stream requires custom code and does not give a managed restore to an exact second."
+        },
+        {
+          "id": "c",
+          "text": "Create a DynamoDB global table replica in a second AWS Region as a recovery copy",
+          "correct": false,
+          "rationale": "A replica receives the faulty writes too, so it cannot return the table to its state before the batch job ran."
+        },
+        {
+          "id": "d",
+          "text": "Turn on point-in-time recovery for the table with a 14-day recovery period",
+          "correct": true,
+          "rationale": "Correct. PITR continuously backs up the table with per-second granularity, and the recovery period can be set from 1 to 35 days."
+        }
+      ],
+      "explanation": "DynamoDB point-in-time recovery (PITR) continuously records changes to a table, so you can restore it to any second within the configured recovery period of 1 to 35 days. It is designed for accidental writes or deletes, such as a bad script, and it needs no backup schedule. A PITR restore always creates a new table with the state of the original at the chosen time. PITR does not affect table performance or API latency. For copies kept longer than 35 days, use on-demand backups or AWS Backup.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Backup-and-Restore.html",
+          "title": "Backup and restore for DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0003",
+      "version": 1,
+      "objective": 0,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A company has 40 AWS accounts in AWS Organizations. Each team backs up its Amazon RDS, Amazon DynamoDB, and Amazon EFS resources with its own scripts, and auditors find inconsistent retention. The company wants one set of backup policies that applies to tagged resources in every account, with the LEAST operational overhead. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create AWS Backup plans and apply them through backup policies in AWS Organizations",
+          "correct": true,
+          "rationale": "Correct. AWS Backup applies backup plans to resources by tag and can push plans to every account in the organization."
+        },
+        {
+          "id": "b",
+          "text": "Set every RDS instance to a 35-day retention period and turn on DynamoDB PITR",
+          "correct": false,
+          "rationale": "These are per-service settings in each account. They do not cover Amazon EFS or give one central policy across accounts."
+        },
+        {
+          "id": "c",
+          "text": "Write an AWS Lambda function in each account that snapshots resources on a schedule",
+          "correct": false,
+          "rationale": "Custom functions in 40 accounts are the kind of service-by-service scripting that AWS Backup removes, and they add operational overhead."
+        },
+        {
+          "id": "d",
+          "text": "Use AWS DMS ongoing replication to copy every database into a central account",
+          "correct": false,
+          "rationale": "AWS DMS migrates and replicates data. It is not a backup service and does not cover file systems such as Amazon EFS."
+        }
+      ],
+      "explanation": "AWS Backup centralizes data protection across AWS services. A backup plan defines how often backups run and how long they are kept, and resources can be assigned to plans by tag. With AWS Organizations, backup policies apply backup plans across all member accounts, which removes the need to duplicate plans or maintain custom scripts in each account. AWS Backup also offers a central console and AWS Backup Audit Manager reports that show whether resources comply with the controls you define.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+          "title": "What is AWS Backup? - AWS Backup"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0004",
+      "version": 1,
+      "objective": 0,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "stem": "A financial services company protects an Amazon DynamoDB table with AWS Backup. Regulators require that each monthly backup be kept for 7 years and that no one, including account administrators, can delete a backup or shorten its retention. The company also wants to keep backup storage costs as low as possible. Which combination of actions meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Turn on DynamoDB point-in-time recovery with the longest recovery period",
+          "correct": false,
+          "rationale": "PITR keeps at most 35 days of recovery points, far short of the 7-year requirement."
+        },
+        {
+          "id": "b",
+          "text": "Apply AWS Backup Vault Lock to the backup vault that holds the backups",
+          "correct": true,
+          "rationale": "Correct. Vault Lock enforces a write-once-read-many model that stops anyone, including administrators, from deleting backups or altering retention."
+        },
+        {
+          "id": "c",
+          "text": "Restrict deletion with an IAM policy attached to the administrator role",
+          "correct": false,
+          "rationale": "An administrator who can edit IAM can remove the restriction, so it does not stop administrators as required."
+        },
+        {
+          "id": "d",
+          "text": "Add a lifecycle rule in the backup plan to move backups to cold storage",
+          "correct": true,
+          "rationale": "Correct. Lifecycle rules move backups from warm storage to a low-cost cold storage tier on a schedule, cutting long-term storage cost."
+        },
+        {
+          "id": "e",
+          "text": "Copy each backup to a second AWS Region as part of the backup plan",
+          "correct": false,
+          "rationale": "Cross-Region copies help with distance requirements for continuity, but they add storage cost and do not prevent deletion."
+        }
+      ],
+      "explanation": "Long-term regulatory retention has two parts: immutability and cost. AWS Backup Vault Lock applies a write-once-read-many (WORM) model to a backup vault, so nobody, including administrators, can delete backups or shorten their retention period. Lifecycle rules in a backup plan transition backups from warm storage to a cheaper cold storage tier after a period you choose, which suits backups that are kept for years and rarely restored. DynamoDB PITR is limited to 35 days, and IAM restrictions can be changed by administrators, so neither meets the requirement. For DynamoDB, moving backups to cold storage requires AWS Backup advanced features for DynamoDB to be turned on.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+          "title": "What is AWS Backup? - AWS Backup"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Backup-and-Restore.html",
+          "title": "Backup and restore for DynamoDB - Amazon DynamoDB"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/advanced-ddb-backup.html",
+          "title": "Advanced DynamoDB backup - AWS Backup"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0005",
+      "version": 1,
+      "objective": 0,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "A healthcare company must keep a full copy of an Amazon DynamoDB table at the end of each quarter for 10 years to satisfy a records regulation. Which DynamoDB feature is designed for this kind of long-term archive?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Point-in-time recovery with continuous backups",
+          "correct": false,
+          "rationale": "PITR covers a recovery period of at most 35 days, so it cannot retain quarterly copies for 10 years."
+        },
+        {
+          "id": "b",
+          "text": "DynamoDB Streams with a 24-hour change record",
+          "correct": false,
+          "rationale": "Streams capture recent item changes for processing. They are not a backup or archive of the full table."
+        },
+        {
+          "id": "c",
+          "text": "On-demand backups created through DynamoDB",
+          "correct": true,
+          "rationale": "Correct. On-demand backups are full snapshots kept until you delete them, designed for long-term retention and regulatory archiving."
+        },
+        {
+          "id": "d",
+          "text": "Global tables that replicate to another Region",
+          "correct": false,
+          "rationale": "Global tables keep a live replica in sync. Deletes and overwrites replicate too, so they are not an archive."
+        }
+      ],
+      "explanation": "DynamoDB offers two backup types. Point-in-time recovery protects against recent mistakes by keeping continuous backups for a recovery period of up to 35 days. On-demand backups create a full snapshot of the table that DynamoDB stores until you delete it, which suits archiving for regulatory compliance. You can create them in DynamoDB or through AWS Backup, which adds features such as incremental backups and copies to other Regions and accounts. Restoring an on-demand backup returns the whole table to its state when the backup was taken.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Backup-and-Restore.html",
+          "title": "Backup and restore for DynamoDB - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0006",
+      "version": 1,
+      "objective": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "A development team is choosing an open-source engine on Amazon RDS. The application needs materialized views, INSTEAD OF triggers, and columns that store arrays. Which engine provides these features?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL",
+          "correct": true,
+          "rationale": "Correct. PostgreSQL is object-relational and supports materialized views, INSTEAD OF triggers, and array data types."
+        },
+        {
+          "id": "b",
+          "text": "MySQL with the InnoDB storage engine",
+          "correct": false,
+          "rationale": "MySQL supports only BEFORE and AFTER triggers, offers limited view features, and has no array type."
+        },
+        {
+          "id": "c",
+          "text": "MySQL with the MyISAM storage engine",
+          "correct": false,
+          "rationale": "MyISAM lacks MVCC and full ACID compliance, and MySQL still has no materialized views or INSTEAD OF triggers."
+        },
+        {
+          "id": "d",
+          "text": "Amazon DynamoDB with on-demand capacity",
+          "correct": false,
+          "rationale": "DynamoDB is a key-value NoSQL service, not a relational engine with views and triggers."
+        }
+      ],
+      "explanation": "MySQL and PostgreSQL are both open-source relational engines, but PostgreSQL is object-relational and has a broader feature set. It supports materialized views that precompute results for complex queries, INSTEAD OF triggers, stored procedures written in languages other than SQL, and extra data types such as arrays, XML, ranges, and geometric types. MySQL supports views but not materialized views, and its triggers run only BEFORE or AFTER INSERT, UPDATE, and DELETE statements. Choosing the engine that already has the features you need avoids building workarounds in the application.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/compare/the-difference-between-mysql-vs-postgresql/",
+          "title": "PostgreSQL vs MySQL - Difference Between Relational Database Management Systems (RDBMS) - AWS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0007",
+      "version": 1,
+      "objective": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A company is building a small internal reference application that a few dozen employees use to look up policy documents. Data changes a few times a month, and most traffic is reads. The team has little database experience and wants a quick start on Amazon RDS. Which engine fits these requirements best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "PostgreSQL, because it is fully ACID compliant in every configuration",
+          "correct": false,
+          "rationale": "PostgreSQL is stronger for frequent concurrent writes and complex queries, and it has a steeper learning curve, which the team wants to avoid."
+        },
+        {
+          "id": "b",
+          "text": "Oracle, because it is a commercially licensed enterprise database",
+          "correct": false,
+          "rationale": "A commercial license adds cost and complexity that a small read-mostly internal tool does not need."
+        },
+        {
+          "id": "c",
+          "text": "MySQL, because it suits read-heavy apps and is easier to start with",
+          "correct": true,
+          "rationale": "Correct. MySQL serves read-mostly workloads well with a single process for many users, and it is simpler for beginners."
+        },
+        {
+          "id": "d",
+          "text": "Neptune, because it is optimized for traversing connected records",
+          "correct": false,
+          "rationale": "Amazon Neptune is a graph database for highly connected data, not a relational engine for simple lookups."
+        }
+      ],
+      "explanation": "Both MySQL and PostgreSQL suit most relational use cases, so the workload decides. MySQL uses a single process for many users and performs well for applications that mainly read and display data. It also has a shorter learning curve, which makes it a good fit for prototypes and internal tools with few users and infrequent updates. PostgreSQL uses MVCC without read-write locks and performs better for frequent concurrent writes and complex queries, but it is more demanding for newcomers. Amazon RDS offers both as managed engines.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/compare/the-difference-between-mysql-vs-postgresql/",
+          "title": "PostgreSQL vs MySQL - Difference Between Relational Database Management Systems (RDBMS) - AWS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0008",
+      "version": 1,
+      "objective": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "stem": "A logistics company is moving an order-routing database to Amazon RDS. Hundreds of workers update the same tables concurrently, and readers must never wait on writers. Queries rely on expression indexes and partial indexes. The company wants an open-source engine that is ACID compliant regardless of storage engine. Which engine should a solutions architect choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "MySQL configured with the MyISAM storage engine",
+          "correct": false,
+          "rationale": "MyISAM does not support MVCC or full ACID compliance, so concurrent writers would block readers."
+        },
+        {
+          "id": "b",
+          "text": "MySQL configured with the InnoDB storage engine",
+          "correct": false,
+          "rationale": "InnoDB adds ACID and MVCC, but MySQL compliance depends on the storage engine, and MySQL has no expression or partial indexes."
+        },
+        {
+          "id": "c",
+          "text": "Oracle with a bring-your-own-license model",
+          "correct": false,
+          "rationale": "Oracle is a commercial engine, so it does not meet the requirement for an open-source engine."
+        },
+        {
+          "id": "d",
+          "text": "PostgreSQL with its default configuration",
+          "correct": true,
+          "rationale": "Correct. PostgreSQL is ACID compliant in all configurations, uses MVCC without read-write locks, and supports expression and partial indexes."
+        }
+      ],
+      "explanation": "The engine choice comes from the stated requirements. PostgreSQL is fully ACID compliant in every configuration and supports multiversion concurrency control (MVCC) without read-write locks, so it handles frequent concurrent writes well. It also offers index types that MySQL lacks, such as expression indexes, partial indexes, and hash indexes. MySQL is ACID compliant only with InnoDB or NDB Cluster, MVCC is unavailable with MyISAM, and MySQL indexing is limited to B-tree and R-tree. Oracle meets many technical needs but is commercially licensed.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/compare/the-difference-between-mysql-vs-postgresql/",
+          "title": "PostgreSQL vs MySQL - Difference Between Relational Database Management Systems (RDBMS) - AWS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0009",
+      "version": 1,
+      "objective": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "stem": "A software company is deciding between RDS for MySQL and RDS for PostgreSQL for a new billing platform. Which capabilities are available in PostgreSQL but not in MySQL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "INSTEAD OF triggers that replace a statement",
+          "correct": true,
+          "rationale": "Correct. MySQL triggers run only BEFORE or AFTER a statement, while PostgreSQL also supports INSTEAD OF triggers."
+        },
+        {
+          "id": "b",
+          "text": "B-tree indexes on frequently queried columns of large tables",
+          "correct": false,
+          "rationale": "Both engines support B-tree indexes, so this does not distinguish them."
+        },
+        {
+          "id": "c",
+          "text": "Partial indexes that cover a subset of table rows",
+          "correct": true,
+          "rationale": "Correct. PostgreSQL offers partial and expression indexes. MySQL supports only B-tree and R-tree indexes."
+        },
+        {
+          "id": "d",
+          "text": "Stored procedures written in SQL and reused",
+          "correct": false,
+          "rationale": "Both engines support SQL stored procedures. PostgreSQL adds procedures in other languages."
+        },
+        {
+          "id": "e",
+          "text": "A JSON data type for semi-structured fields",
+          "correct": false,
+          "rationale": "MySQL supports a JSON data type, and PostgreSQL supports all MySQL data types, so this is shared."
+        }
+      ],
+      "explanation": "MySQL and PostgreSQL share a lot: both are open-source relational engines that use SQL, support stored procedures, views, B-tree indexes, replication, and backups. The differences matter when an application needs advanced features. PostgreSQL adds INSTEAD OF triggers, materialized views, procedures in languages other than SQL, expression indexes, partial indexes, hash indexes, and extra data types such as arrays, ranges, and hstore. MySQL keeps a simpler feature set that is easier to learn and favors read-heavy workloads. Picking the engine with native support avoids application workarounds.",
+      "references": [
+        {
+          "url": "https://aws.amazon.com/compare/the-difference-between-mysql-vs-postgresql/",
+          "title": "PostgreSQL vs MySQL - Difference Between Relational Database Management Systems (RDBMS) - AWS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0010",
+      "version": 1,
+      "objective": 2,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A SaaS company gives each customer its own Amazon Aurora PostgreSQL cluster. Most tenants are idle for long stretches, but any tenant can see sudden bursts of activity at unpredictable times. Provisioned instances sized for peak load are mostly unused. What should a solutions architect recommend to reduce cost while still handling bursts?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Buy reserved DB instances that match the peak instance size needed by each tenant",
+          "correct": false,
+          "rationale": "Reservations discount always-on capacity. Paying for peak-sized instances that sit idle is still wasteful."
+        },
+        {
+          "id": "b",
+          "text": "Move each tenant cluster to Aurora Serverless v2 instances with a capacity range",
+          "correct": true,
+          "rationale": "Correct. Aurora Serverless v2 scales each cluster with demand in fine steps and bills per second for the capacity used."
+        },
+        {
+          "id": "c",
+          "text": "Shrink every tenant to the smallest burstable instance class and add read replicas",
+          "correct": false,
+          "rationale": "Small instances cannot absorb sudden bursts, and read replicas add cost while idle without helping writes."
+        },
+        {
+          "id": "d",
+          "text": "Migrate all tenants into one provisioned cluster sized for the combined peak load",
+          "correct": false,
+          "rationale": "One large provisioned cluster still pays for peak capacity during idle periods and mixes tenant workloads."
+        }
+      ],
+      "explanation": "Aurora Serverless v2 is an on-demand, autoscaling configuration for Aurora. Capacity is measured in Aurora capacity units (ACUs) and changes in steps as small as 0.5 ACU, and usage is billed per second, so a cluster that scales down costs less right away. AWS lists multi-tenant applications as a key use case: each tenant cluster can have a wide capacity range, clusters with little activity incur minimal charges, and any cluster can scale up quickly when its tenant gets busy. This avoids provisioning every tenant for peak load.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html",
+          "title": "Using Aurora serverless - Amazon Aurora"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0011",
+      "version": 1,
+      "objective": 2,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "An Amazon DynamoDB table receives a steady number of reads and writes every hour, and the company can forecast growth reliably. Finance wants the table cost to be predictable each month. Which DynamoDB capacity mode is designed for this workload?",
+      "options": [
+        {
+          "id": "a",
+          "text": "On-demand mode with pay-per-request billing",
+          "correct": false,
+          "rationale": "On-demand mode suits unpredictable traffic. Charges follow the number of requests, so cost varies with usage."
+        },
+        {
+          "id": "b",
+          "text": "Point-in-time recovery with continuous backup",
+          "correct": false,
+          "rationale": "PITR is a backup feature that protects against accidental writes. It does not set how throughput is billed."
+        },
+        {
+          "id": "c",
+          "text": "On-demand backup with scheduled snapshots",
+          "correct": false,
+          "rationale": "On-demand backups create full table snapshots for retention. They are not a throughput capacity mode."
+        },
+        {
+          "id": "d",
+          "text": "Provisioned mode with set reads and writes",
+          "correct": true,
+          "rationale": "Correct. Provisioned mode charges for the hourly capacity you set, which gives predictable cost for steady, forecastable traffic."
+        }
+      ],
+      "explanation": "DynamoDB has two throughput capacity modes. On-demand mode is the default and is serverless: you pay per request and DynamoDB handles all scaling, which suits new or unpredictable workloads. Provisioned mode requires you to specify the reads and writes per second the application needs, and you pay for that hourly capacity whether or not you consume it. That makes cost predictable and helps you stay at or below a defined request rate, so AWS recommends it for steady workloads with predictable growth that you can reliably forecast.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html",
+          "title": "DynamoDB throughput capacity - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0012",
+      "version": 1,
+      "objective": 2,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A company runs an Amazon RDS for MySQL DB instance that serves an ERP system around the clock. Usage has been flat for two years, and the company expects the same instance type in the same Region for at least the next three years. Which option reduces database cost the MOST?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Purchase a three-year reserved DB instance that matches the instance",
+          "correct": true,
+          "rationale": "Correct. A reserved DB instance gives a significant discount over on-demand pricing for a matching instance that runs all the time."
+        },
+        {
+          "id": "b",
+          "text": "Convert the DB instance to Aurora Serverless v2 with a wide capacity range",
+          "correct": false,
+          "rationale": "Serverless capacity suits variable workloads. A flat, always-on load gains little from autoscaling."
+        },
+        {
+          "id": "c",
+          "text": "Stop the DB instance each night and start it again every morning",
+          "correct": false,
+          "rationale": "The ERP system runs around the clock, so stopping the instance would cause an outage."
+        },
+        {
+          "id": "d",
+          "text": "Move the data to DynamoDB on-demand mode to pay only per request",
+          "correct": false,
+          "rationale": "A relational ERP schema would need a rewrite, and per-request billing does not favor a steady high load."
+        }
+      ],
+      "explanation": "Reserved DB instances are a billing discount, not physical instances. You commit to a one- or three-year term, and the discounted rate automatically applies to any running DB instance in your account that matches the reservation, such as the same Region, engine, and instance type. They suit databases that run continuously at a predictable size. Variable or idle-heavy workloads are better served by Aurora Serverless v2. Note that the reservation discounts only the hourly instance charge; storage, backups, and I/O are billed separately.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html",
+          "title": "Reserved DB instances for Amazon RDS - Amazon Relational Database Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0013",
+      "version": 1,
+      "objective": 2,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "stem": "A two-person startup is launching a mobile game backend that stores player profiles and inventory. The app always reads and writes a single player record by player ID and never joins tables. Traffic is unknown and may spike after marketing campaigns. The founders want no instances or capacity to manage and the lowest cost while traffic is low. Which database should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Aurora PostgreSQL with Aurora Serverless v2 instances",
+          "correct": false,
+          "rationale": "Aurora Serverless v2 scales capacity, but it is a relational cluster to create and operate. The key-value access pattern does not need joins or SQL."
+        },
+        {
+          "id": "b",
+          "text": "Amazon DynamoDB with tables in on-demand capacity mode",
+          "correct": true,
+          "rationale": "Correct. DynamoDB suits lookups by key with no joins, has no instances, and on-demand mode bills per request with no capacity planning."
+        },
+        {
+          "id": "c",
+          "text": "Amazon RDS for MySQL with a one-year reserved DB instance",
+          "correct": false,
+          "rationale": "A reservation commits to always-on capacity before traffic is known, and the team would manage an instance."
+        },
+        {
+          "id": "d",
+          "text": "Amazon DynamoDB with tables in provisioned capacity mode",
+          "correct": false,
+          "rationale": "Provisioned mode needs forecasts of reads and writes and charges for set capacity even when traffic is low."
+        }
+      ],
+      "explanation": "The access pattern and the traffic shape decide this question. Reads and writes of single records by key, with no joins, fit a key-value database such as DynamoDB, which delivers single-digit millisecond performance at any scale. DynamoDB is serverless in operations: there are no instances to provision, size, or patch. On-demand capacity mode adds pay-per-request billing with no capacity planning, which suits new applications with unknown or spiky traffic. Aurora Serverless v2 scales capacity automatically, but you still create and operate a relational cluster.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html",
+          "title": "DynamoDB throughput capacity - Amazon DynamoDB"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0014",
+      "version": 1,
+      "objective": 2,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "stem": "A finance team is reviewing Amazon RDS reserved DB instances before a purchase. Which statements about reserved DB instances are accurate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The discount applies automatically to a matching running instance",
+          "correct": true,
+          "rationale": "Correct. You do not launch a special instance; any matching DB instance, existing or new, receives the discounted rate."
+        },
+        {
+          "id": "b",
+          "text": "The reservation can be canceled early for a refund of the unused part of the term",
+          "correct": false,
+          "rationale": "A reserved DB instance cannot be canceled. Upfront costs are billed whether or not you use the resources."
+        },
+        {
+          "id": "c",
+          "text": "The discount also lowers the charges for storage, backups, and I/O",
+          "correct": false,
+          "rationale": "The discount applies only to hourly instance usage. Storage, backup, and I/O charges are unchanged."
+        },
+        {
+          "id": "d",
+          "text": "Accounts that share consolidated billing can all receive the discount",
+          "correct": true,
+          "rationale": "Correct. With consolidated billing, all accounts in the organization are treated as one, so any account can benefit from a reservation."
+        },
+        {
+          "id": "e",
+          "text": "An RDS for MySQL reservation can cover other sizes in the same instance class type",
+          "correct": true,
+          "rationale": "Correct. Size-flexible reservations apply across sizes within the same instance class type for engines such as MySQL and PostgreSQL."
+        },
+        {
+          "id": "f",
+          "text": "A reservation sets aside dedicated physical hardware for the DB instance",
+          "correct": false,
+          "rationale": "Reserved DB instances are a billing discount, not physical instances or dedicated hardware."
+        }
+      ],
+      "explanation": "An RDS reserved DB instance is a one- or three-year commitment to a discounted rate. It is not a physical resource: the discount automatically applies to any running DB instance that matches the Region, engine, and instance type. Size flexibility lets a reservation apply across sizes within the same instance class type for engines such as MySQL, MariaDB, and PostgreSQL, but not for SQL Server or license-included Oracle. Consolidated billing shares the benefit across accounts in an organization. Reservations cannot be canceled, and they discount only the hourly instance charge.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html",
+          "title": "Reserved DB instances for Amazon RDS - Amazon Relational Database Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0015",
+      "version": 1,
+      "objective": 3,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "A manufacturer collects temperature and vibration readings from thousands of factory sensors every few seconds. Engineers query recent readings constantly and older readings occasionally. The company wants a serverless database that moves older data to cheaper storage automatically. Which AWS service fits this workload?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Neptune graph database",
+          "correct": false,
+          "rationale": "Neptune is a graph database for highly connected data such as social networks, not timestamped sensor readings."
+        },
+        {
+          "id": "b",
+          "text": "Amazon DocumentDB (with MongoDB compatibility)",
+          "correct": false,
+          "rationale": "DocumentDB stores JSON-like documents with rich queries. It is not purpose-built for timestamped time series data."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Timestream for LiveAnalytics",
+          "correct": true,
+          "rationale": "Correct. Timestream is a serverless time series database that keeps recent data in memory and moves history to a cost-optimized tier by policy."
+        },
+        {
+          "id": "d",
+          "text": "Amazon ElastiCache for Valkey",
+          "correct": false,
+          "rationale": "ElastiCache is an in-memory cache for fast reads. Keeping years of sensor history in memory would be costly."
+        }
+      ],
+      "explanation": "Amazon Timestream for LiveAnalytics is a purpose-built, serverless time series database for data such as IoT sensor readings, application metrics, and industrial telemetry. It stores recent data in a memory store and automatically moves historical data to a magnetic store based on policies you configure, which reduces storage cost. Its query engine reads both tiers without you specifying where data lives, and it includes built-in time series functions for smoothing, approximation, and interpolation. Choosing a database built for the data type is a common cost lever.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/timestream/latest/developerguide/what-is-timestream.html",
+          "title": "What is Amazon Timestream for LiveAnalytics? - Amazon Timestream"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0016",
+      "version": 1,
+      "objective": 3,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A media company runs monthly reporting queries against an Amazon RDS for MySQL database used for orders. The reports scan billions of rows but read only 6 of the 120 columns in each table, and the queries are slow and drive up I/O on the order system. Which approach should a solutions architect recommend for the reporting workload?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scale the RDS instance to a larger class with more memory",
+          "correct": false,
+          "rationale": "A larger row-based instance still reads every column of each row, and it raises cost for the order system."
+        },
+        {
+          "id": "b",
+          "text": "Copy the order data to Amazon DynamoDB for the reports",
+          "correct": false,
+          "rationale": "DynamoDB is optimized for key-based lookups, not for scanning a few columns across billions of rows."
+        },
+        {
+          "id": "c",
+          "text": "Load the data into Amazon Redshift for columnar storage",
+          "correct": true,
+          "rationale": "Correct. Columnar storage reads only the blocks for the columns a query uses, which greatly reduces I/O for analytic scans."
+        },
+        {
+          "id": "d",
+          "text": "Put Amazon ElastiCache in front of the database for the reports",
+          "correct": false,
+          "rationale": "A cache helps repeated lookups. Monthly scans over billions of rows would not fit or benefit from a cache."
+        }
+      ],
+      "explanation": "Row-based storage, as used by OLTP databases, writes all the values of a record together. That suits transactions that read or write whole records, but an analytic query that needs a few columns still reads every column of every row. Amazon Redshift stores each column in its own blocks, so a query that uses 6 of 120 columns reads only about 5 percent of the data. Each block also holds one data type, so Redshift can apply compression chosen for that type, which cuts disk use and I/O further. Moving reports off the OLTP database also protects it.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html",
+          "title": "Columnar storage - Amazon Redshift"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0017",
+      "version": 1,
+      "objective": 3,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A data team is told that moving its analytics tables to a columnar format will reduce storage and the I/O needed per query. Which characteristic of columnar storage in Amazon Redshift explains both savings?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Each block stores whole rows so that queries can read entire records at once",
+          "correct": false,
+          "rationale": "That describes row-wise storage, which is optimal for OLTP, not for reading a few columns across many rows."
+        },
+        {
+          "id": "b",
+          "text": "Each block stores one column, so queries skip columns and use typed compression",
+          "correct": true,
+          "rationale": "Correct. Reading only needed columns cuts I/O, and a block of one data type can use compression selected for that type."
+        },
+        {
+          "id": "c",
+          "text": "Each block is smaller than in row stores so that fewer bytes are read per I/O request",
+          "correct": false,
+          "rationale": "Redshift uses a larger 1 MB block, not a smaller one, to reduce the number of I/O requests."
+        },
+        {
+          "id": "d",
+          "text": "Each block keeps an in-memory copy of recent rows for repeated analytic queries",
+          "correct": false,
+          "rationale": "Memory and magnetic store tiering describes Amazon Timestream, not how Redshift columnar blocks work."
+        }
+      ],
+      "explanation": "In columnar storage, each data block holds values of a single column for many rows. Analytic queries usually touch a few columns across a very large number of rows, so the database reads only the blocks for those columns and skips the rest, which reduces disk I/O and memory use. Because every value in a block has the same data type, Redshift can apply a compression encoding chosen for that type, which saves storage and further reduces I/O. Redshift also uses a 1 MB block size, larger than typical database blocks, to reduce I/O requests.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html",
+          "title": "Columnar storage - Amazon Redshift"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0018",
+      "version": 1,
+      "objective": 4,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "A company plans to move an on-premises Oracle database to Amazon Aurora PostgreSQL. Before committing, the architects want a report showing which tables, views, and stored procedures will convert automatically and which need manual work. Which AWS capability provides this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DMS Schema Conversion",
+          "correct": true,
+          "rationale": "Correct. DMS Schema Conversion reads source metadata and creates an assessment report of what converts automatically and what needs manual work."
+        },
+        {
+          "id": "b",
+          "text": "DMS Fleet Advisor",
+          "correct": false,
+          "rationale": "Fleet Advisor inventories on-premises servers, databases, and schemas. It does not assess schema conversion to a new engine."
+        },
+        {
+          "id": "c",
+          "text": "AWS Backup Audit Manager",
+          "correct": false,
+          "rationale": "Backup Audit Manager reports on backup compliance controls, not on database schema conversion."
+        },
+        {
+          "id": "d",
+          "text": "Aurora Serverless v2",
+          "correct": false,
+          "rationale": "Aurora Serverless v2 is a capacity configuration for Aurora. It does not analyze or convert a source schema."
+        }
+      ],
+      "explanation": "A move to a different database engine starts with the schema. DMS Schema Conversion is a managed feature of AWS Database Migration Service that reads the source metadata and produces a conversion assessment report, which shows what it can convert automatically and what needs manual effort. You can use the report to estimate migration effort before committing. It then converts tables, views, stored procedures, and functions, and you can apply the code to the target or export it as SQL scripts. Schema Conversion converts schemas only; AWS DMS moves the data.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_SchemaConversion.html",
+          "title": "Converting database schemas using DMS Schema Conversion - AWS Database Migration Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0019",
+      "version": 1,
+      "objective": 4,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A company is moving an on-premises MySQL database to Amazon RDS for MySQL. The source is 2 TB and changes constantly, and the business allows only a few minutes of downtime at cutover. The company wants a managed service with no migration servers to maintain. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use DMS Schema Conversion to convert the schema and copy the rows to the target",
+          "correct": false,
+          "rationale": "Schema Conversion converts schemas, not data. The engine is also the same, so no conversion is needed."
+        },
+        {
+          "id": "b",
+          "text": "Export a full database dump, copy it to Amazon S3, and import it during cutover",
+          "correct": false,
+          "rationale": "A dump taken once misses later changes, and loading 2 TB at cutover would take far longer than a few minutes."
+        },
+        {
+          "id": "c",
+          "text": "Use DMS Fleet Advisor to inventory the database and replicate it to the target",
+          "correct": false,
+          "rationale": "Fleet Advisor builds an inventory of databases to migrate. It does not move or replicate data."
+        },
+        {
+          "id": "d",
+          "text": "Use AWS DMS to run a full load followed by ongoing replication until cutover",
+          "correct": true,
+          "rationale": "Correct. AWS DMS copies existing data and then replicates ongoing changes, keeping the target in sync so cutover is brief."
+        }
+      ],
+      "explanation": "AWS Database Migration Service moves data between the same or different engines, and it manages the replication servers for you. A task can perform a one-time migration or replicate ongoing changes, which keeps the source and target in sync while the application keeps running. You then cut over in minutes. For a homogeneous move, such as MySQL to RDS for MySQL, no schema conversion is needed; DMS can create tables and primary keys on the target. DMS uses a pay-as-you-go model, so you pay only while migration resources run.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html",
+          "title": "What is AWS Database Migration Service? - AWS Database Migration Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-4.3-0020",
+      "version": 1,
+      "objective": 4,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "stem": "A company wants to move a Microsoft SQL Server database from its data center to Amazon Aurora PostgreSQL to avoid commercial license costs. The database contains hundreds of stored procedures and functions. The application must stay online during the migration with only a brief cutover. Which combination of steps should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use DMS Schema Conversion to copy the table rows into Aurora PostgreSQL",
+          "correct": false,
+          "rationale": "DMS Schema Conversion converts the database schema, not the data, so it cannot copy rows."
+        },
+        {
+          "id": "b",
+          "text": "Rehost SQL Server on Amazon EC2 instances and run it as the new database",
+          "correct": false,
+          "rationale": "Rehosting keeps the SQL Server engine and its license costs, which the company wants to avoid."
+        },
+        {
+          "id": "c",
+          "text": "Convert the schema and code objects with DMS Schema Conversion",
+          "correct": true,
+          "rationale": "Correct. DMS Schema Conversion supports SQL Server to Aurora PostgreSQL and converts tables, views, procedures, and functions."
+        },
+        {
+          "id": "d",
+          "text": "Use DMS Fleet Advisor to rewrite the stored procedures automatically",
+          "correct": false,
+          "rationale": "Fleet Advisor inventories databases and servers. It does not convert code objects for a new engine."
+        },
+        {
+          "id": "e",
+          "text": "Migrate the data with AWS DMS using full load and ongoing replication",
+          "correct": true,
+          "rationale": "Correct. AWS DMS supports heterogeneous migrations and can replicate changes until the brief cutover."
+        }
+      ],
+      "explanation": "A heterogeneous migration, where the target engine differs from the source, takes two steps. First, DMS Schema Conversion assesses and converts the schema and code objects, such as tables, views, stored procedures, and functions, and applies them to the target. SQL Server to Aurora PostgreSQL is a supported conversion path. Second, AWS DMS migrates the data and can replicate ongoing changes, so the application stays online until cutover. Moving off a commercially licensed engine to Aurora is a common way to reduce database cost.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_SchemaConversion.html",
+          "title": "Converting database schemas using DMS Schema Conversion - AWS Database Migration Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html",
+          "title": "What is AWS Database Migration Service? - AWS Database Migration Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    }
+  ]
+}
