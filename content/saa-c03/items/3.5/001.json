@@ -1,0 +1,888 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "3.5",
+  "items": [
+    {
+      "id": "saa-c03-3.5-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A retailer is building a data lake in Amazon S3. The security team wants one place to define and audit who can read which databases, tables and columns, and to have those permissions apply when analysts use Amazon Athena or Amazon EMR. Which AWS service should the solutions architect use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Glue DataBrew",
+          "correct": false,
+          "rationale": "DataBrew is a visual tool for cleaning and normalizing data without code. It does not manage access permissions on data lake tables."
+        },
+        {
+          "id": "b",
+          "text": "AWS Lake Formation",
+          "correct": true,
+          "rationale": "Correct. Lake Formation centrally manages fine-grained permissions on data lake data and its Data Catalog metadata and enforces them across Athena, EMR and other analytics services."
+        },
+        {
+          "id": "c",
+          "text": "AWS DataSync",
+          "correct": false,
+          "rationale": "DataSync moves file and object data between storage systems. It does not grant or audit table and column permissions."
+        },
+        {
+          "id": "d",
+          "text": "AWS Quick Sight",
+          "correct": false,
+          "rationale": "Quick Sight builds dashboards and BI reports. It consumes data lake permissions rather than defining them for other services."
+        }
+      ],
+      "explanation": "AWS Lake Formation is the governance layer for an S3 data lake. Its permissions model augments IAM with a simple grant and revoke mechanism, similar to a relational database, and it can restrict access at the database, table, column, row and cell level. Those permissions are enforced across integrated services such as Amazon Athena, Amazon EMR, AWS Glue, Amazon Redshift Spectrum and AWS Quick Sight, and Lake Formation records data access in AWS CloudTrail for audits. This gives a single place to manage access instead of per-service policies.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html",
+          "title": "What is AWS Lake Formation? - AWS Lake Formation"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A health insurer stores claims tables in an Amazon S3 data lake that is governed by AWS Lake Formation. Regional analysts query the tables with Amazon Athena. Each analyst must see only the claims rows for their own region and must never see the column that holds member Social Security numbers. Which solution meets these requirements with the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run an AWS Glue job that writes a separate masked copy per region",
+          "correct": false,
+          "rationale": "Separate copies would work but must be built, scheduled and kept in sync for every region, which adds ongoing operational effort."
+        },
+        {
+          "id": "b",
+          "text": "Write S3 bucket policies that limit each analyst to a regional prefix",
+          "correct": false,
+          "rationale": "Bucket policies act on objects and prefixes. They cannot hide a single column inside the files that an analyst is allowed to read."
+        },
+        {
+          "id": "c",
+          "text": "Create Lake Formation data filters that restrict rows and columns",
+          "correct": true,
+          "rationale": "Correct. Lake Formation data filters combine row and column restrictions on a table, which protects PII without copying data."
+        },
+        {
+          "id": "d",
+          "text": "Give each analyst a separate Athena workgroup with its own results bucket",
+          "correct": false,
+          "rationale": "Workgroups separate query settings and results locations. They do not filter which rows or columns of a table an analyst can read."
+        }
+      ],
+      "explanation": "Lake Formation supports row-level and cell-level security through data filters. A data filter on a table can include only certain rows, for example those whose region matches, and exclude sensitive columns such as identifiers. Granting each analyst group the appropriate filter lets one copy of the data serve every region, and the restrictions are enforced when the data is queried through integrated services like Amazon Athena. Copying and masking data per audience achieves a similar result but adds pipelines to build and maintain.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html",
+          "title": "What is AWS Lake Formation? - AWS Lake Formation"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A media company's data lake has grown to thousands of tables in the AWS Glue Data Catalog. Data stewards classify each table and some columns as public, internal or confidential. Managing individual Lake Formation grants for every table has become unmanageable. The company wants access to follow the classification automatically as new tables are added. What should the solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attach LF-Tags for each classification and grant permissions on the tags",
+          "correct": true,
+          "rationale": "Correct. Lake Formation tag-based access control lets a few grants on LF-Tags replace thousands of per-resource grants, and tagged new tables inherit the access."
+        },
+        {
+          "id": "b",
+          "text": "Run AWS Glue crawlers more often so the catalog lists each classification",
+          "correct": false,
+          "rationale": "Crawlers infer schemas and populate the Data Catalog. They do not create or enforce access permissions."
+        },
+        {
+          "id": "c",
+          "text": "Move confidential tables to a separate bucket with an S3 bucket policy",
+          "correct": false,
+          "rationale": "This splits storage instead of governing access, cannot handle column-level classification and still needs per-bucket policy upkeep."
+        },
+        {
+          "id": "d",
+          "text": "Turn on Lake Formation hybrid access mode for all Data Catalog databases",
+          "correct": false,
+          "rationale": "Hybrid access mode lets IAM and Lake Formation permissions coexist during adoption. It does not group permissions by classification."
+        }
+      ],
+      "explanation": "Lake Formation tag-based access control uses custom labels called LF-Tags. Administrators attach LF-Tags to databases, tables or columns and then grant permissions on tag values instead of on each resource. This scales governance because a few logical tags replace the policy definitions of thousands of resources: when a new table is tagged, principals who hold grants on that tag value gain the matching access. Crawlers and bucket layouts help organize data but do not provide this attribute-based permission model.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html",
+          "title": "What is AWS Lake Formation? - AWS Lake Formation"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A manufacturer has sensors on thousands of machines that continuously emit temperature and vibration readings. Several applications must process the readings within about a second of arrival to detect anomalies and update live dashboards. Which AWS service should collect the readings?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Transfer Family",
+          "correct": false,
+          "rationale": "Transfer Family provides managed file transfer endpoints such as SFTP. It is built for files, not continuous low-latency record streams."
+        },
+        {
+          "id": "b",
+          "text": "AWS DataSync",
+          "correct": false,
+          "rationale": "DataSync copies file and object data between storage systems. It does not deliver individual records to consumers in real time."
+        },
+        {
+          "id": "c",
+          "text": "AWS Glue Data Catalog crawlers",
+          "correct": false,
+          "rationale": "Crawlers infer schemas from stored data for the Data Catalog. They do not ingest or deliver streaming records."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Kinesis Data Streams",
+          "correct": true,
+          "rationale": "Correct. Kinesis Data Streams ingests continuous records and makes them available to multiple consumers typically within a second."
+        }
+      ],
+      "explanation": "Amazon Kinesis Data Streams is designed for rapid, continuous data intake such as logs, clickstreams and device telemetry. Producers put records into the stream, and records are typically available to consumers less than a second after they are written. Multiple consumer applications can read the same records independently and concurrently, so one application can detect anomalies while another updates dashboards. File-oriented services such as DataSync and Transfer Family move whole files and are not built for real-time record processing.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+          "title": "What is Amazon Kinesis Data Streams? - Amazon Kinesis Data Streams"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A fintech company writes card transaction events to an Amazon Kinesis data stream. A fraud-scoring stream consumer keeps a running state per card, so events for the same card must be processed in the order they were written. Events for different cards can be processed in parallel. How should the producers write records?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the card number as the partition key for each record",
+          "correct": true,
+          "rationale": "Correct. Records with the same partition key map to the same shard, and a stream consumer reads each shard in order."
+        },
+        {
+          "id": "b",
+          "text": "Use a random string value as the partition key for each record",
+          "correct": false,
+          "rationale": "Random keys spread one card's events across shards, so the consumer can no longer process them in the order written."
+        },
+        {
+          "id": "c",
+          "text": "Encrypt the stream's records at rest with KMS",
+          "correct": false,
+          "rationale": "Encryption protects data at rest in the stream. It has no effect on which shard a record lands in or on ordering."
+        },
+        {
+          "id": "d",
+          "text": "Have consumers read the stream through a queue instead",
+          "correct": false,
+          "rationale": "A queue delivers records at least once and not necessarily in the order producers wrote them, which breaks per-card state."
+        }
+      ],
+      "explanation": "In Kinesis Data Streams, every record carries a partition key. The service hashes the key to choose a shard, so all records with the same key land in the same shard. Each shard is read by one stream consumer instance at a time, which preserves the order of its records and lets the consumer keep accurate state. Choosing a per-entity key, such as a card or user ID, therefore gives ordering per entity while different keys spread across shards for parallelism.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html",
+          "title": "Amazon Kinesis Data Streams terminology and concepts - Amazon Kinesis Data Streams"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A logistics company runs several on-premises applications that produce and consume events with Apache Kafka client libraries. It is moving them to AWS and must not change application code. The operations team does not want to size, add or remove brokers as traffic changes. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rewrite the producers to put records into Amazon Kinesis Data Streams",
+          "correct": false,
+          "rationale": "Kinesis Data Streams uses its own producer and consumer APIs, so moving to it would require code changes that the company has ruled out."
+        },
+        {
+          "id": "b",
+          "text": "Create an Amazon MSK Provisioned cluster with Standard brokers",
+          "correct": false,
+          "rationale": "MSK Provisioned keeps Kafka compatibility, but the team must choose and change the number and type of brokers."
+        },
+        {
+          "id": "c",
+          "text": "Create an Amazon MSK Serverless cluster for the Kafka topics",
+          "correct": true,
+          "rationale": "Correct. MSK runs open-source Apache Kafka, so clients work unchanged, and MSK Serverless removes cluster capacity management."
+        },
+        {
+          "id": "d",
+          "text": "Install Apache Kafka on an Amazon EMR cluster with Auto Scaling",
+          "correct": false,
+          "rationale": "Running Kafka yourself on a cluster leaves broker management and recovery to the operations team."
+        }
+      ],
+      "explanation": "Amazon Managed Streaming for Apache Kafka (Amazon MSK) runs open-source Kafka versions, so existing producers, consumers, tooling and plugins work without code changes. MSK offers two models. MSK Provisioned lets you choose broker types and how many brokers run in each Availability Zone, and you update them as needs change. MSK Serverless runs Kafka without you managing or scaling cluster capacity, which matches a requirement to avoid broker sizing. Kinesis Data Streams is a strong streaming service but is not Kafka-compatible.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html",
+          "title": "Welcome to the Amazon MSK Developer Guide - Amazon Managed Streaming for Apache Kafka"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0007",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "An online game publishes player events to an Amazon Kinesis data stream. Four shared fan-out consumer applications read the same shards, and the latency-sensitive matchmaking consumer often falls behind because it competes for read throughput. Separately, the analytics team wants a raw copy of every record kept in Amazon S3 without running or maintaining any consumer code. Which actions meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the partition key so that each consumer reads its own shards",
+          "correct": false,
+          "rationale": "Every consumer reads all shards of the stream. Changing the key redistributes records but does not give one consumer its own throughput."
+        },
+        {
+          "id": "b",
+          "text": "Register the matchmaking consumer as an enhanced fan-out consumer",
+          "correct": true,
+          "rationale": "Correct. An enhanced fan-out consumer gets its own read throughput instead of sharing each shard's throughput with the others."
+        },
+        {
+          "id": "c",
+          "text": "Move the matchmaking consumer to read the records through a queue",
+          "correct": false,
+          "rationale": "Queue consumers suit stateless, per-record work and give no ordering guarantee; this is not the way to give one consumer dedicated throughput."
+        },
+        {
+          "id": "d",
+          "text": "Schedule AWS DataSync to copy the stream's records into Amazon S3",
+          "correct": false,
+          "rationale": "DataSync transfers file and object data between storage systems. It does not read records from a Kinesis data stream."
+        },
+        {
+          "id": "e",
+          "text": "Configure Kinesis Data Streams data delivery to an S3 bucket",
+          "correct": true,
+          "rationale": "Correct. Data delivery is fully managed and lands records in Amazon S3 with no consumer application or infrastructure to run."
+        }
+      ],
+      "explanation": "Kinesis Data Streams has two kinds of stream consumer. Shared fan-out consumers divide a shard's read throughput among themselves, so adding consumers can slow each one. An enhanced fan-out consumer registers with the stream and receives its own dedicated read throughput, which suits a latency-sensitive application. For archival, the managed data delivery capability reads the stream, buffers records and writes them to a general purpose S3 bucket in their original format, or to Apache Iceberg streaming tables, with no connectors or consumer code to maintain.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html",
+          "title": "Amazon Kinesis Data Streams terminology and concepts - Amazon Kinesis Data Streams"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A bank receives daily statement files from dozens of partner institutions, which upload them with their existing SFTP clients and scripts. The bank wants the files to land directly in Amazon S3 without running its own file transfer servers or asking partners to change their setup. Which AWS service meets this need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS DataSync",
+          "correct": false,
+          "rationale": "DataSync runs transfer tasks between storage systems. It does not offer an SFTP endpoint that external partners connect to."
+        },
+        {
+          "id": "b",
+          "text": "AWS Transfer Family",
+          "correct": true,
+          "rationale": "Correct. Transfer Family provides fully managed SFTP, FTPS, FTP and AS2 endpoints that store files in Amazon S3 or Amazon EFS."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Data Firehose",
+          "correct": false,
+          "rationale": "Firehose delivers streaming records to destinations. Partners' SFTP clients cannot connect to it."
+        },
+        {
+          "id": "d",
+          "text": "AWS Lake Formation",
+          "correct": false,
+          "rationale": "Lake Formation governs access to data lake data. It does not accept file uploads over SFTP."
+        }
+      ],
+      "explanation": "AWS Transfer Family gives you a fully managed server endpoint for SFTP, FTPS, FTP and AS2, plus browser-based web apps, that reads and writes directly to Amazon S3 or Amazon EFS. Because it supports standard protocol clients, partners keep their existing client configurations for authentication and firewalls, and the company runs no file transfer infrastructure. A common use case is collecting uploads from vendors and partners into an S3 data lake, where other AWS services can then process the files.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html",
+          "title": "What is AWS Transfer Family? - AWS Transfer Family"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A research lab produces several terabytes of instrument output each night on an on-premises NFS file server. The files must be copied to Amazon S3 for processing every night over the lab's AWS Direct Connect link, with encryption and data integrity checks. The team does not want to write or maintain copy scripts. Which solution meets these requirements with the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set up an AWS Transfer Family SFTP server and push files with a cron job",
+          "correct": false,
+          "rationale": "Transfer Family can receive the files, but the lab would still have to write and maintain the scheduled upload scripts."
+        },
+        {
+          "id": "b",
+          "text": "Order AWS Snowball Edge devices and ship them to AWS each week",
+          "correct": false,
+          "rationale": "Shipping devices does not meet a nightly schedule, and Snowball Edge is no longer offered to new customers."
+        },
+        {
+          "id": "c",
+          "text": "Run an AWS Glue crawler against the NFS share every night",
+          "correct": false,
+          "rationale": "Crawlers infer schemas for the Data Catalog. They do not copy files from on-premises storage into S3."
+        },
+        {
+          "id": "d",
+          "text": "Create a scheduled AWS DataSync task from the NFS share to S3",
+          "correct": true,
+          "rationale": "Correct. DataSync reads directly from NFS, automates the transfer and includes encryption and integrity validation."
+        }
+      ],
+      "explanation": "AWS DataSync is an online transfer service for file and object data. It reads from on-premises NFS, SMB, HDFS and object storage and writes to Amazon S3, Amazon EFS and the Amazon FSx file systems. DataSync manages the transfer process and the infrastructure, uses a parallel, multi-threaded protocol for speed, and provides end-to-end encryption and data integrity validation. VPC endpoints let transfers avoid the public internet. This makes it the managed choice for recurring data-processing transfers into AWS.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html",
+          "title": "What is AWS DataSync? - AWS DataSync"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company is consolidating its analytics on AWS. Several hundred terabytes of image files currently sit in Microsoft Azure Blob Storage and Google Cloud Storage. The files must be copied into an Amazon S3 data lake securely and quickly, using a managed AWS service. Which service should the solutions architect choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS DataSync",
+          "correct": true,
+          "rationale": "Correct. DataSync transfers data from other clouds' storage services, including Azure Blob Storage and Google Cloud Storage, into Amazon S3."
+        },
+        {
+          "id": "b",
+          "text": "AWS Transfer Family",
+          "correct": false,
+          "rationale": "Transfer Family hosts protocol endpoints that clients push files to. It does not pull data out of other cloud storage services."
+        },
+        {
+          "id": "c",
+          "text": "Amazon MSK Connect",
+          "correct": false,
+          "rationale": "MSK Connect streams data to and from Apache Kafka clusters. It is not a bulk file migration service."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Data Firehose",
+          "correct": false,
+          "rationale": "Firehose delivers streaming records that producers send to it. It does not copy existing objects from another cloud."
+        }
+      ],
+      "explanation": "AWS DataSync supports transfers to, from and between AWS storage services, and its sources include storage in other clouds, such as Google Cloud Storage, Microsoft Azure Blob Storage and Azure Files, along with on-premises NFS, SMB, HDFS and object storage. DataSync encrypts data in transit, validates integrity and uses a purpose-built parallel protocol to move data faster. It is the managed choice for migrating large existing file and object datasets online into Amazon S3.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html",
+          "title": "What is AWS DataSync? - AWS DataSync"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A film studio that has just opened its first AWS account needs to move a large archive of raw footage into Amazon S3. Its internet link would take months to upload the archive, so the studio wants to transfer the data physically. While researching, an engineer finds AWS Snowball Edge. Which option follows current AWS guidance for this new customer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Order Snowball Edge Storage Optimized devices for the archive",
+          "correct": false,
+          "rationale": "Snowball Edge is no longer available to new customers, so the studio cannot order these devices."
+        },
+        {
+          "id": "b",
+          "text": "Run AWS DataSync over the existing internet connection",
+          "correct": false,
+          "rationale": "DataSync is AWS's suggestion for online transfers, but the stem rules out the network because it would take months."
+        },
+        {
+          "id": "c",
+          "text": "Use AWS Data Transfer Terminal for a physical transfer",
+          "correct": true,
+          "rationale": "Correct. AWS directs new customers who need secure physical transfers to AWS Data Transfer Terminal instead of Snowball Edge."
+        },
+        {
+          "id": "d",
+          "text": "Upload the footage through an AWS Transfer Family server",
+          "correct": false,
+          "rationale": "Transfer Family still sends every file over the same slow internet link, so it does not solve the bandwidth problem."
+        }
+      ],
+      "explanation": "Snowball Edge devices transport data by shipping rugged storage appliances through a carrier, which once made them a common answer when network bandwidth was too low. AWS now states that Snowball Edge is no longer available to new customers. For new customers, AWS recommends AWS DataSync for online transfers, AWS Data Transfer Terminal for secure physical transfers, or AWS Partner solutions. When a scenario rules out the network and the customer is new, the physical option AWS points to is Data Transfer Terminal.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html",
+          "title": "What is Snowball Edge? - AWS Snowball Edge Developer Guide"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A sales operations team wants interactive dashboards and business intelligence reports built on the company's analytics data, with no visualization servers to install or manage. Which AWS service should the team use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon EMR",
+          "correct": false,
+          "rationale": "EMR runs big data frameworks such as Spark and Hadoop on managed clusters. It is a processing platform, not a dashboard tool."
+        },
+        {
+          "id": "b",
+          "text": "AWS Glue Studio",
+          "correct": false,
+          "rationale": "Glue Studio is a graphical interface for building ETL jobs. It does not publish dashboards for business users."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Athena for Apache Spark",
+          "correct": false,
+          "rationale": "Athena runs SQL and Apache Spark analytics on data in Amazon S3. It returns results but does not provide interactive BI dashboards."
+        },
+        {
+          "id": "d",
+          "text": "AWS Quick Sight",
+          "correct": true,
+          "rationale": "Correct. Quick Sight is a fully managed service for interactive data visualization, dashboards and business intelligence."
+        }
+      ],
+      "explanation": "AWS Quick Sight, now a capability within AWS Quick and formerly known as Amazon QuickSight, provides interactive data visualization and business intelligence. Users connect it to data sources, build dashboards and can embed analytics in applications. It is fully managed, so there is no infrastructure to provision. Processing and query services such as Amazon EMR and Amazon Athena prepare or query the data, and Quick Sight is the layer that presents it to business users.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/quick/latest/userguide/what-is.html",
+          "title": "What is AWS Quick? - AWS Quick"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0013",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A travel company keeps booking history as files in an Amazon S3 data lake that is cataloged in the AWS Glue Data Catalog. Managers want shareable charts of bookings by route, refreshed from that data, without the company loading it into a database or managing any servers. Which combination of AWS services should a solutions architect use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Athena to query the cataloged data with SQL",
+          "correct": true,
+          "rationale": "Correct. Athena runs serverless SQL directly against data in S3, using the tables in the Glue Data Catalog."
+        },
+        {
+          "id": "b",
+          "text": "Amazon EMR clusters to host the managers' charts",
+          "correct": false,
+          "rationale": "EMR provides managed clusters for big data frameworks. It does not serve dashboards, and it adds clusters to manage."
+        },
+        {
+          "id": "c",
+          "text": "AWS DataSync to copy the files into a reporting tool",
+          "correct": false,
+          "rationale": "DataSync moves files between storage systems. It neither queries the data nor visualizes it."
+        },
+        {
+          "id": "d",
+          "text": "AWS Quick Sight to build and share dashboards",
+          "correct": true,
+          "rationale": "Correct. Quick Sight connects to data sources such as Athena and builds interactive dashboards for business users."
+        },
+        {
+          "id": "e",
+          "text": "Amazon MSK Serverless to stream data to the managers",
+          "correct": false,
+          "rationale": "MSK runs Apache Kafka for streaming applications. It does not provide query or charting features."
+        }
+      ],
+      "explanation": "A common serverless visualization pattern for an S3 data lake pairs Amazon Athena with AWS Quick Sight. Athena runs standard SQL directly on the data in S3, using schemas from the AWS Glue Data Catalog, and charges only for the queries that run. Quick Sight uses Athena as a data source to build interactive dashboards that business users can explore and share. Neither service needs servers or a database load, which keeps operations minimal.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html",
+          "title": "What is Amazon Athena? - Amazon Athena"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/quick/latest/userguide/what-is.html",
+          "title": "What is AWS Quick? - AWS Quick"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+          "title": "What is AWS Glue? - AWS Glue"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A telecom company runs large Apache Hadoop and Apache Spark jobs on its own on-premises cluster to process call records. It wants to run the same frameworks on AWS on a managed cluster platform that reads and writes Amazon S3. Which AWS service should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Glue DataBrew",
+          "correct": false,
+          "rationale": "DataBrew is a visual, no-code data preparation tool. It does not run existing Hadoop or Spark jobs on a cluster."
+        },
+        {
+          "id": "b",
+          "text": "Amazon EMR",
+          "correct": true,
+          "rationale": "Correct. EMR is a managed cluster platform for big data frameworks such as Hadoop and Spark, integrated with Amazon S3."
+        },
+        {
+          "id": "c",
+          "text": "Amazon MSK",
+          "correct": false,
+          "rationale": "MSK runs Apache Kafka for streaming data. It is not a platform for Hadoop or Spark batch processing."
+        },
+        {
+          "id": "d",
+          "text": "AWS DataSync",
+          "correct": false,
+          "rationale": "DataSync moves data between storage systems. It does not run processing frameworks."
+        }
+      ],
+      "explanation": "Amazon EMR, previously called Amazon Elastic MapReduce, is a managed cluster platform that simplifies running big data frameworks such as Apache Hadoop and Apache Spark to process and analyze vast amounts of data. It can also transform and move large amounts of data into and out of AWS data stores such as Amazon S3 and Amazon DynamoDB. Teams with existing Hadoop or Spark workloads can move them to EMR with familiar tools while AWS manages cluster provisioning.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html",
+          "title": "What is Amazon EMR? - Amazon EMR"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A small data team must build new nightly jobs that clean and join data from Amazon S3 and Amazon RDS and load the results into the data lake. The team has no cluster administration experience, wants to design the jobs in a visual editor and wants resources assigned only while jobs run. Which solution meets these requirements with the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Launch a long-running Amazon EMR cluster and submit Spark steps",
+          "correct": false,
+          "rationale": "EMR can run the jobs, but the team would need to provision and manage clusters, which they want to avoid."
+        },
+        {
+          "id": "b",
+          "text": "Run the transformations as Amazon Athena queries from a scheduler",
+          "correct": false,
+          "rationale": "Athena is an interactive query service for SQL on S3 data. It does not provide the visual ETL job editor the team wants."
+        },
+        {
+          "id": "c",
+          "text": "Author AWS Glue ETL jobs in Glue Studio and schedule them",
+          "correct": true,
+          "rationale": "Correct. Glue is serverless, Glue Studio offers visual job authoring, and workers are assigned only when jobs run."
+        },
+        {
+          "id": "d",
+          "text": "Deploy Spark on Amazon EC2 instances in an Auto Scaling group",
+          "correct": false,
+          "rationale": "Self-managed Spark on EC2 leaves installation, scaling and patching to a team with no cluster experience."
+        }
+      ],
+      "explanation": "AWS Glue is a serverless data integration service with a Spark-based ETL engine, so there is no infrastructure to manage and workers are assigned to jobs only when needed. Glue Studio lets users compose transformation workflows visually and generates the job code, and jobs can run on a schedule, on demand or from events. Glue connects to many sources, including Amazon S3 and databases. Amazon EMR suits teams that need full control of Hadoop or Spark clusters but carries more operational work.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+          "title": "What is AWS Glue? - AWS Glue"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html",
+          "title": "What is Amazon EMR? - Amazon EMR"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A news site is launching a Kinesis data stream for article-view events. Traffic is unpredictable and can spike sharply when a story goes viral. The team does not want to estimate or adjust shard counts and wants to pay only for the throughput it uses. How should the stream be configured?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use provisioned mode with a large fixed number of shards",
+          "correct": false,
+          "rationale": "Provisioned mode charges for every shard per hour and still requires the team to choose and change the shard count."
+        },
+        {
+          "id": "b",
+          "text": "Register every consumer as an enhanced fan-out consumer",
+          "correct": false,
+          "rationale": "Enhanced fan-out improves read throughput for consumers. It does not scale the stream's write capacity automatically."
+        },
+        {
+          "id": "c",
+          "text": "Raise the stream's maximum record size to its upper limit",
+          "correct": false,
+          "rationale": "Record size limits control how large one record may be. They do not add capacity during traffic spikes."
+        },
+        {
+          "id": "d",
+          "text": "Use on-demand capacity mode for the data stream",
+          "correct": true,
+          "rationale": "Correct. On-demand mode scales the number of shards automatically and charges for the throughput actually used."
+        }
+      ],
+      "explanation": "Kinesis Data Streams offers two capacity modes. In provisioned mode, you specify the number of shards, the stream's capacity is the sum of its shards, and you pay for shards by the hour whether or not they are busy. In on-demand mode, the service automatically scales shards up and down to match the throughput a workload needs, and you are charged for the throughput you actually use. Unpredictable or spiky traffic and a wish to avoid capacity planning point to on-demand mode.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html",
+          "title": "Amazon Kinesis Data Streams terminology and concepts - Amazon Kinesis Data Streams"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0017",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A pharmacy chain streams prescription events into Amazon Kinesis Data Streams. A new compliance rule requires the records to be encrypted at rest as soon as they enter the stream, using a key the company controls. Existing producers and consumers must keep working after the change. Which actions should the solutions architect take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a Lake Formation data filter on the stream's records",
+          "correct": false,
+          "rationale": "Lake Formation data filters restrict rows and columns of data lake tables. They do not encrypt records in a Kinesis stream."
+        },
+        {
+          "id": "b",
+          "text": "Register each consumer as an enhanced fan-out consumer",
+          "correct": false,
+          "rationale": "Enhanced fan-out gives consumers dedicated read throughput. It has no effect on encryption at rest."
+        },
+        {
+          "id": "c",
+          "text": "Turn on stream encryption with a company-managed KMS key",
+          "correct": true,
+          "rationale": "Correct. Kinesis Data Streams can encrypt data automatically as producers put it into the stream, using AWS KMS keys."
+        },
+        {
+          "id": "d",
+          "text": "Change producers to use a random partition key",
+          "correct": false,
+          "rationale": "Partition keys decide which shard a record goes to. They have nothing to do with encryption."
+        },
+        {
+          "id": "e",
+          "text": "Allow producer and consumer roles to use the KMS key",
+          "correct": true,
+          "rationale": "Correct. To read from or write to an encrypted stream, producer and consumer applications need permission to use the KMS key."
+        }
+      ],
+      "explanation": "Kinesis Data Streams supports server-side encryption, which encrypts sensitive data as a producer puts it into the stream. Encryption uses AWS Key Management Service (AWS KMS) keys, and using a customer managed key lets the company control the key. Once a stream is encrypted, every producer that writes and every consumer that reads must be allowed to use that KMS key, so their IAM roles must be updated or the applications will fail. Server-side encryption also adds AWS KMS usage costs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html",
+          "title": "Amazon Kinesis Data Streams terminology and concepts - Amazon Kinesis Data Streams"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0018",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "Each night an AWS Glue crawler updates the Data Catalog for newly landed sales files in Amazon S3. An AWS Glue ETL job must start only after the crawler finishes, and a second job must run after the first one succeeds. The company wants this chain without writing custom orchestration code or running a scheduler server. What should the solutions architect configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A Glue workflow that uses event-based triggers to chain the steps",
+          "correct": true,
+          "rationale": "Correct. Glue triggers can start crawlers and jobs based on events, and workflows chain dependent crawlers and jobs."
+        },
+        {
+          "id": "b",
+          "text": "A cron job on an Amazon EC2 instance that starts each step in turn",
+          "correct": false,
+          "rationale": "This requires custom scripts and a server to run and maintain, which the company wants to avoid."
+        },
+        {
+          "id": "c",
+          "text": "Three Glue jobs with fixed schedules spaced an hour apart",
+          "correct": false,
+          "rationale": "Fixed schedules guess at durations. A slow crawler or job would let the next step start before its input is ready."
+        },
+        {
+          "id": "d",
+          "text": "A Lake Formation hybrid access mode setting on the database",
+          "correct": false,
+          "rationale": "Hybrid access mode controls how IAM and Lake Formation permissions coexist. It does not orchestrate jobs."
+        }
+      ],
+      "explanation": "AWS Glue includes orchestration features for building pipelines. Jobs can run on a schedule, on demand or from event-based triggers, and triggers can start crawlers or jobs when an earlier step completes. Workflows group multiple crawlers, jobs and triggers into a chain of dependent steps that Glue runs and monitors. This replaces fixed timing guesses and custom scheduler scripts, which either risk running a step before its input is ready or add servers and code to maintain.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+          "title": "What is AWS Glue? - AWS Glue"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0019",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 6,
+      "stem": "An advertising company uses Amazon Data Firehose to deliver JSON click records to Amazon S3. Analysts say their queries scan too much data. The company wants Firehose to store the records in a columnar format instead. Which Firehose capability provides this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Data delivery to Apache Iceberg tables",
+          "correct": false,
+          "rationale": "Iceberg delivery is a Kinesis Data Streams capability for materializing tables. It is not the Firehose feature that converts JSON to a columnar format."
+        },
+        {
+          "id": "b",
+          "text": "Record format conversion to Parquet",
+          "correct": true,
+          "rationale": "Correct. Firehose can convert JSON input to Apache Parquet or Apache ORC before storing it in Amazon S3."
+        },
+        {
+          "id": "c",
+          "text": "Server-side encryption with AWS KMS",
+          "correct": false,
+          "rationale": "Encryption protects data at rest. It does not change how records are laid out for queries."
+        },
+        {
+          "id": "d",
+          "text": "Enhanced fan-out for each consumer",
+          "correct": false,
+          "rationale": "Enhanced fan-out is a Kinesis Data Streams consumer feature for read throughput. It does not change stored file formats."
+        }
+      ],
+      "explanation": "Amazon Data Firehose can convert the format of incoming JSON data to Apache Parquet or Apache ORC before writing it to Amazon S3. Parquet and ORC are columnar formats: they store values column by column, which saves space and lets queries read only the columns they need, so queries run faster than against row-oriented JSON. Doing the conversion during delivery avoids a separate transformation job after the data lands.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/firehose/latest/dev/record-format-conversion.html",
+          "title": "Convert input data format in Amazon Data Firehose - Amazon Data Firehose"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.5-0020",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 3,
+      "objective": 6,
+      "stem": "A utility company sends meter readings to Amazon Data Firehose as comma-separated values. It wants Firehose to store the readings in Amazon S3 as Apache Parquet so that Amazon Athena queries run faster. The schema should be defined once and reused by the analytics tools. Which configuration elements are required?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An AWS Lambda transform that converts each CSV record to JSON",
+          "correct": true,
+          "rationale": "Correct. Firehose format conversion reads JSON, so other inputs such as CSV must first be transformed to JSON with Lambda."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon EMR cluster that rewrites each delivered file in S3",
+          "correct": false,
+          "rationale": "A separate cluster is unnecessary because Firehose can convert the format itself during delivery."
+        },
+        {
+          "id": "c",
+          "text": "A table schema for the readings in the AWS Glue Data Catalog",
+          "correct": true,
+          "rationale": "Correct. Firehose uses a schema stored in the Glue Data Catalog to interpret the input, and analytics tools can share it."
+        },
+        {
+          "id": "d",
+          "text": "An enhanced fan-out consumer registered on the delivery stream",
+          "correct": false,
+          "rationale": "Enhanced fan-out is a Kinesis Data Streams consumer feature and plays no part in Firehose format conversion."
+        },
+        {
+          "id": "e",
+          "text": "An AWS Transfer Family workflow that compresses each file",
+          "correct": false,
+          "rationale": "Transfer Family workflows process files uploaded over protocols like SFTP. They do not convert Firehose records."
+        },
+        {
+          "id": "f",
+          "text": "A Parquet SerDe chosen as the output serializer in Firehose",
+          "correct": true,
+          "rationale": "Correct. Firehose needs a serializer, either the Parquet SerDe or the ORC SerDe, to write the target columnar format."
+        }
+      ],
+      "explanation": "Firehose record format conversion needs three elements. A deserializer (OpenX JSON SerDe or Apache Hive JSON SerDe) reads the JSON input. A schema in the AWS Glue Data Catalog tells Firehose how to interpret the data, and the same schema can serve Athena and other tools. A serializer (Parquet SerDe or ORC SerDe) writes the columnar output. Because conversion accepts only JSON, inputs such as CSV must first pass through an AWS Lambda transformation that turns each record into JSON.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/firehose/latest/dev/record-format-conversion.html",
+          "title": "Convert input data format in Amazon Data Firehose - Amazon Data Firehose"
+        }
+      ]
+    }
+  ]
+}

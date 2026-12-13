@@ -1,0 +1,912 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "3.1",
+  "items": [
+    {
+      "id": "saa-c03-3.1-0001",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A trading platform runs a self-managed relational database on one Amazon EC2 instance. During market hours the database issues a heavy stream of small random reads and writes, and the business requires sustained IOPS with consistent sub-millisecond average latency. The data must be kept on durable storage that outlives the instance. Which storage configuration meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "gp3 General Purpose SSD block storage on EBS",
+          "correct": false,
+          "rationale": "General Purpose SSD targets medium-sized databases, boot volumes and dev/test. Sustained IOPS with consistent sub-millisecond latency is the stated use case of Provisioned IOPS SSD."
+        },
+        {
+          "id": "b",
+          "text": "st1 Throughput Optimized HDD block storage on EBS",
+          "correct": false,
+          "rationale": "HDD volumes are optimized for large sequential streaming, where throughput dominates. Small random I/O needs SSD."
+        },
+        {
+          "id": "c",
+          "text": "io2 Provisioned IOPS SSD block storage on EBS",
+          "correct": true,
+          "rationale": "Correct. io2 is designed for I/O-intensive databases that need sustained IOPS and consistent sub-millisecond latency, and EBS volumes persist independently of the instance."
+        },
+        {
+          "id": "d",
+          "text": "Local NVMe disks from the EC2 instance store",
+          "correct": false,
+          "rationale": "Instance store is fast but temporary block storage meant for buffers, caches and scratch data, so it fails the durability requirement."
+        }
+      ],
+      "explanation": "Amazon EBS divides volume types by the metric that dominates the workload. SSD volumes serve small, frequent, random I/O where IOPS matters. Within SSD, General Purpose (gp3) balances price and performance for typical workloads, while Provisioned IOPS SSD (io2, io1) is for I/O-intensive databases that need sustained IOPS. io2 is designed for consistent sub-millisecond latency and has the highest IOPS and throughput limits. HDD volumes (st1, sc1) favor large sequential throughput. Instance store is faster local disk but temporary, so it cannot hold a database that must persist.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+          "title": "Amazon EBS volume types - Amazon EBS"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html",
+          "title": "Instance store temporary block storage for EC2 instances - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0002",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A media analytics company runs a Hadoop cluster on Amazon EC2. Every node scans multi-gigabyte log files all day using large sequential reads, and throughput rather than IOPS limits how fast jobs finish. Which Amazon EBS volume type is designed for this workload in the MOST cost-effective way?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Throughput Optimized HDD (st1)",
+          "correct": true,
+          "rationale": "Correct. st1 is a low-cost HDD volume designed for big data, data warehouses and log processing, where large sequential throughput dominates."
+        },
+        {
+          "id": "b",
+          "text": "Cold HDD (sc1)",
+          "correct": false,
+          "rationale": "sc1 is for throughput-oriented data that is accessed infrequently. These logs are scanned all day, which is the st1 use case."
+        },
+        {
+          "id": "c",
+          "text": "General Purpose Adaptive SSD (gp3a)",
+          "correct": false,
+          "rationale": "SSD volumes are optimized for small transactional I/O where IOPS dominates, not for cheap large sequential scans."
+        },
+        {
+          "id": "d",
+          "text": "Provisioned IOPS SSD (io2)",
+          "correct": false,
+          "rationale": "io2 is built for sustained IOPS on I/O-intensive databases. Paying for provisioned IOPS does not suit a throughput-bound sequential workload."
+        }
+      ],
+      "explanation": "Amazon EBS HDD volumes are optimized for large streaming workloads where throughput, measured in MiB/s, is the dominant attribute. Throughput Optimized HDD (st1) is meant for frequently accessed, throughput-intensive data such as big data clusters, data warehouses and log processing. Cold HDD (sc1) also favors throughput but targets data that is read infrequently and where the lowest storage cost matters most. SSD volumes, both General Purpose and Provisioned IOPS, are tuned for small random I/O. Neither HDD type can be used as a boot volume.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+          "title": "Amazon EBS volume types - Amazon EBS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0003",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A visual effects studio runs rendering jobs on Amazon EC2. Each job writes large amounts of intermediate frame data that is thrown away when the job ends and can be regenerated if lost. The studio wants fast local scratch space without paying for a separate storage service. Which storage option should a solutions architect choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Durable io2 block volumes billed by EBS",
+          "correct": false,
+          "rationale": "EBS volumes are persistent network block storage billed separately from the instance. Persistence is not needed for throwaway scratch data."
+        },
+        {
+          "id": "b",
+          "text": "A shared EFS file system in Elastic mode",
+          "correct": false,
+          "rationale": "EFS is shared network file storage billed for the data stored and transferred. The jobs need local scratch disk, not shared files."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon S3 general purpose bucket",
+          "correct": false,
+          "rationale": "S3 is object storage reached through an HTTP API. It is not a local block device for scratch writes."
+        },
+        {
+          "id": "d",
+          "text": "EC2 instance store volumes",
+          "correct": true,
+          "rationale": "Correct. Instance store disks are physically attached to the host, suit scratch and temporary data, and are included in the instance price."
+        }
+      ],
+      "explanation": "An EC2 instance store provides temporary block-level storage on disks that are physically attached to the host computer. It is ideal for buffers, caches, scratch data and other temporary content, and for data that is replicated across a fleet of instances. There is no additional charge for instance store volumes because they are part of the instance usage cost. The number and size of volumes depend on the instance type, and not every type offers them. Because the storage is temporary, any data that must survive belongs on Amazon EBS, Amazon EFS or Amazon S3 instead.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html",
+          "title": "Instance store temporary block storage for EC2 instances - Amazon Elastic Compute Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0004",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A data science team is creating an Amazon EFS file system for a highly parallel workload that runs on many Linux instances. One engineer proposes Max I/O performance mode because the workload is parallel. The team wants the lowest per-operation latency. What should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use Max I/O performance mode with Bursting throughput",
+          "correct": false,
+          "rationale": "Max I/O is a previous-generation mode with higher per-operation latencies than General Purpose, so it works against the latency goal."
+        },
+        {
+          "id": "b",
+          "text": "Use General Purpose performance mode",
+          "correct": true,
+          "rationale": "Correct. General Purpose has the lowest per-operation latency, is the default, and is the mode AWS recommends for all file systems."
+        },
+        {
+          "id": "c",
+          "text": "Use Max I/O performance mode with Provisioned throughput",
+          "correct": false,
+          "rationale": "Provisioned throughput sets how much data the file system can move, but Max I/O still has higher per-operation latency than General Purpose."
+        },
+        {
+          "id": "d",
+          "text": "Store the files in the EFS Infrequent Access class",
+          "correct": false,
+          "rationale": "Infrequent Access has first-byte latencies of tens of milliseconds. EFS Standard on SSD gives the lowest latency."
+        }
+      ],
+      "explanation": "Amazon EFS has two performance modes. General Purpose is the default and delivers the lowest per-operation latency. Max I/O is a previous-generation mode designed for highly parallel workloads that can tolerate higher latency; it is not supported for One Zone file systems or with Elastic throughput. AWS recommends General Purpose for all file systems and suggests monitoring the PercentIOLimit metric to stay within its IOPS limit. Latency also depends on storage class: EFS Standard uses SSD for the lowest latency, while Infrequent Access and Archive are slower.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html",
+          "title": "Amazon EFS performance specifications - Amazon Elastic File System"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0005",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "An internal reporting tool keeps its files on Amazon EFS. Throughput is close to zero for most of the day and then spikes sharply and unpredictably when users run large exports. The team does not want to forecast throughput, provision capacity or manage burst credits. Which throughput mode should the file system use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Provisioned throughput set to the expected peak",
+          "correct": false,
+          "rationale": "Provisioned throughput suits known, steady requirements. It needs a forecast and charges for the provisioned level even while the tool is idle."
+        },
+        {
+          "id": "b",
+          "text": "Bursting throughput sized to the stored data",
+          "correct": false,
+          "rationale": "Bursting throughput scales with the amount stored and depends on a burst credit balance, which the team wants to avoid managing."
+        },
+        {
+          "id": "c",
+          "text": "Elastic throughput",
+          "correct": true,
+          "rationale": "Correct. Elastic throughput scales up and down automatically for spiky, unpredictable workloads, with no provisioning and no burst credits."
+        },
+        {
+          "id": "d",
+          "text": "Max I/O mode with Bursting throughput",
+          "correct": false,
+          "rationale": "Max I/O is a performance mode with higher latency. It does not change how throughput is allocated, and Bursting still uses credits."
+        }
+      ],
+      "explanation": "Amazon EFS offers three throughput modes. Elastic throughput, the recommended default, scales automatically with workload activity and suits spiky or unpredictable workloads, or those whose average throughput is a small fraction of peak; you pay for data and metadata read or written. Provisioned throughput fixes a throughput level independent of file system size, for workloads whose requirements are known. Bursting throughput ties baseline throughput to the amount of data in EFS Standard and lets the file system burst above it while credits last. Performance modes are a separate setting that affects latency, not throughput allocation.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html",
+          "title": "Amazon EFS performance specifications - Amazon Elastic File System"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0006",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A company keeps 150 GiB of reference data on an Amazon EFS file system that uses Bursting throughput. A batch application now reads the data at a steady, well-understood rate all day, and the file system has used up its burst credits. Finance wants throughput billed as a fixed amount that the company chooses rather than per byte transferred. The data set will not grow. Which change meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Switch the file system to Provisioned throughput",
+          "correct": true,
+          "rationale": "Correct. Provisioned throughput delivers a chosen level independent of size or credits, and billing is based on the provisioned amount."
+        },
+        {
+          "id": "b",
+          "text": "Switch the file system to Elastic throughput",
+          "correct": false,
+          "rationale": "Elastic throughput would remove the bottleneck, but it bills for data read and written, which breaks the fixed-billing requirement."
+        },
+        {
+          "id": "c",
+          "text": "Add filler data to raise the Bursting baseline",
+          "correct": false,
+          "rationale": "Baseline does grow with stored data, but this stores useless data and still does not give a fixed throughput amount the company chooses."
+        },
+        {
+          "id": "d",
+          "text": "Switch the file system to Max I/O performance mode",
+          "correct": false,
+          "rationale": "Performance mode affects per-operation latency, not the throughput allowance, and Max I/O adds latency."
+        }
+      ],
+      "explanation": "With Bursting throughput, EFS baseline throughput is proportional to the data stored in EFS Standard, so a small file system has a low baseline and depends on burst credits. When an application is throughput-constrained, AWS recommends moving to Elastic or Provisioned throughput. The requirements decide between them: Elastic scales automatically and is billed for data read and written, which fits spiky loads. Provisioned throughput is for known requirements, such as a steady rate near peak, and is billed for the throughput you provision. After switching to Provisioned, some changes are restricted for 24 hours.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html",
+          "title": "Amazon EFS performance specifications - Amazon Elastic File System"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0007",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An IoT platform writes sensor readings to an Amazon S3 bucket using keys that all start with the same prefix, such as readings/2026/. As more devices come online, the application increasingly receives HTTP 503 Slow Down responses. Which change will let the request rate keep scaling as devices are added?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add more slash-separated folder levels to the keys",
+          "correct": false,
+          "rationale": "S3 does not treat the forward slash as special, so deeper folder-like paths under the same prefix do not spread the load."
+        },
+        {
+          "id": "b",
+          "text": "Begin each key with a hash-derived prefix",
+          "correct": true,
+          "rationale": "Correct. A hash character at the start of the key spreads requests across a stable set of prefixes that S3 can partition in parallel."
+        },
+        {
+          "id": "c",
+          "text": "Enable S3 Transfer Acceleration on the bucket",
+          "correct": false,
+          "rationale": "Transfer Acceleration speeds long-distance transfers through edge locations. It does not raise the request rate a prefix can handle."
+        },
+        {
+          "id": "d",
+          "text": "Write the objects to the S3 One Zone-IA class",
+          "correct": false,
+          "rationale": "Storage classes change cost, availability and resilience. They do not change request-rate scaling per prefix."
+        }
+      ],
+      "explanation": "Amazon S3 scales request performance per partitioned prefix, a prefix that S3 has assigned its own partition as its traffic grows. Scaling is gradual, so a sudden increase in requests to one prefix can return 503 Slow Down errors until S3 catches up. To reach the highest request rates, distribute requests across many prefixes. A key naming scheme that keeps traffic spread over a stable set of prefixes, such as a leading character taken from a hash of the key name, lets S3 scale those prefixes once and keep serving them. Folder-style slashes alone do not help.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html",
+          "title": "Best practices design patterns: optimizing Amazon S3 performance - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0008",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A stock photography company has contributors on five continents who upload large, high-resolution images to one Amazon S3 general purpose bucket in a single AWS Region. Contributors far from that Region report slow uploads that do not use their available bandwidth. Which solution will MOST improve upload speed with the least change to the architecture?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store uploads in an S3 Express One Zone directory bucket",
+          "correct": false,
+          "rationale": "Directory buckets keep data in one zone for low latency to co-located compute. They do not shorten the long-distance path from remote contributors."
+        },
+        {
+          "id": "b",
+          "text": "Spread the object keys across many more prefixes",
+          "correct": false,
+          "rationale": "Prefixes raise the request rate S3 can serve. The problem here is transfer speed over long distances, not request rate."
+        },
+        {
+          "id": "c",
+          "text": "Move uploads to the S3 Intelligent-Tiering class",
+          "correct": false,
+          "rationale": "Intelligent-Tiering optimizes storage cost by access pattern. It has no effect on upload speed."
+        },
+        {
+          "id": "d",
+          "text": "Enable S3 Transfer Acceleration on the bucket",
+          "correct": true,
+          "rationale": "Correct. Transfer Acceleration routes data through CloudFront edge locations over an optimized network path, speeding transfers from distant clients."
+        }
+      ],
+      "explanation": "Amazon S3 Transfer Acceleration is a bucket-level feature for fast transfers over long distances between clients and a general purpose bucket. Data enters the nearest Amazon CloudFront edge location and travels to S3 over an optimized network path. It fits customers uploading to a central bucket from around the world, regular cross-continent transfers, and cases where uploads cannot use the available internet bandwidth. Clients must use the bucket-name.s3-accelerate.amazonaws.com endpoint with virtual-hosted style requests, and the bucket name cannot contain periods. Additional data transfer charges might apply.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html",
+          "title": "Configuring fast, secure file transfers using Amazon S3 Transfer Acceleration - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html",
+          "title": "Best practices design patterns: optimizing Amazon S3 performance - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0009",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A machine learning team trains models on Amazon EC2 instances that all run in one Availability Zone. Each training run reads millions of small objects many times, and the team needs consistent single-digit millisecond access to them. The training data can be re-created from a source system, so resilience to the loss of an Availability Zone is not required. Which storage choice BEST meets the performance requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "S3 Standard in a general purpose bucket",
+          "correct": false,
+          "rationale": "S3 Standard is durable across multiple AZs, but small-object latencies are in the order of 100 milliseconds, not consistent single-digit milliseconds."
+        },
+        {
+          "id": "b",
+          "text": "S3 Express One Zone in a co-located directory bucket",
+          "correct": true,
+          "rationale": "Correct. S3 Express One Zone stores data in a directory bucket in one chosen AZ and delivers consistent single-digit millisecond access to compute in that AZ."
+        },
+        {
+          "id": "c",
+          "text": "S3 One Zone-IA in a general purpose bucket in that Region",
+          "correct": false,
+          "rationale": "One Zone-IA is for infrequently accessed, re-creatable data and adds retrieval fees. It is not designed for repeated low-latency reads."
+        },
+        {
+          "id": "d",
+          "text": "S3 Glacier Instant Retrieval in a general purpose bucket",
+          "correct": false,
+          "rationale": "Glacier Instant Retrieval is for long-lived archive data read about once a quarter, with retrieval fees. It does not target hot, latency-sensitive data."
+        }
+      ],
+      "explanation": "S3 Express One Zone is a high-performance storage class for the most latency-sensitive applications. It uses directory buckets, which store data in a single Availability Zone or Local Zone that you choose, and it delivers consistent single-digit millisecond access. Placing compute in the same AZ gives the best performance. Directory buckets use a hierarchical namespace in which directories scale horizontally as the workload grows. The trade-off is that data in one zone is not resilient to the loss of that zone, which is acceptable when the data can be re-created, as in many ML training pipelines.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-overview.html",
+          "title": "Working with directory buckets - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+          "title": "Understanding and managing Amazon S3 storage classes - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0010",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A research institute runs genomics pipelines on a Linux HPC cluster in AWS. The input data already lives in an Amazon S3 bucket. The pipelines need a POSIX file system with sub-millisecond latency that presents the S3 objects as files without a separate copy step and writes results back to the bucket. Which service should a solutions architect use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon FSx for Windows File Server",
+          "correct": false,
+          "rationale": "FSx for Windows File Server provides Windows-native SMB shares for Windows workloads. It does not present an S3 bucket as a POSIX file system."
+        },
+        {
+          "id": "b",
+          "text": "Amazon EFS with Provisioned throughput",
+          "correct": false,
+          "rationale": "EFS is a shared NFS file system, but it has no data repository link to S3, so the data would have to be copied in first."
+        },
+        {
+          "id": "c",
+          "text": "Amazon FSx for Lustre with S3 linking",
+          "correct": true,
+          "rationale": "Correct. FSx for Lustre is a POSIX-compliant HPC file system that can link to an S3 bucket, present its objects as files and write data back."
+        },
+        {
+          "id": "d",
+          "text": "Amazon EBS io2 volumes with Multi-Attach",
+          "correct": false,
+          "rationale": "EBS is block storage attached to instances. It cannot present S3 objects as files or sync results back to a bucket."
+        }
+      ],
+      "explanation": "Amazon FSx for Lustre is a fully managed, POSIX-compliant file system for workloads where storage speed matters, such as HPC, machine learning, video processing and financial modeling. It offers sub-millisecond latency, up to multiple TBps of throughput and millions of IOPS. When linked to an S3 bucket, the file system transparently presents objects as files, imports file listings and can write data back to S3 through data repository tasks. Scratch file systems suit short-term processing because data is not replicated; persistent file systems replicate data for longer-term use.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html",
+          "title": "What is Amazon FSx for Lustre? - FSx for Lustre"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0011",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An operations team uses Amazon EBS Elastic Volumes to change an in-use gp2 volume to gp3 without specifying IOPS or throughput. The team is worried that the application could lose performance after the change. What performance will Amazon EBS provision for the new gp3 volume?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The higher of the gp2 volume's performance and gp3 baseline",
+          "correct": true,
+          "rationale": "Correct. EBS uses whichever is higher: the equivalent performance of the source gp2 volume or the gp3 baseline."
+        },
+        {
+          "id": "b",
+          "text": "Only the gp3 baseline, even if the gp2 volume was faster",
+          "correct": false,
+          "rationale": "EBS does not drop below the source volume. If gp2 throughput exceeded the gp3 baseline, the gp2 value is kept."
+        },
+        {
+          "id": "c",
+          "text": "The maximum IOPS and throughput that gp3 supports",
+          "correct": false,
+          "rationale": "EBS does not provision maximum performance automatically. It matches the source or the baseline, whichever is higher."
+        },
+        {
+          "id": "d",
+          "text": "Exactly the gp2 volume's performance, even if below baseline",
+          "correct": false,
+          "rationale": "If the gp2 volume performed below the gp3 baseline, EBS provisions the baseline instead."
+        }
+      ],
+      "explanation": "Elastic Volumes lets you increase size, change volume type or adjust performance while a volume stays attached and in use. When you change a gp2 volume to gp3 without specifying IOPS or throughput, Amazon EBS provisions either the equivalent performance of the source gp2 volume or the gp3 baseline, whichever is higher. For example, a gp2 volume with throughput above the gp3 baseline keeps that throughput, while its IOPS rise to the gp3 baseline. This avoids a performance drop during migration. Modifications can take minutes to hours, and size increases take effect once the volume reaches the optimizing state.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html",
+          "title": "Modify an Amazon EBS volume using Elastic Volumes operations - Amazon EBS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0012",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A company over-provisioned a 4 TiB Amazon EBS data volume that holds only 300 GiB of data. To reduce cost, the team wants a 500 GiB volume instead. How can the team achieve this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use Elastic Volumes to reduce the size of the volume",
+          "correct": false,
+          "rationale": "Elastic Volumes can only increase volume size. A size decrease is not supported."
+        },
+        {
+          "id": "b",
+          "text": "Detach the volume, shrink it, and attach it again",
+          "correct": false,
+          "rationale": "Detaching does not change the rule. An EBS volume cannot be decreased in size in any state."
+        },
+        {
+          "id": "c",
+          "text": "Change the volume type to Cold HDD (sc1) in place",
+          "correct": false,
+          "rationale": "Changing the type leaves the 4 TiB size unchanged, and an HDD volume would also lower performance."
+        },
+        {
+          "id": "d",
+          "text": "Create a smaller volume and copy the data to it",
+          "correct": true,
+          "rationale": "Correct. Because EBS volumes cannot shrink, the supported path is a new, smaller volume and an application-level copy such as rsync or robocopy."
+        }
+      ],
+      "explanation": "Amazon EBS Elastic Volumes can increase size, change type and adjust IOPS or throughput, usually without detaching the volume or restarting the instance. The size can only grow. To end up with a smaller volume, create a new volume of the size you want and migrate the data with an application-level tool, such as rsync on Linux or robocopy on Windows. Other limits to remember: a submitted modification cannot be cancelled, and you must wait for one modification to complete before starting the next on the same volume.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html",
+          "title": "Modify an Amazon EBS volume using Elastic Volumes operations - Amazon EBS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0013",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A development team runs a PostgreSQL database on Amazon EC2. Its storage use grows and shrinks unpredictably as test data sets are loaded and deleted. The team wants SSD performance and a volume sized for peak usage, but wants to pay only for the storage actually in use. Which Amazon EBS option meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A General Purpose SSD (gp3) volume sized for peak",
+          "correct": false,
+          "rationale": "A gp3 volume is billed for its full provisioned size, so sizing for peak means paying for unused space."
+        },
+        {
+          "id": "b",
+          "text": "A General Purpose Adaptive SSD (gp3a) volume",
+          "correct": true,
+          "rationale": "Correct. Adaptive Volumes are SSD-backed, let you set a size for peak storage and charge only for the data actually stored."
+        },
+        {
+          "id": "c",
+          "text": "A Cold HDD (sc1) volume sized for peak",
+          "correct": false,
+          "rationale": "sc1 is HDD storage for infrequently accessed, throughput-oriented data. It does not provide SSD performance."
+        },
+        {
+          "id": "d",
+          "text": "An instance store volume on a larger instance type",
+          "correct": false,
+          "rationale": "Instance store is temporary block storage and is not suitable for a database that must keep its data."
+        }
+      ],
+      "explanation": "Amazon EBS Adaptive Volumes, General Purpose Adaptive SSD (gp3a) and Provisioned IOPS Adaptive SSD (io2a), charge only for the data you store, not for the full provisioned size. You still choose a size, which sets the maximum capacity that the operating system sees, so you can size for peak plus headroom. When data is deleted and the operating system issues TRIM, the volume releases the space and the bill falls. IOPS and throughput are provisioned and paid for separately from storage. They suit growing databases, log data and dev/test environments with hard-to-predict storage needs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+          "title": "Amazon EBS volume types - Amazon EBS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0014",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A company runs a Linux web application on Amazon EC2 instances in an Auto Scaling group that spans multiple Availability Zones. As the group scales out, every new instance must read and write the same set of uploaded files over NFS. Which storage service meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Amazon EBS gp3 volume attached to each instance",
+          "correct": false,
+          "rationale": "Each instance would get its own separate volume, so uploads written on one instance would not be visible on the others."
+        },
+        {
+          "id": "b",
+          "text": "Local instance store disks on every server",
+          "correct": false,
+          "rationale": "Instance store is temporary storage local to one host. It cannot be shared between instances."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon EFS file system",
+          "correct": true,
+          "rationale": "Correct. Amazon EFS is a shared NFS file system that many EC2 instances can mount and use for reads and writes at the same time."
+        },
+        {
+          "id": "d",
+          "text": "Amazon FSx for Windows File Server",
+          "correct": false,
+          "rationale": "FSx for Windows File Server serves Windows-native SMB shares. The Linux application needs NFS."
+        }
+      ],
+      "explanation": "Block storage such as Amazon EBS and instance store attaches to a single instance as a disk, which suits databases and local storage. File storage is mounted over a network protocol and gives many instances shared read and write access to the same data. For Linux workloads that use NFS, Amazon EFS is the managed choice, and a Regional file system can be used by instances across Availability Zones in the Region. Windows workloads that need SMB and Active Directory integration use Amazon FSx for Windows File Server instead.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html",
+          "title": "Amazon EFS performance specifications - Amazon Elastic File System"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0015",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A company is moving an on-premises NetApp ONTAP file server to AWS. Linux servers access the data over NFS while Windows desktops use SMB, sometimes on the same files. The data set is approaching petabyte scale, and rarely used files should move automatically to lower-cost storage. Which service meets these requirements with the LEAST change to how the data is managed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon EFS with lifecycle management",
+          "correct": false,
+          "rationale": "EFS serves Linux clients over NFS. It does not give the Windows desktops SMB access to the same files."
+        },
+        {
+          "id": "b",
+          "text": "Amazon FSx for Windows File Server",
+          "correct": false,
+          "rationale": "FSx for Windows File Server provides SMB shares. It does not offer NFS access for the Linux servers or ONTAP data management."
+        },
+        {
+          "id": "c",
+          "text": "Amazon FSx for Lustre",
+          "correct": false,
+          "rationale": "FSx for Lustre is a POSIX file system for Linux HPC workloads. Windows SMB clients cannot use it."
+        },
+        {
+          "id": "d",
+          "text": "Amazon FSx for NetApp ONTAP",
+          "correct": true,
+          "rationale": "Correct. FSx for ONTAP supports NFS and SMB access to the same data, scales to petabytes and tiers cold data automatically, using familiar ONTAP tools."
+        }
+      ],
+      "explanation": "Amazon FSx for NetApp ONTAP is a fully managed service built on the NetApp ONTAP file system. It provides multi-protocol access over NFS, SMB, iSCSI and NVMe, so Linux and Windows clients can share the same data. It supports petabyte-scale data sets in a single namespace and automatically tiers infrequently accessed data to a lower-cost, elastic capacity pool. Because it keeps ONTAP features such as SnapMirror replication and the ONTAP CLI and REST API, teams that already run NetApp on premises can migrate without changing application code or how they manage data.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/what-is-fsx-ontap.html",
+          "title": "What is Amazon FSx for NetApp ONTAP? - FSx for ONTAP"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0016",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A company uses Amazon FSx for Windows File Server for departmental shares. Headcount is doubling, and users report slow file access during busy periods. The team wants to raise performance with the LEAST operational effort. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Raise the file system's throughput capacity and SSD IOPS",
+          "correct": true,
+          "rationale": "Correct. Storage capacity, SSD IOPS and throughput capacity can each be modified on the existing file system as needs change."
+        },
+        {
+          "id": "b",
+          "text": "Migrate all shares to a new, larger FSx for Windows file system",
+          "correct": false,
+          "rationale": "A migration is unnecessary effort. The existing file system can be scaled in place."
+        },
+        {
+          "id": "c",
+          "text": "Change the file system from SSD to HDD storage",
+          "correct": false,
+          "rationale": "HDD storage is for less latency-sensitive workloads such as home directories. It would not raise performance."
+        },
+        {
+          "id": "d",
+          "text": "Move the shares to EFS and pick the Elastic throughput mode",
+          "correct": false,
+          "rationale": "EFS is an NFS file system. Windows users relying on SMB shares and Active Directory would lose native access."
+        }
+      ],
+      "explanation": "When you create an Amazon FSx for Windows File Server file system, you specify storage capacity, SSD IOPS and throughput capacity, and you can modify each of these later as your workload changes. This lets you scale performance and capacity independently and pay only for what you need. SSD storage is designed for the most latency-sensitive workloads such as databases and media processing, while HDD storage suits home directories and departmental shares with lighter performance needs. Users authenticate through Microsoft Active Directory and reach shares over SMB.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html",
+          "title": "What is FSx for Windows File Server? - Amazon FSx for Windows File Server"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0017",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A game reads small player-profile objects from an Amazon S3 general purpose bucket in its home Region. The game now needs single-digit millisecond read latency for frequently accessed profiles. Which approaches can achieve this latency?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cache frequently read profiles in Amazon ElastiCache",
+          "correct": true,
+          "rationale": "Correct. AWS recommends caching with ElastiCache in front of S3 when an application needs single-digit millisecond latency."
+        },
+        {
+          "id": "b",
+          "text": "Transition the profiles to the S3 Standard-IA class",
+          "correct": false,
+          "rationale": "Standard-IA lowers storage cost for infrequently accessed data and adds retrieval fees. It does not lower read latency."
+        },
+        {
+          "id": "c",
+          "text": "Store the profiles in an S3 Express One Zone directory bucket",
+          "correct": true,
+          "rationale": "Correct. S3 Express One Zone is built for consistent single-digit millisecond access to frequently used data."
+        },
+        {
+          "id": "d",
+          "text": "Transition the profiles to S3 Glacier Instant Retrieval",
+          "correct": false,
+          "rationale": "Glacier Instant Retrieval is for archive data read about once a quarter. It is not a way to make hot data faster."
+        },
+        {
+          "id": "e",
+          "text": "Serve the profiles through Amazon CloudFront caching",
+          "correct": true,
+          "rationale": "Correct. AWS lists CloudFront caching with S3 as a way to reach single-digit millisecond latencies."
+        },
+        {
+          "id": "f",
+          "text": "Enable S3 Intelligent-Tiering with its optional archive access tiers",
+          "correct": false,
+          "rationale": "Intelligent-Tiering moves objects between tiers to save cost, and the archive tiers require a restore before access."
+        }
+      ],
+      "explanation": "A general purpose S3 bucket typically returns small objects in around 100 to 200 milliseconds, which is fine for many applications but not for latency-critical ones. AWS suggests two caching options for single-digit millisecond latency: Amazon CloudFront and Amazon ElastiCache in front of S3. The other option is to change the storage itself: S3 Express One Zone uses directory buckets in a single Availability Zone to give consistent single-digit millisecond access, best with compute in the same zone. Storage classes such as Standard-IA, Glacier Instant Retrieval and Intelligent-Tiering optimize cost, not latency.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html",
+          "title": "Best practices design patterns: optimizing Amazon S3 performance - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+          "title": "Understanding and managing Amazon S3 storage classes - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0018",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "A company's Amazon EFS file system uses Bursting throughput and stores only a small amount of data. As more application servers are added, throughput regularly hits the permitted limit and the burst credit balance reaches zero. Which changes would each remove this throughput bottleneck without adding stored data?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Switch the file system to Max I/O performance mode",
+          "correct": false,
+          "rationale": "Max I/O is a previous-generation performance mode with higher latency. It does not raise the throughput allowance."
+        },
+        {
+          "id": "b",
+          "text": "Switch the file system to Elastic throughput",
+          "correct": true,
+          "rationale": "Correct. Elastic throughput scales automatically with demand and does not use burst credits."
+        },
+        {
+          "id": "c",
+          "text": "Move older files to the EFS Infrequent Access class",
+          "correct": false,
+          "rationale": "Bursting baseline is based on data in EFS Standard, so moving files out of Standard would lower throughput further."
+        },
+        {
+          "id": "d",
+          "text": "Switch the file system to Provisioned throughput",
+          "correct": true,
+          "rationale": "Correct. Provisioned throughput sets a level independent of file system size and burst credits."
+        },
+        {
+          "id": "e",
+          "text": "Recreate it as an EFS One Zone file system",
+          "correct": false,
+          "rationale": "One Zone file systems using Bursting get the same bursting throughput as Regional ones, so the credit problem remains."
+        }
+      ],
+      "explanation": "With Bursting throughput, an EFS file system earns baseline throughput in proportion to the data stored in EFS Standard and accumulates burst credits when it runs below that baseline. A small file system therefore has little baseline and can exhaust its credits as load grows. AWS guidance is that a file system that is throughput-constrained under Bursting, for example using more than 80% of permitted throughput or running out of credits, should move to Elastic or Provisioned throughput. Elastic suits unpredictable demand; Provisioned suits known requirements.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html",
+          "title": "Amazon EFS performance specifications - Amazon Elastic File System"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0019",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A clustered Linux application needs one Amazon EBS volume attached to several Nitro-based EC2 instances at the same time by using EBS Multi-Attach. Which EBS volume types support this feature?",
+      "options": [
+        {
+          "id": "a",
+          "text": "General Purpose SSD (gp3)",
+          "correct": false,
+          "rationale": "General Purpose SSD volumes do not support Multi-Attach."
+        },
+        {
+          "id": "b",
+          "text": "Provisioned IOPS SSD (io2)",
+          "correct": true,
+          "rationale": "Correct. io2 is a Provisioned IOPS SSD volume type, and that family supports Multi-Attach."
+        },
+        {
+          "id": "c",
+          "text": "Throughput Optimized HDD (st1)",
+          "correct": false,
+          "rationale": "HDD volume types, including st1, do not support Multi-Attach."
+        },
+        {
+          "id": "d",
+          "text": "Provisioned IOPS SSD (io1)",
+          "correct": true,
+          "rationale": "Correct. io1 also belongs to the Provisioned IOPS SSD family, which supports Multi-Attach."
+        },
+        {
+          "id": "e",
+          "text": "Cold HDD (sc1)",
+          "correct": false,
+          "rationale": "Cold HDD is designed for infrequently accessed data and does not support Multi-Attach."
+        }
+      ],
+      "explanation": "Amazon EBS Multi-Attach lets a single volume be attached to more than one instance at a time, which clustered applications can use for shared block storage. Only the Provisioned IOPS SSD family (io2, io1 and the Adaptive io2a) supports it; General Purpose SSD and HDD volumes do not. Multi-AZ volumes, which replicate across two Availability Zones, also do not support Multi-Attach. For Multi-Attach-enabled volumes, Elastic Volumes can switch between io1, io2 and io2a while attached, but other type changes are not supported.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+          "title": "Amazon EBS volume types - Amazon EBS"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html",
+          "title": "Modify an Amazon EBS volume using Elastic Volumes operations - Amazon EBS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-3.1-0020",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An application's Amazon EBS gp2 data volume is running out of space, and its IOPS needs are growing. The application must keep running on its current-generation instance during the change. Which modifications can Elastic Volumes make to the attached volume?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increase the size of the volume",
+          "correct": true,
+          "rationale": "Correct. Elastic Volumes can increase volume size without detaching the volume or restarting the instance."
+        },
+        {
+          "id": "b",
+          "text": "Decrease the size of the volume",
+          "correct": false,
+          "rationale": "EBS volume size can only increase. Shrinking requires a new volume and a data copy."
+        },
+        {
+          "id": "c",
+          "text": "Change the volume type from gp2 to gp3",
+          "correct": true,
+          "rationale": "Correct. Elastic Volumes can change the volume type, which also lets the team set IOPS independently on gp3."
+        },
+        {
+          "id": "d",
+          "text": "Convert the volume into an instance store volume",
+          "correct": false,
+          "rationale": "Instance store is physical disk on the host, sized by instance type. An EBS volume cannot be converted into it."
+        },
+        {
+          "id": "e",
+          "text": "Undo a modification request after submitting it",
+          "correct": false,
+          "rationale": "A volume modification cannot be cancelled once it has been submitted."
+        }
+      ],
+      "explanation": "Amazon EBS Elastic Volumes lets you increase volume size, change volume type and adjust performance on a volume while it stays attached, so the application keeps running. Modifications run on a best-effort basis and can take minutes to hours, but a size increase takes effect when the volume reaches the optimizing state. After a size increase, the file system must be extended to use the new space. Limits include no size decreases, no cancelling a submitted request, and waiting for one modification to complete before starting another on the same volume.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html",
+          "title": "Modify an Amazon EBS volume using Elastic Volumes operations - Amazon EBS"
+        }
+      ]
+    }
+  ]
+}

@@ -422,7 +422,7 @@
   {
     "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html",
     "title": "What is Amazon ElastiCache? - Amazon ElastiCache",
-    "tasks": ["3.3"]
+    "tasks": ["3.3", "3.4"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html",
@@ -707,7 +707,7 @@
   {
     "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html",
     "title": "AWS Site-to-Site VPN quotas - AWS Site-to-Site VPN",
-    "tasks": ["4.4"]
+    "tasks": ["3.4", "4.4"]
   },
   {
     "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
@@ -798,5 +798,65 @@
     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/disaster-recovery-resiliency.html",
     "title": "Resilience and disaster recovery in Amazon DynamoDB - Amazon DynamoDB",
     "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPNRoutingTypes.html",
+    "title": "AWS Site-to-Site VPN routing options - AWS Site-to-Site VPN",
+    "tasks": ["3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html",
+    "title": "Update your route tables for a VPC peering connection - Amazon Virtual Private Cloud",
+    "tasks": ["3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html",
+    "title": "Amazon VPC quotas - Amazon Virtual Private Cloud",
+    "tasks": ["3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-instance-termination.html",
+    "title": "Control which Auto Scaling instances terminate during scale in - Amazon EC2 Auto Scaling",
+    "tasks": ["3.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancers.html",
+    "title": "Application Load Balancers - Elastic Load Balancing",
+    "tasks": ["3.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html",
+    "title": "Attach an EBS volume to multiple EC2 instances using Multi-Attach - Amazon EBS",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/ServiceQuotas.html",
+    "title": "Quotas in Amazon DynamoDB - Amazon DynamoDB",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html",
+    "title": "What is Amazon Elastic File System? - Amazon Elastic File System",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/athena/latest/ug/partitions.html",
+    "title": "Partition your data - Amazon Athena",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/athena/latest/ug/performance-tuning.html",
+    "title": "Optimize Athena performance - Amazon Athena",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/managed-flink/latest/java/what-is.html",
+    "title": "What is Amazon Managed Service for Apache Flink? - Managed Service for Apache Flink",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/redshift/latest/dg/c-using-spectrum.html",
+    "title": "Amazon Redshift Spectrum - Amazon Redshift",
+    "tasks": ["3.5"]
   }
 ]
