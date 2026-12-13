@@ -1,0 +1,712 @@
+[
+  {
+    "url": "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html",
+    "title": "What Is AWS Control Tower? - AWS Control Tower",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html",
+    "title": "What is AWS Directory Service? - AWS Directory Service",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html",
+    "title": "Identity-based policies and resource-based policies - AWS Identity and Access Management",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+    "title": "Security best practices in IAM - AWS Identity and Access Management",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html",
+    "title": "AWS Multi-factor authentication in IAM - AWS Identity and Access Management",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_groups.html",
+    "title": "IAM user groups - AWS Identity and Access Management",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_saml.html",
+    "title": "SAML 2.0 federation - AWS Identity and Access Management",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html",
+    "title": "IAM roles - AWS Identity and Access Management",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+    "title": "Policy evaluation logic - AWS Identity and Access Management",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html",
+    "title": "Root user best practices for your AWS account - AWS Identity and Access Management",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html",
+    "title": "IAM tutorial: Delegate access across AWS accounts using IAM roles - AWS Identity and Access Management",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+    "title": "Service control policies (SCPs) - AWS Organizations",
+    "tasks": ["1.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+    "title": "What is Direct Connect? - AWS Direct Connect",
+    "tasks": ["1.2", "4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html",
+    "title": "What is AWS Secrets Manager? - AWS Secrets Manager",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html",
+    "title": "What is IAM Identity Center? - AWS IAM Identity Center",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html",
+    "title": "Subnets for your VPC - Amazon Virtual Private Cloud",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html",
+    "title": "Infrastructure security in Amazon VPC - Amazon Virtual Private Cloud",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html",
+    "title": "Configure route tables - Amazon Virtual Private Cloud",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+    "title": "NAT gateways - Amazon Virtual Private Cloud",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+    "title": "Control subnet traffic with network access control lists - Amazon Virtual Private Cloud",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+    "title": "Control traffic to your AWS resources using security groups - Amazon Virtual Private Cloud",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html",
+    "title": "What is AWS Site-to-Site VPN? - AWS Site-to-Site VPN",
+    "tasks": ["1.2", "4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html",
+    "title": "AWS Shield - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html",
+    "title": "AWS WAF - AWS WAF, AWS Firewall Manager, and AWS Shield Advanced",
+    "tasks": ["1.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+    "title": "What is AWS Certificate Manager? - AWS Certificate Manager",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html",
+    "title": "Managed certificate renewal in AWS Certificate Manager - AWS Certificate Manager",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html",
+    "title": "Managing the lifecycle of objects - Amazon Simple Storage Service",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+    "title": "Locking objects with Object Lock - Amazon Simple Storage Service",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+    "title": "Replicating objects within and across Regions - Amazon Simple Storage Service",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html",
+    "title": "Protecting data with encryption - Amazon Simple Storage Service",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html",
+    "title": "What is AWS Artifact? - AWS Artifact",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+    "title": "What is AWS Backup? - AWS Backup",
+    "tasks": ["1.3", "2.2", "4.1", "4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html",
+    "title": "What Is AWS Config? - AWS Config",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html",
+    "title": "Key policies in AWS KMS - AWS Key Management Service",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
+    "title": "AWS Key Management Service - AWS Key Management Service",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html",
+    "title": "Rotate AWS KMS keys - AWS Key Management Service",
+    "tasks": ["1.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html",
+    "title": "What is Amazon API Gateway? - Amazon API Gateway",
+    "tasks": ["2.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+    "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling",
+    "tasks": ["2.1", "3.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html",
+    "title": "What is Amazon EC2 Auto Scaling? - Amazon EC2 Auto Scaling",
+    "tasks": ["2.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+    "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service",
+    "tasks": ["2.1", "3.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html",
+    "title": "Choosing an AWS container service - AWS Decision Guides",
+    "tasks": ["2.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+    "title": "Choosing an AWS storage service - AWS Decision Guides",
+    "tasks": ["2.1", "3.1", "4.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+    "title": "Choosing an AWS database service - AWS Decision Guides",
+    "tasks": ["2.1", "3.3", "4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html",
+    "title": "What Is Amazon EventBridge? - Amazon EventBridge",
+    "tasks": ["2.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+    "title": "What is AWS Lambda? - AWS Lambda",
+    "tasks": ["2.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html",
+    "title": "What is Amazon SNS? - Amazon Simple Notification Service",
+    "tasks": ["2.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
+    "title": "What is Step Functions? - AWS Step Functions",
+    "tasks": ["2.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/microservices-on-aws.html",
+    "title": "Implementing Microservices on AWS - Implementing Microservices on AWS",
+    "tasks": ["2.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html",
+    "title": "Using Amazon CloudWatch alarms - Amazon CloudWatch",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html",
+    "title": "Using Amazon Aurora Global Database - Amazon Aurora",
+    "tasks": ["2.2", "3.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+    "title": "Configuring and managing a Multi-AZ deployment for Amazon RDS - Amazon Relational Database Service",
+    "tasks": ["2.2", "3.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+    "title": "What is CloudFormation? - AWS CloudFormation",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html",
+    "title": "Automatic instance recovery - Amazon Elastic Compute Cloud",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html",
+    "title": "What is Elastic Disaster Recovery? - AWS Elastic Disaster Recovery",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html",
+    "title": "How Elastic Load Balancing works - Elastic Load Balancing",
+    "tasks": ["2.2", "3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html",
+    "title": "Creating Amazon Route 53 health checks - Amazon Route 53",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html",
+    "title": "Failover routing - Amazon Route 53",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/business-continuity-plan-bcp.html",
+    "title": "Business Continuity Plan (BCP) - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+    "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud",
+    "tasks": ["2.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-overview.html",
+    "title": "Working with directory buckets - Amazon Simple Storage Service",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html",
+    "title": "Best practices design patterns: optimizing Amazon S3 performance - Amazon Simple Storage Service",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html",
+    "title": "Understanding and managing Amazon S3 storage classes - Amazon Simple Storage Service",
+    "tasks": ["3.1", "4.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html",
+    "title": "Configuring fast, secure file transfers using Amazon S3 Transfer Acceleration - Amazon Simple Storage Service",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html",
+    "title": "Instance store temporary block storage for EC2 instances - Amazon Elastic Compute Cloud",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html",
+    "title": "Modify an Amazon EBS volume using Elastic Volumes operations - Amazon EBS",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+    "title": "Amazon EBS volume types - Amazon EBS",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html",
+    "title": "Amazon EFS performance specifications - Amazon Elastic File System",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html",
+    "title": "What is Amazon FSx for Lustre? - FSx for Lustre",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/fsx/latest/ONTAPGuide/what-is-fsx-ontap.html",
+    "title": "What is Amazon FSx for NetApp ONTAP? - FSx for ONTAP",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html",
+    "title": "What is FSx for Windows File Server? - Amazon FSx for Windows File Server",
+    "tasks": ["3.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-auto-scaling.html",
+    "title": "Automatically scale your Amazon ECS service - Amazon Elastic Container Service",
+    "tasks": ["3.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html",
+    "title": "Dynamic scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling",
+    "tasks": ["3.2", "4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html",
+    "title": "Step and simple scaling policies for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling",
+    "tasks": ["3.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html",
+    "title": "Scaling policy based on Amazon SQS - Amazon EC2 Auto Scaling",
+    "tasks": ["3.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
+    "title": "Predictive scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling",
+    "tasks": ["3.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html",
+    "title": "Scheduled scaling for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling",
+    "tasks": ["3.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html",
+    "title": "Amazon EC2 instance types - Amazon Elastic Compute Cloud",
+    "tasks": ["3.2", "4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html",
+    "title": "Placement groups for your Amazon EC2 instances - Amazon Elastic Compute Cloud",
+    "tasks": ["3.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
+    "title": "Configure Lambda Event Function memory - AWS Lambda",
+    "tasks": ["3.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html",
+    "title": "Understanding Lambda Event Function scaling - AWS Lambda",
+    "tasks": ["3.2"]
+  },
+  {
+    "url": "https://aws.amazon.com/compare/the-difference-between-mysql-vs-postgresql/",
+    "title": "PostgreSQL vs MySQL - Difference Between Relational Database Management Systems (RDBMS) - AWS",
+    "tasks": ["3.3", "4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html",
+    "title": "DynamoDB throughput capacity - Amazon DynamoDB",
+    "tasks": ["3.3", "4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html",
+    "title": "In-memory acceleration with DynamoDB Accelerator (DAX) - Amazon DynamoDB",
+    "tasks": ["3.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html",
+    "title": "Caching strategies for Memcached - Amazon ElastiCache",
+    "tasks": ["3.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html",
+    "title": "What is Amazon ElastiCache? - Amazon ElastiCache",
+    "tasks": ["3.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html",
+    "title": "Using Aurora serverless - Amazon Aurora",
+    "tasks": ["3.3", "4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Replication.html",
+    "title": "Replication with Amazon Aurora - Amazon Aurora",
+    "tasks": ["3.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html",
+    "title": "Amazon RDS Proxy - Amazon Relational Database Service",
+    "tasks": ["3.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+    "title": "Working with DB instance read replicas - Amazon Relational Database Service",
+    "tasks": ["3.3"]
+  },
+  {
+    "url": "https://aws.amazon.com/elasticloadbalancing/features/",
+    "title": "Network Traffic Distribution – Elastic Load Balancing – Amazon Web Services",
+    "tasks": ["3.4", "4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+    "title": "What is Amazon CloudFront? - Amazon CloudFront",
+    "tasks": ["3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html",
+    "title": "What is AWS Global Accelerator? - AWS Global Accelerator",
+    "tasks": ["3.4", "4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/local-zones/latest/ug/what-is-aws-local-zones.html",
+    "title": "What is AWS Local Zones? - AWS Local Zones",
+    "tasks": ["3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
+    "title": "Choosing a routing policy - Amazon Route 53",
+    "tasks": ["3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html",
+    "title": "What is VPC peering? - Amazon Virtual Private Cloud",
+    "tasks": ["3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html",
+    "title": "What is AWS PrivateLink? - Amazon Virtual Private Cloud",
+    "tasks": ["3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+    "title": "What is AWS Transit Gateway for Amazon VPC? - Amazon VPC",
+    "tasks": ["3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html",
+    "title": "How Amazon VPC works - Amazon Virtual Private Cloud",
+    "tasks": ["3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html",
+    "title": "VPC CIDR blocks - Amazon Virtual Private Cloud",
+    "tasks": ["3.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/introduction.html",
+    "title": "Introduction - Amazon Virtual Private Cloud Connectivity Options",
+    "tasks": ["3.4", "4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html",
+    "title": "What is Amazon Athena? - Amazon Athena",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html",
+    "title": "What is AWS DataSync? - AWS DataSync",
+    "tasks": ["3.5", "4.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html",
+    "title": "What is Amazon EMR? - Amazon EMR",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/firehose/latest/dev/record-format-conversion.html",
+    "title": "Convert input data format in Amazon Data Firehose - Amazon Data Firehose",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+    "title": "What is AWS Glue? - AWS Glue",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html",
+    "title": "What is AWS Lake Formation? - AWS Lake Formation",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html",
+    "title": "Welcome to the Amazon MSK Developer Guide - Amazon Managed Streaming for Apache Kafka",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/quick/latest/userguide/what-is.html",
+    "title": "What is AWS Quick? - AWS Quick",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html",
+    "title": "What is Snowball Edge? - AWS Snowball Edge Developer Guide",
+    "tasks": ["3.5", "4.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/streams/latest/dev/introduction.html",
+    "title": "What is Amazon Kinesis Data Streams? - Amazon Kinesis Data Streams",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html",
+    "title": "Amazon Kinesis Data Streams terminology and concepts - Amazon Kinesis Data Streams",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/transfer/latest/userguide/what-is-aws-transfer-family.html",
+    "title": "What is AWS Transfer Family? - AWS Transfer Family",
+    "tasks": ["3.5"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html",
+    "title": "Managing capacity automatically with Amazon RDS storage autoscaling - Amazon Relational Database Service",
+    "tasks": ["4.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html",
+    "title": "How S3 Intelligent-Tiering works - Amazon Simple Storage Service",
+    "tasks": ["4.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html",
+    "title": "Transitioning objects using Amazon S3 Lifecycle - Amazon Simple Storage Service",
+    "tasks": ["4.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+    "title": "Uploading and copying objects using multipart upload in Amazon S3 - Amazon Simple Storage Service",
+    "tasks": ["4.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive.html",
+    "title": "Archive Amazon EBS snapshots - Amazon EBS",
+    "tasks": ["4.1"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html",
+    "title": "What is Amazon S3 File Gateway - AWS Storage Gateway",
+    "tasks": ["4.1"]
+  },
+  {
+    "url": "https://aws.amazon.com/ec2/graviton/",
+    "title": "ARM Processor - Performance Processor - AWS EC2 Graviton - AWS",
+    "tasks": ["4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-resize.html",
+    "title": "Amazon EC2 instance type changes - Amazon Elastic Compute Cloud",
+    "tasks": ["4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html",
+    "title": "Hibernate your Amazon EC2 instance - Amazon Elastic Compute Cloud",
+    "tasks": ["4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html",
+    "title": "Amazon EC2 billing and purchasing options - Amazon Elastic Compute Cloud",
+    "tasks": ["4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html",
+    "title": "Spot Instances - Amazon Elastic Compute Cloud",
+    "tasks": ["4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html",
+    "title": "What is AWS Compute Optimizer? - AWS Compute Optimizer",
+    "tasks": ["4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-compute-service.html",
+    "title": "Choosing an AWS compute service - AWS Decision Guides",
+    "tasks": ["4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html",
+    "title": "What are Savings Plans? - Savings Plans",
+    "tasks": ["4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/solution-overview.html",
+    "title": "Automate starting and stopping AWS instances - Instance Scheduler on AWS",
+    "tasks": ["4.2"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Backup-and-Restore.html",
+    "title": "Backup and restore for DynamoDB - Amazon DynamoDB",
+    "tasks": ["4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html",
+    "title": "Backup retention period - Amazon Relational Database Service",
+    "tasks": ["4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithReservedDBInstances.html",
+    "title": "Reserved DB instances for Amazon RDS - Amazon Relational Database Service",
+    "tasks": ["4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_SchemaConversion.html",
+    "title": "Converting database schemas using DMS Schema Conversion - AWS Database Migration Service",
+    "tasks": ["4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html",
+    "title": "What is AWS Database Migration Service? - AWS Database Migration Service",
+    "tasks": ["4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html",
+    "title": "Columnar storage - Amazon Redshift",
+    "tasks": ["4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/timestream/latest/developerguide/what-is-timestream.html",
+    "title": "What is Amazon Timestream for LiveAnalytics? - Amazon Timestream",
+    "tasks": ["4.3"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-hit-ratio.html",
+    "title": "Increase the proportion of requests that are served directly from the CloudFront caches (cache hit ratio) - Amazon CloudFront",
+    "tasks": ["4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html",
+    "title": "Throttle requests to your REST APIs for better throughput in API Gateway - Amazon API Gateway",
+    "tasks": ["4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html",
+    "title": "Understanding data transfer charges - AWS Data Exports",
+    "tasks": ["4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/dedicated_connection.html",
+    "title": "Dedicated Direct Connect connections - AWS Direct Connect",
+    "tasks": ["4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html",
+    "title": "Gateway endpoints - Amazon Virtual Private Cloud",
+    "tasks": ["4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html",
+    "title": "Logging IP traffic using VPC Flow Logs - Amazon Virtual Private Cloud",
+    "tasks": ["4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html",
+    "title": "NAT gateway basics - Amazon Virtual Private Cloud",
+    "tasks": ["4.4"]
+  },
+  {
+    "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html",
+    "title": "AWS Site-to-Site VPN quotas - AWS Site-to-Site VPN",
+    "tasks": ["4.4"]
+  }
+]
