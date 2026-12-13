@@ -1,0 +1,1126 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "1.3",
+  "items": [
+    {
+      "id": "saa-c03-1.3-0026",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An Amazon RDS for PostgreSQL DB instance is encrypted with the AWS managed key for Amazon RDS. A new policy requires the database to be encrypted with a customer managed KMS key instead. Which approaches can move the database to the customer managed key?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Modify the DB instance and select the customer managed key",
+          "correct": false,
+          "rationale": "The KMS key of an encrypted DB instance cannot be changed after the instance is created."
+        },
+        {
+          "id": "b",
+          "text": "Copy a manual snapshot with the new key, then restore from it",
+          "correct": true,
+          "rationale": "A snapshot copy can be encrypted with a different KMS key, and a DB instance restored from it uses that key."
+        },
+        {
+          "id": "c",
+          "text": "Turn on automatic rotation for the AWS managed key for RDS",
+          "correct": false,
+          "rationale": "Rotation of AWS managed keys is fixed by AWS, and rotation never changes which key protects the data."
+        },
+        {
+          "id": "d",
+          "text": "Use a blue/green deployment whose green side uses the new key",
+          "correct": true,
+          "rationale": "RDS blue/green deployments can create a green environment encrypted with a different KMS key from the blue one."
+        },
+        {
+          "id": "e",
+          "text": "Turn on default EBS encryption with the key in the Region",
+          "correct": false,
+          "rationale": "Default EBS encryption affects new EBS volumes. It does not change the key of an existing RDS DB instance."
+        }
+      ],
+      "explanation": "Amazon RDS chooses its KMS key when you create an encrypted DB instance, and that key cannot be changed afterwards. To move to a different key, copy a manual snapshot and choose the new key during the copy, then restore a new DB instance from the copy. Alternatively, an RDS blue/green deployment can build a green environment encrypted with a different key and then switch over. Both paths are also how you encrypt a previously unencrypted database. Plan key choices before creating encrypted databases to avoid this migration.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
+          "title": "Encrypting Amazon RDS resources - Amazon Relational Database Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html",
+          "title": "Rotate AWS KMS keys - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "A company has an encrypted Amazon RDS for MySQL DB instance in us-east-1 that uses a customer managed KMS key. For disaster recovery, it wants an encrypted cross-Region read replica in eu-west-1. What must the solutions architect specify when creating the read replica?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The ARN of the us-east-1 key that encrypts the source",
+          "correct": false,
+          "rationale": "KMS keys are specific to their Region, so a key in us-east-1 cannot encrypt a replica in eu-west-1."
+        },
+        {
+          "id": "b",
+          "text": "An imported copy of the us-east-1 key policy document",
+          "correct": false,
+          "rationale": "Key policies are Regional and only control the key they are attached to. Copying a policy does not create a usable key."
+        },
+        {
+          "id": "c",
+          "text": "No key, because cross-Region replicas are unencrypted",
+          "correct": false,
+          "rationale": "An encrypted source cannot have an unencrypted read replica; the replica is encrypted too."
+        },
+        {
+          "id": "d",
+          "text": "A KMS key that exists in the eu-west-1 Region",
+          "correct": true,
+          "rationale": "For a read replica in a different Region, you must specify a KMS key in the destination Region."
+        }
+      ],
+      "explanation": "AWS KMS keys are Regional resources. When Amazon RDS encrypts a read replica in the same Region as its source, it uses the same KMS key. When the replica is in another Region, the source key cannot be used there, so you specify a KMS key that exists in the destination Region, for example with the KmsKeyId parameter. The same rule applies when you copy an encrypted snapshot across Regions. An encrypted DB instance cannot have an unencrypted replica, and an unencrypted instance cannot have an encrypted replica.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
+          "title": "Encrypting Amazon RDS resources - Amazon Relational Database Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html",
+          "title": "Key policies in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0028",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A company with hundreds of Amazon S3 buckets across its AWS Organizations organization wants to see what percentage of its stored bytes are encrypted, as part of organization-wide visibility into storage usage and activity. Which feature provides this view?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon S3 Storage Lens",
+          "correct": true,
+          "rationale": "S3 Storage Lens offers organization-wide storage analytics, including metrics for the percentage of encrypted bytes."
+        },
+        {
+          "id": "b",
+          "text": "S3 Object Lock",
+          "correct": false,
+          "rationale": "Object Lock stores object versions as WORM. It provides no analytics about encryption coverage."
+        },
+        {
+          "id": "c",
+          "text": "S3 Lifecycle configuration",
+          "correct": false,
+          "rationale": "Lifecycle rules transition and expire objects. They do not measure how much storage is encrypted."
+        },
+        {
+          "id": "d",
+          "text": "S3 Replication Time Control",
+          "correct": false,
+          "rationale": "S3 RTC gives replication an SLA-backed time frame. It does not report on encryption across storage."
+        }
+      ],
+      "explanation": "Amazon S3 Storage Lens is a cloud-storage analytics feature that gives organization-wide visibility into object storage usage and activity. Among its metrics is the share of storage bytes that are encrypted, which helps confirm that encryption policies are applied everywhere. Since January 2023 every new object is encrypted with at least SSE-S3, but older objects may not be, so measuring coverage still matters. The other S3 features listed control replication, retention and storage classes rather than reporting on encryption.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html",
+          "title": "Protecting data with encryption - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0029",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "An administrator accidentally disabled the customer managed KMS key that encrypts a single-AZ Amazon RDS DB instance with automated backups and no read replicas. A few hours later the instance is stopped in the inaccessible-encryption-credentials-recoverable state. How can the team restore service with no data loss and the LEAST effort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Restore the most recent automated backup to a new instance",
+          "correct": false,
+          "rationale": "Restoring from a backup creates a new instance and can lose writes made after that backup."
+        },
+        {
+          "id": "b",
+          "text": "Enable the KMS key again, then start the DB instance",
+          "correct": true,
+          "rationale": "In the recoverable state, re-enabling the key and starting the instance recovers the existing database in place."
+        },
+        {
+          "id": "c",
+          "text": "Create a new KMS key and import it into the stopped instance",
+          "correct": false,
+          "rationale": "The key of an encrypted DB instance cannot be changed, so a new key cannot unlock this instance."
+        },
+        {
+          "id": "d",
+          "text": "Modify the instance to use the AWS managed key for RDS",
+          "correct": false,
+          "rationale": "RDS does not let you switch the KMS key of an existing encrypted instance."
+        }
+      ],
+      "explanation": "Amazon RDS needs continuous access to the KMS key of an encrypted DB instance. If the key is disabled, an instance that can be stopped and has backups enabled moves to the inaccessible-encryption-credentials-recoverable state and stays stopped for seven days. During that window you recover by enabling the key and starting the instance, which keeps all its data. If nothing is done within seven days, or the instance cannot stop, it moves to a terminal state and can only be restored from a snapshot or backup. Guard key state changes carefully.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
+          "title": "Encrypting Amazon RDS resources - Amazon Relational Database Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0030",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A SaaS company gives each customer a subdomain such as tenant1.example.com, all served over HTTPS by one Application Load Balancer. New tenants are added every week. The team wants one certificate that covers every current and future tenant subdomain. What should it request in AWS Certificate Manager?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A separate public certificate for each tenant name",
+          "correct": false,
+          "rationale": "Separate certificates work but must be requested for every new tenant, which the team wants to avoid."
+        },
+        {
+          "id": "b",
+          "text": "A wildcard public certificate for *.example.com",
+          "correct": true,
+          "rationale": "An ACM wildcard certificate protects an unlimited number of subdomains, so new tenants are covered automatically."
+        },
+        {
+          "id": "c",
+          "text": "A public certificate for the apex example.com only",
+          "correct": false,
+          "rationale": "A certificate for example.com alone does not cover names such as tenant1.example.com."
+        },
+        {
+          "id": "d",
+          "text": "A KMS key that the load balancer uses for HTTPS",
+          "correct": false,
+          "rationale": "KMS keys encrypt data at rest. TLS on a load balancer needs an X.509 certificate, not a KMS key."
+        }
+      ],
+      "explanation": "AWS Certificate Manager issues public and private SSL/TLS certificates for integrated services such as Elastic Load Balancing and Amazon CloudFront. A certificate can cover one domain name, several specific names, wildcard names or a mix of these. An ACM wildcard certificate, such as *.example.com, protects an unlimited number of subdomains at that level, which suits multi-tenant designs where names are added often. Public ACM certificates cost nothing extra, and ACM handles renewal for certificates it issues.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+          "title": "What is AWS Certificate Manager? - AWS Certificate Manager"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0031",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company runs an unencrypted Amazon RDS for MariaDB DB instance in us-west-2 and plans a cross-Region read replica in us-east-1. The security team asks whether replication traffic between the two Regions will be protected in transit. What should the solutions architect tell them?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replication traffic is encrypted only if the source is encrypted",
+          "correct": false,
+          "rationale": "RDS encrypts data in transit to read replicas for both encrypted and unencrypted DB instances."
+        },
+        {
+          "id": "b",
+          "text": "Traffic is encrypted only if a site-to-site VPN links the Regions",
+          "correct": false,
+          "rationale": "No VPN is needed; RDS already encrypts replication traffic between the source and its replicas."
+        },
+        {
+          "id": "c",
+          "text": "RDS encrypts data in transit to the replica, even across Regions",
+          "correct": true,
+          "rationale": "RDS encrypts data in transit between the source and its read replicas, including across Regions, whether or not storage is encrypted."
+        },
+        {
+          "id": "d",
+          "text": "Traffic is encrypted only after an ACM certificate is attached",
+          "correct": false,
+          "rationale": "ACM certificates are not attached to RDS replication, and replication traffic is already encrypted."
+        }
+      ],
+      "explanation": "Encryption at rest and encryption in transit are separate controls. For Amazon RDS read replicas, data that moves between the source DB instance and its replicas is encrypted in transit, even when the replica is in another Region, and this is true for both encrypted and unencrypted DB instances. Encryption at rest, by contrast, must be chosen when the instance is created, and an unencrypted source cannot have an encrypted replica. Clients connecting to the database should still use TLS for their own connections.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
+          "title": "Encrypting Amazon RDS resources - Amazon Relational Database Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0032",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A company connects VPCs in eu-west-1 and ap-southeast-1 with inter-Region VPC peering. An auditor asks whether the traffic between the Regions is encrypted, or whether the company must add its own encryption layer to meet the requirement. What is accurate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Traffic is bulk-encrypted automatically when it exits a Region",
+          "correct": true,
+          "rationale": "Cross-Region traffic over VPC peering and Transit Gateway peering is automatically bulk-encrypted when it leaves a Region."
+        },
+        {
+          "id": "b",
+          "text": "Traffic is encrypted only when an IPsec VPN runs over the peering",
+          "correct": false,
+          "rationale": "No VPN is required; AWS already encrypts cross-Region peering traffic."
+        },
+        {
+          "id": "c",
+          "text": "Traffic is encrypted only if both VPCs use dedicated tenancy",
+          "correct": false,
+          "rationale": "Instance tenancy has no effect on the encryption of cross-Region peering traffic."
+        },
+        {
+          "id": "d",
+          "text": "Traffic is encrypted only after a KMS key is set on the peering",
+          "correct": false,
+          "rationale": "VPC peering connections have no KMS key setting, and the traffic is encrypted without one."
+        }
+      ],
+      "explanation": "AWS encrypts data in transit at several layers. All data flowing across AWS Regions over the AWS global network is encrypted at the physical layer before it leaves AWS secured facilities, and traffic between Availability Zones is encrypted too. In addition, cross-Region traffic over Amazon VPC peering and AWS Transit Gateway peering is automatically bulk-encrypted when it exits a Region. Application-level TLS adds protection end to end, but the network path between Regions is already encrypted without any customer configuration.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
+          "title": "Encrypting Amazon RDS resources - Amazon Relational Database Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0033",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "A company uploads financial reports from its office to Amazon S3. The security team must make sure the report contents are protected while they travel over the network to S3. Which approaches protect the data in transit?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Send requests to S3 over HTTPS, which uses TLS",
+          "correct": true,
+          "rationale": "SSL/TLS encrypts the connection, so the data is protected while it travels to and from S3."
+        },
+        {
+          "id": "b",
+          "text": "Set the bucket default encryption to SSE-KMS",
+          "correct": false,
+          "rationale": "Server-side encryption protects data at rest after S3 receives it, not on the network."
+        },
+        {
+          "id": "c",
+          "text": "Enable S3 Object Lock in compliance mode",
+          "correct": false,
+          "rationale": "Object Lock prevents deletion and overwrites. It does not encrypt data on the wire."
+        },
+        {
+          "id": "d",
+          "text": "Encrypt each report on the client before upload",
+          "correct": true,
+          "rationale": "Client-side encryption means the data is already encrypted when it leaves the office and while it is in transit."
+        },
+        {
+          "id": "e",
+          "text": "Add an S3 Lifecycle rule that archives the reports",
+          "correct": false,
+          "rationale": "Lifecycle rules move or expire stored objects. They have no effect on network transfers."
+        }
+      ],
+      "explanation": "Amazon S3 data protection covers two states. In transit, data is protected with SSL/TLS on the connection or by encrypting it on the client before it is sent. At rest, S3 server-side encryption (SSE-S3 by default, or SSE-KMS, DSSE-KMS or SSE-C) protects data on disk, and client-side encryption keeps it encrypted there too. Features such as Object Lock and Lifecycle govern retention and storage class, not confidentiality. Read each requirement carefully: \"in transit\" and \"at rest\" point to different controls.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html",
+          "title": "Protecting data with encryption - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0034",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A team serves private files from an Amazon S3 bucket through a CloudFront distribution that uses origin access control (OAC). The objects are encrypted with SSE-KMS using a customer managed key. Requests through CloudFront return AccessDenied. Which changes are needed for CloudFront to serve the files?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A bucket policy allowing the CloudFront service principal",
+          "correct": true,
+          "rationale": "With OAC, the bucket policy must allow the CloudFront service principal, scoped to the distribution with a condition."
+        },
+        {
+          "id": "b",
+          "text": "A switch from OAC to a legacy origin access identity for the origin",
+          "correct": false,
+          "rationale": "OAI does not support SSE-KMS objects without extra workarounds; OAC is the recommended choice."
+        },
+        {
+          "id": "c",
+          "text": "A KMS key policy statement that lets the distribution use the key",
+          "correct": true,
+          "rationale": "For SSE-KMS objects, the CloudFront distribution needs permission in the KMS key policy to use the key."
+        },
+        {
+          "id": "d",
+          "text": "A change of the origin to the S3 static website endpoint",
+          "correct": false,
+          "rationale": "A website endpoint must be a custom origin and cannot use OAC, so access could not be restricted this way."
+        },
+        {
+          "id": "e",
+          "text": "An IAM user with access keys stored in the CloudFront distribution",
+          "correct": false,
+          "rationale": "CloudFront does not sign origin requests with IAM user access keys; OAC uses the CloudFront service principal."
+        }
+      ],
+      "explanation": "Origin access control lets CloudFront send authenticated requests to an S3 origin so that the bucket can stay private. Two permissions are involved. The S3 bucket policy must allow the CloudFront service principal, with a condition that limits access to the specific distribution. If objects use SSE-KMS, the KMS key policy must also allow that distribution to use the key, because S3 cannot decrypt for a caller that the key does not trust. OAC supports SSE-KMS, while the legacy OAI does not without workarounds.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html",
+          "title": "Restrict access to an Amazon S3 origin - Amazon CloudFront"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html",
+          "title": "Key policies in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0035",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A company must share a manual snapshot of an encrypted Amazon RDS DB instance with a separate audit account so auditors can restore it. The snapshot is encrypted with the default AWS managed key for Amazon RDS. Which approach meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Share the snapshot directly with the audit account ID in RDS",
+          "correct": false,
+          "rationale": "You cannot share a snapshot that is encrypted with the AWS managed key of the sharing account."
+        },
+        {
+          "id": "b",
+          "text": "Allow kms:Decrypt on the AWS managed key in an audit account role",
+          "correct": false,
+          "rationale": "An IAM policy in another account does not make a snapshot under the AWS managed key shareable."
+        },
+        {
+          "id": "c",
+          "text": "Copy it with a customer managed key shared with auditors, then share it",
+          "correct": true,
+          "rationale": "A copy can use a different key; with a customer managed key shared through its key policy, the snapshot can be shared."
+        },
+        {
+          "id": "d",
+          "text": "Copy the snapshot with encryption turned off, then share that copy instead",
+          "correct": false,
+          "rationale": "RDS cannot remove encryption from an encrypted snapshot, so an unencrypted copy is not possible."
+        }
+      ],
+      "explanation": "Sharing encrypted Amazon RDS snapshots across accounts depends on the KMS key. A snapshot encrypted with the AWS managed key for RDS cannot be shared, because that key cannot be shared with other accounts. Instead, copy the snapshot and choose a customer managed key during the copy, add the other account to that key policy so it can use the key, and then share the copied snapshot. Encryption cannot be removed from an encrypted snapshot. Choosing a customer managed key at creation time avoids this extra copy step later.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
+          "title": "Encrypting Amazon RDS resources - Amazon Relational Database Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html",
+          "title": "Key policies in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0036",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A database administrator created an encrypted Amazon RDS DB instance using a customer managed KMS key. The administrator later moves to another team, and the security team removes all of that person's permissions on the key. What happens to the running DB instance?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The instance keeps running because RDS uses its own grant",
+          "correct": true,
+          "rationale": "RDS creates a grant on the key when the instance is created and uses it for the instance's whole lifetime."
+        },
+        {
+          "id": "b",
+          "text": "The instance stops until another principal reauthorizes it",
+          "correct": false,
+          "rationale": "RDS does not depend on the creator's ongoing permissions, so no reauthorization is needed."
+        },
+        {
+          "id": "c",
+          "text": "The instance switches to the AWS managed key for Amazon RDS",
+          "correct": false,
+          "rationale": "An RDS instance never changes its KMS key on its own; the key is fixed at creation."
+        },
+        {
+          "id": "d",
+          "text": "The instance becomes read-only until the key is rotated again",
+          "correct": false,
+          "rationale": "Key rotation and creator permissions do not make an RDS instance read-only."
+        }
+      ],
+      "explanation": "When you create an encrypted Amazon RDS DB instance, RDS checks that the calling principal can use the KMS key and then creates a grant on that key, which it uses for the entire lifetime of the instance. Removing the original caller's access afterwards does not affect the running database. Disabling the key itself is different: it affects every DB instance encrypted with that key. Grants, key policies and IAM policies are the three ways AWS KMS allows access, and services often rely on grants for long-running access.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
+          "title": "Encrypting Amazon RDS resources - Amazon Relational Database Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html",
+          "title": "Key policies in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0037",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A customer managed KMS key still uses its default key policy. The security team wants to give an application role permission to decrypt with the key by using the same IAM tooling it uses for every other permission, without changing the key policy. What should the team do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attach an IAM policy to the role that allows kms:Decrypt",
+          "correct": true,
+          "rationale": "The default key policy enables IAM policies, so an IAM policy on the role can grant use of the key."
+        },
+        {
+          "id": "b",
+          "text": "Add kms:Decrypt to the S3 bucket policy for the role",
+          "correct": false,
+          "rationale": "A bucket policy controls access to S3 resources, not to a KMS key."
+        },
+        {
+          "id": "c",
+          "text": "Attach a service control policy to the account that allows kms:Decrypt",
+          "correct": false,
+          "rationale": "SCPs set maximum permissions for accounts. They never grant permissions to a principal."
+        },
+        {
+          "id": "d",
+          "text": "Add an inbound rule for the role to a security group",
+          "correct": false,
+          "rationale": "Security groups filter network traffic and cannot grant API permissions on KMS keys."
+        }
+      ],
+      "explanation": "A key policy is the primary way to control access to a KMS key, and every key must have one. IAM policies can grant access to a key only when the key policy allows it. The default key policy contains a statement that gives the AWS account access and enables IAM policies, so with the default policy you can manage key permissions through IAM like any other permission. If a custom key policy omits that statement, IAM policies that allow access have no effect and you must change the key policy instead.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html",
+          "title": "Key policies in AWS KMS - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0038",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A partner shares an encrypted Amazon RDS snapshot, and its customer managed key, with a company's account. The company will run a production database from it and must not be affected if the partner later disables or deletes its key. What should the company do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Restore a DB instance directly from the shared snapshot",
+          "correct": false,
+          "rationale": "Without a different key, the new instance uses the partner's key, so disabling that key would affect it."
+        },
+        {
+          "id": "b",
+          "text": "Copy the snapshot with its own KMS key, then restore the copy",
+          "correct": true,
+          "rationale": "Specifying its own key during the copy removes any dependency on the partner's key."
+        },
+        {
+          "id": "c",
+          "text": "Ask the partner to grant permanent access in its key policy",
+          "correct": false,
+          "rationale": "A key policy grant does not stop the partner from disabling or deleting the key later."
+        },
+        {
+          "id": "d",
+          "text": "Restore directly and then turn on key rotation for the instance",
+          "correct": false,
+          "rationale": "Rotation keeps the same KMS key, so the instance would still depend on the partner's key."
+        }
+      ],
+      "explanation": "Amazon RDS encrypts a DB instance restored from a snapshot with the snapshot's key unless you choose another. In a cross-account case, the source account must share its KMS key for you to use the snapshot. If you restore without specifying a different key, your instance keeps using the source account's key. Revoking your access later does not affect a running instance, but disabling the key affects every instance that it encrypts. To avoid that dependency, specify your own key when you copy the snapshot, and restore from the copy.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
+          "title": "Encrypting Amazon RDS resources - Amazon Relational Database Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0039",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A trading firm replicates new objects from an Amazon S3 bucket in us-east-1 to a bucket in us-west-2. A contract now requires replication to finish within a predictable time that is backed by a service level agreement. Which feature should the firm add?",
+      "options": [
+        {
+          "id": "a",
+          "text": "S3 Batch Replication jobs on a schedule",
+          "correct": false,
+          "rationale": "Batch Replication is an on-demand job for existing objects, and the replication SLA does not apply to it."
+        },
+        {
+          "id": "b",
+          "text": "S3 Same-Region Replication to a new bucket",
+          "correct": false,
+          "rationale": "SRR copies within one Region, and on its own it provides no SLA-backed replication time."
+        },
+        {
+          "id": "c",
+          "text": "S3 Replication Time Control on the rule",
+          "correct": true,
+          "rationale": "S3 RTC replicates new objects within a predictable time frame that is backed by an SLA."
+        },
+        {
+          "id": "d",
+          "text": "S3 Lifecycle transitions to another class",
+          "correct": false,
+          "rationale": "Lifecycle rules change storage classes or expire objects. They do not replicate data."
+        }
+      ],
+      "explanation": "Live S3 replication, Cross-Region or Same-Region, copies new objects asynchronously, usually quickly but without a guaranteed time. S3 Replication Time Control adds a predictable replication time backed by a service level agreement, along with replication metrics, for workloads with compliance or business deadlines. RTC applies to live replication rules, not to S3 Batch Replication, which is an on-demand job for objects that existed before replication was set up or that failed to replicate.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+          "title": "Replicating objects within and across Regions - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0040",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A bank in Frankfurt must keep a second copy of customer documents in a separate AWS account. National law does not allow the data to leave Germany, and new documents must be copied automatically. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cross-Region Replication to a bucket in another EU Region",
+          "correct": false,
+          "rationale": "CRR copies data to a different Region, which would move the documents out of the country."
+        },
+        {
+          "id": "b",
+          "text": "S3 Lifecycle rules that transition data to S3 Glacier",
+          "correct": false,
+          "rationale": "Lifecycle transitions change the storage class of the same copy. They do not create a copy in another account."
+        },
+        {
+          "id": "c",
+          "text": "A weekly S3 Batch Operations copy job to the other account",
+          "correct": false,
+          "rationale": "A weekly job does not copy new documents automatically as they are written."
+        },
+        {
+          "id": "d",
+          "text": "Same-Region Replication to a bucket in another account",
+          "correct": true,
+          "rationale": "SRR automatically copies new objects to a bucket in the same Region, which can belong to a different account."
+        }
+      ],
+      "explanation": "S3 Same-Region Replication copies new objects automatically to a bucket in the same AWS Region. Common uses include aggregating logs, keeping production and test accounts in sync, and meeting data sovereignty laws that require multiple copies in separate accounts without letting data leave a country. Cross-Region Replication serves the opposite need, storing copies at greater distance in another Region. Both are live replication, which covers objects written after the rule exists; use S3 Batch Replication for objects that were already in the bucket.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+          "title": "Replicating objects within and across Regions - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0041",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A company replicates audit logs from many workload accounts into an S3 bucket owned by a central security account. The security team wants the replicas to be owned by the security account so that the workload accounts that wrote the originals cannot control access to the copies. What should be configured?",
+      "options": [
+        {
+          "id": "a",
+          "text": "S3 Replication Time Control on each replication rule",
+          "correct": false,
+          "rationale": "S3 RTC sets a replication time SLA. It does not change who owns the replicas."
+        },
+        {
+          "id": "b",
+          "text": "The owner override option in each replication rule",
+          "correct": true,
+          "rationale": "Owner override changes replica ownership to the account that owns the destination bucket."
+        },
+        {
+          "id": "c",
+          "text": "S3 Batch Replication for the objects in each account",
+          "correct": false,
+          "rationale": "Batch Replication copies existing objects on demand. It does not set replica ownership."
+        },
+        {
+          "id": "d",
+          "text": "S3 Object Lock governance mode on the source buckets",
+          "correct": false,
+          "rationale": "Object Lock on the sources protects the originals from deletion, not ownership of the copies."
+        }
+      ],
+      "explanation": "S3 replication can copy objects to buckets owned by the same account or by different accounts. By default a replica keeps the owner of the source object. The owner override option tells Amazon S3 to change replica ownership to the AWS account that owns the destination bucket, which lets a central account restrict access to its copies regardless of who wrote the originals. This pattern is common for log archives and security accounts. Replication also preserves metadata such as creation times and version IDs, so replicas stay identical to their sources.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html",
+          "title": "Replicating objects within and across Regions - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0042",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A company uses AWS Backup for Amazon EBS and Amazon EFS in its AWS Organizations workload accounts. Backups must be kept for 7 years at lower storage cost, and a copy of each backup must be kept in a central backup account. Which actions meet these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a lifecycle rule that moves backups to cold storage",
+          "correct": true,
+          "rationale": "AWS Backup lifecycle policies transition backups from warm storage to a low-cost cold storage tier on a schedule."
+        },
+        {
+          "id": "b",
+          "text": "Add an S3 Lifecycle rule to the buckets holding the backups",
+          "correct": false,
+          "rationale": "AWS Backup stores backups in backup vaults, so S3 Lifecycle rules do not manage them."
+        },
+        {
+          "id": "c",
+          "text": "Add a cross-account copy to the central account in the plan",
+          "correct": true,
+          "rationale": "AWS Backup can copy backups to other accounts in the organization as part of a backup plan."
+        },
+        {
+          "id": "d",
+          "text": "Set up an AWS Config aggregator in the central account",
+          "correct": false,
+          "rationale": "An aggregator gathers configuration and compliance data. It does not copy backups."
+        },
+        {
+          "id": "e",
+          "text": "Turn on S3 Replication Time Control in each workload account",
+          "correct": false,
+          "rationale": "S3 RTC applies to S3 replication rules, not to AWS Backup recovery points."
+        }
+      ],
+      "explanation": "AWS Backup backup plans define schedules, retention, lifecycle and copies. Lifecycle settings move backups from warm storage to a cold storage tier to reduce cost for long retention, for resource types that support it. Within an AWS Organizations organization, AWS Backup can copy backups to other accounts, so workloads can \"fan in\" copies to a central repository account, and it can also copy to other Regions. Backup policies can apply plans across accounts. These features replace per-service scripts with one central data protection policy.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+          "title": "What is AWS Backup? - AWS Backup"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0043",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 5,
+      "stem": "A company is creating a CloudFront distribution in front of an S3 bucket in an opt-in Region launched in 2023. The objects use SSE-KMS, and users must only reach them through CloudFront, never by S3 URLs. Which configuration meets these requirements with the LEAST extra work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An origin access identity with a bucket policy that allows that identity",
+          "correct": false,
+          "rationale": "OAI does not support SSE-KMS or opt-in Regions launched after December 2022 without workarounds."
+        },
+        {
+          "id": "b",
+          "text": "The S3 website endpoint as a custom origin with public reads",
+          "correct": false,
+          "rationale": "Public reads let users bypass CloudFront, and a website endpoint cannot use OAC."
+        },
+        {
+          "id": "c",
+          "text": "Presigned URLs that the application generates for each file",
+          "correct": false,
+          "rationale": "Presigned URLs give direct S3 access, which the company wants to prevent."
+        },
+        {
+          "id": "d",
+          "text": "Origin access control with a bucket and key policy for CloudFront",
+          "correct": true,
+          "rationale": "OAC works in every Region and supports SSE-KMS, so the bucket can stay private behind CloudFront."
+        }
+      ],
+      "explanation": "CloudFront can send authenticated requests to an S3 origin with origin access control (OAC) or the legacy origin access identity (OAI). AWS recommends OAC because it supports all S3 buckets in all Regions, including opt-in Regions launched after December 2022, server-side encryption with AWS KMS, and dynamic PUT and DELETE requests. OAI lacks these or needs workarounds. With OAC, the bucket policy allows the CloudFront service principal for the distribution, and the KMS key policy allows the distribution to use the key. Website endpoints cannot use OAC.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html",
+          "title": "Restrict access to an Amazon S3 origin - Amazon CloudFront"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0044",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "An S3 bucket has versioning and Object Lock, and a report object is under a compliance-mode retention period. A user with full S3 permissions sends a DELETE for the key with no version ID, then a DELETE that names the locked version ID. What are the results?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The first request adds a delete marker as the current version",
+          "correct": true,
+          "rationale": "A simple DELETE succeeds by inserting a delete marker; the locked version itself is untouched."
+        },
+        {
+          "id": "b",
+          "text": "The first request permanently removes the locked object version",
+          "correct": false,
+          "rationale": "A request without a version ID never removes a version; it only adds a delete marker."
+        },
+        {
+          "id": "c",
+          "text": "The second request is refused with an Access Denied error",
+          "correct": true,
+          "rationale": "A permanent delete of a version under retention returns 403 Access Denied."
+        },
+        {
+          "id": "d",
+          "text": "The second request succeeds because the user has full permissions",
+          "correct": false,
+          "rationale": "In compliance mode no user, even with full permissions or as root, can delete the version."
+        },
+        {
+          "id": "e",
+          "text": "Both requests shorten the retention period to the current date",
+          "correct": false,
+          "rationale": "Delete requests never change retention, and compliance retention cannot be shortened."
+        }
+      ],
+      "explanation": "S3 Object Lock protects individual object versions, so it works only with versioning. A simple DELETE, without a version ID, returns 200 OK and inserts a delete marker that becomes the current version; the protected version is still stored. A permanent DELETE that names a version ID under a retention period or legal hold returns 403 Access Denied. In compliance mode nobody, including the root user, can delete the version or shorten its retention. Retention can also be set as a bucket default, so every new version is locked automatically.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+          "title": "Locking objects with Object Lock - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0045",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "An S3 bucket has a Lifecycle rule that expires objects 90 days after creation. To stop all deletions during an investigation, an engineer adds a bucket policy that denies every action to every principal. Objects older than 90 days keep disappearing. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The bucket policy takes up to 90 days to start applying",
+          "correct": false,
+          "rationale": "Bucket policy changes are not delayed for 90 days; the real issue is that policies do not affect Lifecycle."
+        },
+        {
+          "id": "b",
+          "text": "A bucket policy cannot prevent Lifecycle rule deletions",
+          "correct": true,
+          "rationale": "For general purpose buckets, S3 Lifecycle still expires and transitions objects even if a bucket policy denies all actions."
+        },
+        {
+          "id": "c",
+          "text": "Lifecycle rules apply only to objects added after the policy",
+          "correct": false,
+          "rationale": "Lifecycle rules apply to existing objects and to objects added later."
+        },
+        {
+          "id": "d",
+          "text": "The deny must also be added to the IAM roles of all users",
+          "correct": false,
+          "rationale": "Lifecycle actions are performed by S3 itself, so IAM denies on users would not stop them either."
+        }
+      ],
+      "explanation": "S3 Lifecycle rules run as actions that Amazon S3 performs on your behalf. For general purpose buckets, a bucket policy cannot prevent deletions or transitions made by a Lifecycle rule; even a policy that denies all actions to all principals leaves the Lifecycle configuration working. Rules apply to existing objects as well as new ones. To pause expirations, disable or change the Lifecycle rule. To guarantee that objects cannot be deleted, use S3 Object Lock retention or legal holds.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html",
+          "title": "Managing the lifecycle of objects - Amazon Simple Storage Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+          "title": "Locking objects with Object Lock - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0046",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A company keeps AWS Backup recovery points in one backup vault. Only the backup administrator role may delete recovery points, for planned cleanup at any time; every other principal, including other administrators, must be blocked from deleting them. Which control meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An AWS Config rule that reports deleted recovery points",
+          "correct": false,
+          "rationale": "A Config rule detects changes after the fact and does not block deletions."
+        },
+        {
+          "id": "b",
+          "text": "Automatic rotation on the KMS key that encrypts the vault",
+          "correct": false,
+          "rationale": "Key rotation changes key material and has no effect on who can delete recovery points."
+        },
+        {
+          "id": "c",
+          "text": "S3 Object Lock legal holds placed on each of the backup recovery points",
+          "correct": false,
+          "rationale": "Recovery points in a backup vault are not S3 objects that you manage, so S3 Object Lock does not apply."
+        },
+        {
+          "id": "d",
+          "text": "A backup vault access policy that limits deletion to that role",
+          "correct": true,
+          "rationale": "Vault access policies define who can access backups in the vault and what actions they can take."
+        }
+      ],
+      "explanation": "AWS Backup stores backups in backup vaults, which separate them from their source resources and keep them according to the plan even if the source is deleted. Each vault supports encryption and a resource-based access policy that defines who can access its backups and what actions they can take, such as allowing deletion only for a specific role. AWS Backup Vault Lock goes further and enforces WORM so that no one can delete backups or shorten retention, which suits immutability requirements but not a need for an administrator to delete at any time.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+          "title": "What is AWS Backup? - AWS Backup"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0047",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 5,
+      "stem": "An insurer stores claim files in S3 with Object Lock. Each file must stay protected while the claim is open, for an unknown time, and then for exactly 5 more years after the claim closes. Releasing one hold when a claim closes must start the 5-year clock. What should be configured?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A legal hold that is removed when each claim closes",
+          "correct": false,
+          "rationale": "Removing a legal hold leaves no protection afterwards, so the 5-year period would not be enforced."
+        },
+        {
+          "id": "b",
+          "text": "A fixed 5-year retention period set when files are uploaded",
+          "correct": false,
+          "rationale": "A fixed period starts from upload, so protection could end while the claim is still open."
+        },
+        {
+          "id": "c",
+          "text": "Variable retention with an event hold and a 5-year duration",
+          "correct": true,
+          "rationale": "With variable retention, S3 sets the retain-until date to the hold release time plus the duration."
+        },
+        {
+          "id": "d",
+          "text": "A Lifecycle rule that expires files 5 years after creation",
+          "correct": false,
+          "rationale": "Lifecycle rules count from object creation, and expiration does not prevent deletion."
+        }
+      ],
+      "explanation": "S3 Object Lock retention can be fixed or variable. Fixed retention sets a retain-until date when you apply it. Variable retention defers that date: you turn on an event hold with a duration, the object stays protected while the hold is on, and when you release it Amazon S3 sets the retain-until date to the release time plus the duration. This fits retention that starts on a future business event, such as claim resolution or account closure. A legal hold has no expiry and gives no protection once removed.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+          "title": "Locking objects with Object Lock - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0048",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "An application on Amazon EC2 uses its instance profile role to generate S3 presigned URLs for customers, with the SDK expiration set to 7 days. Customers report that links stop working after a few hours. What is the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The URL expires when the role session credentials expire",
+          "correct": true,
+          "rationale": "A presigned URL signed with temporary credentials stops working when those credentials expire, even if a later time was set."
+        },
+        {
+          "id": "b",
+          "text": "Presigned URLs from the SDK are limited to 12 hours",
+          "correct": false,
+          "rationale": "The 12-hour limit applies to URLs created in the S3 console; SDKs allow up to 7 days."
+        },
+        {
+          "id": "c",
+          "text": "S3 Lifecycle rules remove objects reached through presigned URLs",
+          "correct": false,
+          "rationale": "Lifecycle rules act on object age and class, not on how objects are accessed."
+        },
+        {
+          "id": "d",
+          "text": "The bucket default encryption invalidates URLs after one hour",
+          "correct": false,
+          "rationale": "Default encryption protects data at rest and does not affect presigned URL lifetime."
+        }
+      ],
+      "explanation": "A presigned URL grants time-limited access to an S3 object using the credentials of the principal that signed it. Its lifetime is the shorter of the expiration you set and the life of those credentials. With temporary credentials, such as an EC2 instance role session, the URL expires when the session credentials expire, even if you asked for 7 days. URLs created in the S3 console can last up to 12 hours, and those from the CLI or SDKs up to 7 days. A URL also stops working if its signing credentials are revoked.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html",
+          "title": "Download and upload objects with presigned URLs - Amazon Simple Storage Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0049",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A bank uses a symmetric customer managed KMS key with imported key material (EXTERNAL origin). Its auditors require new key material now, and applications must keep using the same key ID. Which approach meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable automatic rotation with a 90-day rotation period",
+          "correct": false,
+          "rationale": "Automatic rotation is supported only for keys whose material AWS KMS generated, not for imported material."
+        },
+        {
+          "id": "b",
+          "text": "Ask AWS to rotate it as it rotates AWS managed keys each year",
+          "correct": false,
+          "rationale": "AWS rotates only AWS managed keys automatically; this is a customer managed key."
+        },
+        {
+          "id": "c",
+          "text": "Create a new KMS key and point the existing alias at it",
+          "correct": false,
+          "rationale": "Manual rotation gives the applications a different key ID, which breaks the requirement."
+        },
+        {
+          "id": "d",
+          "text": "Import new key material, then perform on-demand rotation",
+          "correct": true,
+          "rationale": "On-demand rotation supports symmetric keys with imported material and keeps the same key ID."
+        }
+      ],
+      "explanation": "AWS KMS supports three kinds of rotation. Automatic rotation runs on a rotation period and works only for symmetric keys with AWS KMS generated material. On-demand rotation starts immediately and works for symmetric keys with AWS KMS generated material and for symmetric keys with imported material, where you import the new material first. Manual rotation, creating a new key and updating aliases or applications, is for asymmetric, HMAC and custom key store keys and changes the key ID. Rotation never re-encrypts existing data; old ciphertext still decrypts.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html",
+          "title": "Rotate AWS KMS keys - AWS Key Management Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0050",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 3,
+      "objective": 6,
+      "stem": "A company is reviewing which of its certificates AWS Certificate Manager will handle through ACM managed renewal, so it can plan manual work for the rest. Which certificates are eligible for ACM managed renewal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An ACM public certificate in use on an Application Load Balancer",
+          "correct": true,
+          "rationale": "Amazon-issued certificates associated with an integrated service such as Elastic Load Balancing are eligible."
+        },
+        {
+          "id": "b",
+          "text": "A third-party certificate that the team imported into ACM",
+          "correct": false,
+          "rationale": "Imported certificates are not eligible for managed renewal; the team must import a new certificate."
+        },
+        {
+          "id": "c",
+          "text": "An ACM public certificate that was exported after it was issued",
+          "correct": true,
+          "rationale": "A certificate exported since it was issued or last renewed is eligible for managed renewal."
+        },
+        {
+          "id": "d",
+          "text": "An ACM certificate that expired before anyone noticed it",
+          "correct": false,
+          "rationale": "Certificates that have already expired are not eligible for managed renewal."
+        },
+        {
+          "id": "e",
+          "text": "A private certificate requested in the ACM console and used by a service",
+          "correct": true,
+          "rationale": "Private certificates issued through ACM and associated with a service or exported are eligible."
+        },
+        {
+          "id": "f",
+          "text": "A private certificate issued with the AWS Private CA IssueCertificate API",
+          "correct": false,
+          "rationale": "Certificates issued directly through the AWS Private CA IssueCertificate API are not eligible."
+        }
+      ],
+      "explanation": "ACM provides managed renewal for the SSL/TLS certificates it issues, public and private. With DNS validation, ACM renews automatically; with email validation, it sends notices as expiry approaches. A certificate is eligible when it is associated with an integrated service such as Elastic Load Balancing or CloudFront, or has been exported. Imported certificates, already expired certificates and private certificates issued directly through the AWS Private CA IssueCertificate API are not eligible. A renewed certificate keeps its ARN, and each Regional copy is renewed separately.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html",
+          "title": "Managed certificate renewal in AWS Certificate Manager - AWS Certificate Manager"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+          "title": "What is AWS Certificate Manager? - AWS Certificate Manager"
+        }
+      ]
+    }
+  ]
+}

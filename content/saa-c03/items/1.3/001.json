@@ -879,6 +879,216 @@
           "title": "Managed certificate renewal in AWS Certificate Manager - AWS Certificate Manager"
         }
       ]
+    },
+    {
+      "id": "saa-c03-1.3-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A healthcare company is moving patient data to AWS. Its compliance program requires the company to review and formally accept a specific agreement with AWS for every account in its AWS Organizations organization, and to track the status of that agreement. Which service should the compliance team use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Config",
+          "correct": false,
+          "rationale": "AWS Config records and evaluates resource configurations. It does not hold or accept legal agreements with AWS."
+        },
+        {
+          "id": "b",
+          "text": "AWS Backup Audit Manager",
+          "correct": false,
+          "rationale": "Backup Audit Manager reports on backup compliance controls. It has nothing to do with agreements between a customer and AWS."
+        },
+        {
+          "id": "c",
+          "text": "AWS Artifact",
+          "correct": true,
+          "rationale": "AWS Artifact lets you review, accept and track agreements with AWS for one account or for many accounts in an organization."
+        },
+        {
+          "id": "d",
+          "text": "AWS Key Management Service",
+          "correct": false,
+          "rationale": "AWS KMS creates and controls encryption keys. It does not manage compliance agreements."
+        }
+      ],
+      "explanation": "AWS Artifact has two sides. It offers on-demand downloads of AWS security and compliance documents, such as ISO, PCI and SOC reports, and it lets you review, accept and track the status of agreements with AWS. Agreements can be accepted for a single account or for multiple accounts in an AWS Organizations organization. Documents and agreements in AWS Artifact are free. Remember the shared responsibility split: Artifact proves what AWS does, while you remain responsible for showing that your own workloads are compliant, for example with AWS Config.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html",
+          "title": "What is AWS Artifact? - AWS Artifact"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A security team has chosen 15 AWS Config rules that together check its data protection standard. It wants to deploy those rules as one unit and monitor their compliance as a single entity in each account. Which AWS Config feature should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An AWS Config aggregator",
+          "correct": false,
+          "rationale": "An aggregator collects configuration and compliance data from many accounts and Regions. It does not package rules for deployment."
+        },
+        {
+          "id": "b",
+          "text": "An AWS Config remediation action",
+          "correct": false,
+          "rationale": "Remediation fixes resources that rules flag as noncompliant. It is not a way to group and deploy a set of rules."
+        },
+        {
+          "id": "c",
+          "text": "AWS Config advanced queries",
+          "correct": false,
+          "rationale": "Advanced queries search the current configuration state of resources. They do not deploy or group rules."
+        },
+        {
+          "id": "d",
+          "text": "An AWS Config conformance pack",
+          "correct": true,
+          "rationale": "A conformance pack is a collection of AWS Config rules that is deployed and monitored as a single entity."
+        }
+      ],
+      "explanation": "AWS Config rules evaluate recorded resources and flag those that break a condition. When a standard needs many rules, a conformance pack bundles them so they are deployed and monitored together as a single entity in an account. Other Config features solve different problems: remediation fixes noncompliant resources, an aggregator gathers configuration and compliance data from many accounts and Regions into one account and Region, and advanced queries search current configuration state. Exam questions often combine these, so match each feature to the verb in the requirement: deploy, fix, collect or query.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html",
+          "title": "What Is AWS Config? - AWS Config"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A company policy says every Amazon S3 bucket must have versioning turned on. Developers sometimes create buckets without it. The security team wants each noncompliant bucket detected as it is created and then fixed automatically, without writing a polling script. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An AWS Config rule with an automatic remediation action",
+          "correct": true,
+          "rationale": "Config rules evaluate resources continuously as they change, and remediation can automatically fix the buckets that the rule flags."
+        },
+        {
+          "id": "b",
+          "text": "A monthly AWS Artifact report for each of the accounts",
+          "correct": false,
+          "rationale": "Artifact reports describe the controls that AWS operates. They do not inspect or change your buckets."
+        },
+        {
+          "id": "c",
+          "text": "An AWS Config aggregator in the security tooling account",
+          "correct": false,
+          "rationale": "An aggregator only collects compliance data into one place. On its own it neither evaluates nor fixes buckets."
+        },
+        {
+          "id": "d",
+          "text": "An AWS Backup plan that includes all the S3 buckets",
+          "correct": false,
+          "rationale": "A backup plan protects bucket data with backups. It does not change bucket settings such as versioning."
+        }
+      ],
+      "explanation": "AWS Config continuously evaluates resources as they are created, changed or deleted, so there is no need to poll APIs. When a resource breaks a rule, Config marks it noncompliant and can send a notification. Adding a remediation action to the rule closes the loop by fixing the noncompliant resource automatically. This detect-and-correct pattern is the low-overhead way to enforce configuration standards such as versioning. Aggregators and conformance packs help at scale, but only remediation changes the resource, and AWS Artifact covers the AWS side of compliance rather than your resources.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html",
+          "title": "What Is AWS Config? - AWS Config"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0024",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "Auditors ask a company to show, over time, that its backups follow internal controls such as minimum backup frequency and retention. The company already uses AWS Backup and wants daily reports it can hand over as evidence. Which feature should it use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Artifact compliance reports",
+          "correct": false,
+          "rationale": "Artifact reports cover the controls that AWS runs in its own environment, not the backups that a customer configures."
+        },
+        {
+          "id": "b",
+          "text": "AWS Backup Audit Manager",
+          "correct": true,
+          "rationale": "Backup Audit Manager tracks backup activity against built-in or custom controls and produces daily compliance reports."
+        },
+        {
+          "id": "c",
+          "text": "AWS Backup Vault Lock",
+          "correct": false,
+          "rationale": "Vault Lock enforces WORM protection on backups. It does not report on whether backups meet controls."
+        },
+        {
+          "id": "d",
+          "text": "Amazon S3 Storage Lens",
+          "correct": false,
+          "rationale": "Storage Lens gives analytics about S3 storage usage and activity. It does not audit AWS Backup policies."
+        }
+      ],
+      "explanation": "AWS Backup Audit Manager simplifies governance of backups. It provides built-in, customizable controls, such as how often resources must be backed up and how long backups are kept, and it tracks backup activities and resources against those controls. It finds resources that are not yet compliant and generates daily reports that serve as evidence of compliance over time. Its findings can also flow into AWS Audit Manager. AWS Artifact, by contrast, supplies reports about AWS infrastructure, and Vault Lock protects backups rather than reporting on them.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+          "title": "What is AWS Backup? - AWS Backup"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.3-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "A government contractor stores sensitive files in Amazon S3. A new rule requires that objects be protected at rest by two independent layers of server-side encryption, with the keys managed in AWS KMS. Which encryption option meets this rule?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SSE-S3 with Amazon S3 managed keys",
+          "correct": false,
+          "rationale": "SSE-S3 is a single layer of encryption with keys that S3 manages, not keys in AWS KMS."
+        },
+        {
+          "id": "b",
+          "text": "SSE-KMS with a customer managed key",
+          "correct": false,
+          "rationale": "SSE-KMS uses KMS keys but applies a single layer of server-side encryption."
+        },
+        {
+          "id": "c",
+          "text": "DSSE-KMS with AWS KMS keys",
+          "correct": true,
+          "rationale": "Dual-layer server-side encryption with AWS KMS keys applies two layers of encryption to each object."
+        },
+        {
+          "id": "d",
+          "text": "SSE-C with customer-provided keys",
+          "correct": false,
+          "rationale": "SSE-C uses keys that the customer sends with each request, so the keys are not managed in AWS KMS."
+        }
+      ],
+      "explanation": "Amazon S3 offers several server-side encryption options. SSE-S3 is the default for every bucket and uses keys that S3 manages. SSE-KMS encrypts with AWS KMS keys, so key policies and CloudTrail give you control and auditing. DSSE-KMS, dual-layer server-side encryption with AWS KMS keys, applies two layers of encryption, which suits rules that demand multiple independent layers. SSE-C uses keys you provide with each request. You can request DSSE-KMS per upload or set it as the bucket default, just as with SSE-KMS.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html",
+          "title": "Protecting data with encryption - Amazon Simple Storage Service"
+        }
+      ]
     }
   ]
 }
