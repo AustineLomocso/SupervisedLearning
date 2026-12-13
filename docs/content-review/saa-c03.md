@@ -25,3 +25,14 @@ checked (HTTP 200, no redirect) and added before review.
 | saa-c03 4.2 | 20 | 0 | none needed | none | Elastic IP charges, Lambda memory sizing, scheduled scaling and T-family CPU credits left out (no reference page yet). |
 | saa-c03 4.3 | 20 | 0 | wording: 0014 | none | 0014 option e reworded to match RDS size flexibility (same instance class type). Added the Advanced DynamoDB backup page to support DynamoDB cold storage in 0004. Reviewer confirmed both on reference pages. |
 | saa-c03 4.4 | 20 | 0 | none needed | none | Added the NAT gateway pricing page to support 0002. Global Accelerator UDP support and Route 53 latency routing left out (no reference page yet). |
+
+## Growth to 50 per task
+
+Each task gained 30 questions (0021–0050), blind-solved from 0021 by a separate reviewer and
+checked against the Skill Builder practice exam (trigram similarity below 0.5).
+
+| Task | New questions | Disagreements | Fixed (key / wording / distractor) | Kept (reviewer wrong) | Notes |
+| ---- | ------------- | ------------- | ---------------------------------- | --------------------- | ----- |
+| saa-c03 1.1 | 30 | 0 | none needed | none | Reviewer confirmed 0022 (`aws login` for root CLI access), 0032 (Fargate task isolation) and 0033 (role-chaining session limit) on reference pages. 0042 (no cross-partition access) confirmed on the cross-account tutorial page. |
+| saa-c03 1.2 | 30 | 0 | wording: 0029 | none | 0029 option c now names the egress-only internet gateway in full. Writer reworded 0037b (0.60 similarity to a Skill Builder option). Bastion hosts and interface endpoint pricing left out (no reference page yet). |
+| saa-c03 1.3 | 30 | 0 | none needed | none | Reviewer confirmed 0026 (RDS blue/green with a new KMS key), 0047 (S3 Object Lock event holds) and 0050 (ACM managed renewal eligibility) on reference pages. |

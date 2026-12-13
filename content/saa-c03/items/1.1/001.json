@@ -919,6 +919,230 @@
           "title": "What is AWS Directory Service? - AWS Directory Service"
         }
       ]
+    },
+    {
+      "id": "saa-c03-1.1-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A company keeps a single hardware TOTP token for its root user in the office. The security team worries that losing the token would force an account recovery procedure. What should the team do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create root user access keys to use if the token is ever lost",
+          "correct": false,
+          "rationale": "AWS recommends never creating root access keys, because they give full, long-term access to the account."
+        },
+        {
+          "id": "b",
+          "text": "Have an IAM administrator type a code from their own token at root sign-in",
+          "correct": false,
+          "rationale": "Each MFA device is unique to its identity, and a user can't authenticate with a code from another identity's token."
+        },
+        {
+          "id": "c",
+          "text": "Turn off MFA for the root user and set a longer, stronger password",
+          "correct": false,
+          "rationale": "MFA is required for the root user of every account type, and a password alone is weaker protection."
+        },
+        {
+          "id": "d",
+          "text": "Register a second MFA device for the root user and keep it in a safe",
+          "correct": true,
+          "rationale": "The root user can register up to eight MFA devices, and any remaining device can be used to sign in without account recovery."
+        }
+      ],
+      "explanation": "The root user and each IAM user can register up to eight MFA devices of any supported type. Only one device is needed to sign in, so a backup device stored in a secure location such as a safe lets the company keep access when the everyday device is lost, without going through root MFA recovery. A lost or stolen device should then be removed from the identity. Turning MFA off or creating root access keys weakens security instead of improving resiliency.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html",
+          "title": "AWS Multi-factor authentication in IAM - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html",
+          "title": "Root user best practices for your AWS account - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "An engineer must perform a task that requires root user credentials, and the tool they must use is the AWS CLI. Company policy forbids any long-term credentials for the root user. What should the engineer do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a root access key, run the task, and then delete the key",
+          "correct": false,
+          "rationale": "Even briefly, this creates a long-term root credential, which the policy and AWS guidance both forbid."
+        },
+        {
+          "id": "b",
+          "text": "Run the aws login command and authenticate with the root credentials",
+          "correct": true,
+          "rationale": "AWS recommends aws login for root programmatic access because it provides temporary, automatically rotated credentials."
+        },
+        {
+          "id": "c",
+          "text": "Store a root access key in AWS Secrets Manager and rotate it often",
+          "correct": false,
+          "rationale": "Storing and rotating a root access key still means a long-term root credential exists."
+        },
+        {
+          "id": "d",
+          "text": "Attach AdministratorAccess to an IAM user and run the task as that user",
+          "correct": false,
+          "rationale": "The task requires root user credentials, so an IAM user cannot perform it whatever its policies allow."
+        }
+      ],
+      "explanation": "AWS strongly recommends not creating access keys for the root user, because the root user has full access to every service, resource and billing setting. Root tasks are rare and are usually done in the console. When programmatic access is needed, the aws login command authenticates the AWS CLI and SDKs with the root credentials and returns temporary credentials that rotate automatically. This removes the need to create, store or rotate a long-term root access key.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html",
+          "title": "Root user best practices for your AWS account - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A company has one standalone AWS account that is not part of an organization. The security team requires that no single administrator can sign in as the root user without help from someone else. Which approach meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attach a service control policy that denies all sign-in by the root user",
+          "correct": false,
+          "rationale": "SCPs require AWS Organizations, and this standalone account is not a member of an organization."
+        },
+        {
+          "id": "b",
+          "text": "Register eight MFA devices and give one to each of the administrators",
+          "correct": false,
+          "rationale": "Any administrator who knows the password could then sign in alone with their own device."
+        },
+        {
+          "id": "c",
+          "text": "Give one group the root password and a separate group the MFA device",
+          "correct": true,
+          "rationale": "Multi-person approval means one member of each group must work together, so no one person can sign in alone."
+        },
+        {
+          "id": "d",
+          "text": "Store the root password in a vault that any one administrator can open",
+          "correct": false,
+          "rationale": "A vault that a single person can open does not require a second person to be involved."
+        }
+      ],
+      "explanation": "AWS recommends multi-person approval for root user sign-in. One group of administrators controls the root password and a different group controls the MFA device, so a member of each group must cooperate to sign in. The same idea applies to recovery channels: different people should manage the root email inbox and the account phone number. In an organization, root credentials can also be removed from member accounts, but that option and SCPs are not available to a standalone account.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html",
+          "title": "Root user best practices for your AWS account - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0024",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A company is writing a runbook for protecting its root user credentials and the channels used to recover them. Which practices follow AWS guidance?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use a business-managed group email address for the root user",
+          "correct": true,
+          "rationale": "A group address keeps AWS messages reaching someone even when individuals are away or have left the company."
+        },
+        {
+          "id": "b",
+          "text": "Use the founder's personal email address so that replies are fast",
+          "correct": false,
+          "rationale": "A personal address can become unreachable if that person is away or leaves the business."
+        },
+        {
+          "id": "c",
+          "text": "Have one group manage the root email inbox and another the phone number",
+          "correct": true,
+          "rationale": "Both channels can recover the root password, so no one person should have access to both."
+        },
+        {
+          "id": "d",
+          "text": "Store the root password only in a tool that runs in that same account",
+          "correct": false,
+          "rationale": "If the root password is lost, a tool that depends on signing in to that account could not be reached."
+        },
+        {
+          "id": "e",
+          "text": "Also use the root email address for billing alerts and for vendor sign-ups",
+          "correct": false,
+          "rationale": "AWS recommends that the root user email address not be used for any other purpose."
+        }
+      ],
+      "explanation": "AWS recommends a root user email address that the business manages and that forwards to a group, so contact from AWS is never missed, and the address should not be used for anything else. The root email inbox and the account phone number are both recovery channels, so two different groups should manage them, and no one person should control both. The root password should not be stored only in a tool that depends on the same account, because a lost password would also lock you out of the tool.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html",
+          "title": "Root user best practices for your AWS account - AWS Identity and Access Management"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.1-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A company with 200 employees uses AWS Organizations with eight accounts. It wants employees to reach the accounts they need through central access management with temporary credentials, without long-term passwords or keys in each account. Which solution follows AWS best practices?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use AWS IAM Identity Center to assign employees access to each account",
+          "correct": true,
+          "rationale": "AWS recommends IAM Identity Center for centralized workforce access, which provides temporary credentials for account access."
+        },
+        {
+          "id": "b",
+          "text": "Create an IAM user with MFA for each employee in every account they use",
+          "correct": false,
+          "rationale": "IAM users have long-term credentials and would have to be managed separately in all eight accounts."
+        },
+        {
+          "id": "c",
+          "text": "Create one shared IAM user for each team and rotate its password monthly",
+          "correct": false,
+          "rationale": "Shared users remove individual accountability and still rely on long-term credentials."
+        },
+        {
+          "id": "d",
+          "text": "Let each account owner sign in as that account root user with MFA",
+          "correct": false,
+          "rationale": "The root user should be kept for the few tasks that need it, not for daily work."
+        }
+      ],
+      "explanation": "AWS best practice is for human users to federate through an identity provider and use temporary credentials by assuming roles. For centralized access across many accounts, AWS recommends AWS IAM Identity Center. It can hold user identities itself or connect to an external identity provider, and it manages which accounts and permissions each person gets. IAM users with passwords and access keys should be kept for the few cases that cannot use federation, and the root user should not be used for everyday tasks.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+          "title": "Security best practices in IAM - AWS Identity and Access Management"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html",
+          "title": "Root user best practices for your AWS account - AWS Identity and Access Management"
+        }
+      ]
     }
   ]
 }

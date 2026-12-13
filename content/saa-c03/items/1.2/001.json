@@ -911,6 +911,224 @@
           "title": "What is Direct Connect? - AWS Direct Connect"
         }
       ]
+    },
+    {
+      "id": "saa-c03-1.2-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A web server sits in a subnet that uses the default network ACL. Its security group allows inbound HTTPS from anywhere, and an administrator deletes every outbound rule from that security group. What happens to the responses to client HTTPS requests?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They are dropped until an outbound HTTPS rule is added",
+          "correct": false,
+          "rationale": "Security groups do not need outbound rules for responses. Return traffic for allowed inbound requests is tracked and allowed."
+        },
+        {
+          "id": "b",
+          "text": "They leave the instance because security groups are stateful",
+          "correct": true,
+          "rationale": "Security groups are stateful, so responses to allowed inbound traffic may leave regardless of the outbound rules."
+        },
+        {
+          "id": "c",
+          "text": "They are dropped because the default network ACL denies them",
+          "correct": false,
+          "rationale": "The default network ACL allows all inbound and outbound traffic, so it does not block the responses."
+        },
+        {
+          "id": "d",
+          "text": "They leave only if the client uses a port below 1024",
+          "correct": false,
+          "rationale": "Security group return traffic does not depend on the client port. Stateful tracking allows the response whatever port the client used."
+        }
+      ],
+      "explanation": "Security groups are stateful: they record allowed connections, so a response to permitted inbound traffic is allowed out even when the group has no outbound rules, and a response to an outbound request is allowed in regardless of inbound rules. Network ACLs are the opposite. They are stateless and evaluate each direction separately, which is why a custom network ACL needs explicit return-traffic rules. Here the subnet keeps the default network ACL, which allows all traffic in both directions, so the only filter is the stateful security group and the responses reach the clients.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html",
+          "title": "Control traffic to your AWS resources using security groups - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html",
+          "title": "Infrastructure security in Amazon VPC - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A subnet is associated with custom network ACL A. An engineer associates custom network ACL B with the same subnet. How is traffic for the subnet filtered afterwards?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both ACLs apply, and the rules of ACL A are evaluated first",
+          "correct": false,
+          "rationale": "A subnet cannot have two network ACLs. There is no combined evaluation order across ACLs."
+        },
+        {
+          "id": "b",
+          "text": "ACL B rules are appended to the rules of ACL A",
+          "correct": false,
+          "rationale": "Associating a network ACL does not merge rule sets. Each ACL keeps its own numbered rules."
+        },
+        {
+          "id": "c",
+          "text": "Only ACL B applies, because the old association is removed",
+          "correct": true,
+          "rationale": "A subnet can be associated with only one network ACL at a time, and a new association replaces the previous one."
+        },
+        {
+          "id": "d",
+          "text": "The association fails until ACL A is disassociated by hand",
+          "correct": false,
+          "rationale": "No manual disassociation is needed. Associating ACL B automatically removes the association with ACL A."
+        }
+      ],
+      "explanation": "Every subnet in a VPC must be associated with exactly one network ACL. If you do not choose one, the subnet uses the default network ACL. One network ACL can be shared by many subnets, but a subnet can be associated with only one network ACL at a time, and associating a new ACL removes the previous association. Inside that single ACL, rules are evaluated from the lowest number upward and the first match decides. To layer controls on a subnet, you therefore edit one ACL rather than stacking several, and use security groups for instance-level rules.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html",
+          "title": "Control subnet traffic with network access control lists - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "Analytics instances in private subnets must upload results to an Amazon S3 bucket in the same Region. Security policy forbids an internet gateway route or a NAT device for these subnets, and the company wants no additional charge for the access path. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a gateway VPC endpoint for S3 and associate the route tables",
+          "correct": true,
+          "rationale": "A gateway endpoint reaches S3 without an internet gateway or NAT device, and there is no additional charge for using it."
+        },
+        {
+          "id": "b",
+          "text": "Create a public NAT gateway and route the subnets through it",
+          "correct": false,
+          "rationale": "A NAT gateway is a NAT device, which the policy forbids, and it routes S3 traffic through the internet gateway."
+        },
+        {
+          "id": "c",
+          "text": "Order a Direct Connect connection with a public virtual interface for S3",
+          "correct": false,
+          "rationale": "Direct Connect links an on-premises network to AWS. It does not give instances inside a VPC a path to S3."
+        },
+        {
+          "id": "d",
+          "text": "Add an egress-only internet gateway route for the S3 addresses",
+          "correct": false,
+          "rationale": "An egress-only internet gateway serves outbound IPv6 internet traffic and is still an internet path, which the policy forbids."
+        }
+      ],
+      "explanation": "Gateway VPC endpoints give subnets private connectivity to Amazon S3 and DynamoDB without an internet gateway or a NAT device. When you create one, you choose route tables, and AWS adds a route whose destination is the service prefix list and whose target is the endpoint. Instances in those subnets then reach the service in the same Region through the endpoint. Gateway endpoints do not use AWS PrivateLink and carry no additional charge, which makes them the usual answer for private S3 or DynamoDB access from private subnets.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html",
+          "title": "Gateway endpoints - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0024",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A company created a gateway VPC endpoint for Amazon S3 and associated it with the route table of subnet A. Instances in subnet B, which has its own route table with a default route to a NAT gateway, still send their S3 traffic through the NAT gateway. What should a solutions architect do so that subnet B also uses the endpoint?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add an outbound security group rule for the S3 prefix list",
+          "correct": false,
+          "rationale": "Security group rules permit traffic but do not change its path. Subnet B would still route S3 traffic to the NAT gateway."
+        },
+        {
+          "id": "b",
+          "text": "Associate the route table of subnet B with the existing endpoint",
+          "correct": true,
+          "rationale": "Only subnets whose route tables are associated with a gateway endpoint get the endpoint route, so associating subnet B adds it."
+        },
+        {
+          "id": "c",
+          "text": "Update the endpoint policy to allow the instances in subnet B",
+          "correct": false,
+          "rationale": "An endpoint policy controls access through the endpoint, but subnet B traffic never reaches the endpoint without a route."
+        },
+        {
+          "id": "d",
+          "text": "Delete the NAT gateway default route from the route table of subnet B",
+          "correct": false,
+          "rationale": "Removing the default route without adding an endpoint route would leave subnet B with no path to S3 at all."
+        }
+      ],
+      "explanation": "A gateway endpoint works through routing. You select the route tables to associate, and AWS adds a route with the S3 or DynamoDB prefix list as the destination and the endpoint as the target. Instances in subnets that use an associated route table automatically use the endpoint, while subnets whose route tables are not associated keep using the public service endpoint, here through the NAT gateway. Because the most specific route wins, the prefix-list route takes precedence over a 0.0.0.0/0 route for traffic to the service in the same Region, so associating the route table is enough.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html",
+          "title": "Gateway endpoints - Amazon Virtual Private Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-1.2-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "Instances in private subnets reach Amazon S3 through a gateway VPC endpoint. A data-loss review requires that the instances can reach only two approved company buckets through that endpoint. Which solution meets this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add an outbound security group rule that allows the S3 prefix list",
+          "correct": false,
+          "rationale": "The prefix list covers the whole S3 service in the Region, so the rule cannot single out particular buckets."
+        },
+        {
+          "id": "b",
+          "text": "Add network ACL rules that allow only the S3 service address ranges",
+          "correct": false,
+          "rationale": "Network ACL rules match IP address ranges, which are shared by all buckets, so they cannot limit access to specific buckets."
+        },
+        {
+          "id": "c",
+          "text": "Add a route for each approved bucket that targets the endpoint",
+          "correct": false,
+          "rationale": "Endpoint routes use the service prefix list, and you cannot create per-bucket routes to a gateway endpoint."
+        },
+        {
+          "id": "d",
+          "text": "Attach an endpoint policy that allows access only to those buckets",
+          "correct": true,
+          "rationale": "An endpoint policy is a resource-based policy on the endpoint that can limit which resources are reached through it."
+        }
+      ],
+      "explanation": "A VPC endpoint policy is a resource-based policy, written in the IAM policy language, that you attach to an interface or gateway endpoint. It controls which principals can use the endpoint and which actions and resources they can reach through it. If you attach no policy, the default policy allows full access. Network controls such as security groups and network ACLs work on addresses and prefix lists, which describe the whole service rather than individual buckets. An endpoint policy does not replace identity-based policies or bucket policies; all of them must allow the request.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html",
+          "title": "Control access to VPC endpoints using endpoint policies - Amazon Virtual Private Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html",
+          "title": "Gateway endpoints - Amazon Virtual Private Cloud"
+        }
+      ]
     }
   ]
 }
