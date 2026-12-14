@@ -899,6 +899,230 @@
           "title": "Implementing Microservices on AWS - Implementing Microservices on AWS"
         }
       ]
+    },
+    {
+      "id": "saa-c03-2.1-0021",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 2,
+      "stem": "An operations team wants application alerts delivered directly to on-call engineers as SMS text messages and email the moment a monitored threshold is crossed. The alerting component should publish each alert once. Which AWS service should deliver these notifications?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon SQS",
+          "correct": false,
+          "rationale": "Amazon SQS holds messages until a consumer polls for them. It cannot push alerts to phones or mailboxes."
+        },
+        {
+          "id": "b",
+          "text": "Amazon SNS",
+          "correct": true,
+          "rationale": "Correct. An SNS topic pushes each published message to every subscriber, including SMS and email endpoints for people."
+        },
+        {
+          "id": "c",
+          "text": "Amazon MQ",
+          "correct": false,
+          "rationale": "Amazon MQ is a managed message broker for applications that use protocols such as AMQP or JMS. It does not deliver SMS or email to people."
+        },
+        {
+          "id": "d",
+          "text": "AWS Step Functions",
+          "correct": false,
+          "rationale": "Step Functions orchestrates workflow steps. It is not a notification service with SMS and email endpoints."
+        }
+      ],
+      "explanation": "Amazon SNS is a publish-subscribe service. A publisher sends a message once to a topic, and SNS delivers a copy to every subscriber. Subscribers can be applications (application-to-application messaging, such as Amazon SQS queues, Lambda functions and HTTPS endpoints) or people (application-to-person messaging, such as SMS, email and mobile push). This makes SNS the natural fit for alarms and user notifications. Amazon SQS is a pull-based queue for decoupling application components, so it suits work that consumers process at their own pace, not alerts sent to people.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html",
+          "title": "What is Amazon SNS? - Amazon Simple Notification Service"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0022",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 1,
+      "stem": "An Auto Scaling group runs a web application behind an Application Load Balancer. A target tracking policy scales the group in during quiet hours, but the company requires at least two instances to be running at all times. Which Auto Scaling group setting enforces this requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set the maximum capacity to 2",
+          "correct": false,
+          "rationale": "Maximum capacity sets an upper limit. It would stop the group from growing beyond two instances instead of protecting a floor."
+        },
+        {
+          "id": "b",
+          "text": "Set the target value to 2",
+          "correct": false,
+          "rationale": "The target value is the metric level that the policy keeps the group near, such as average CPU. It is not an instance count."
+        },
+        {
+          "id": "c",
+          "text": "Set the minimum capacity to 2",
+          "correct": true,
+          "rationale": "Correct. Amazon EC2 Auto Scaling ensures the group never goes below its minimum size, whatever the scaling policies decide."
+        },
+        {
+          "id": "d",
+          "text": "Set the desired capacity to 2",
+          "correct": false,
+          "rationale": "Desired capacity is the current goal, and scaling policies change it. It does not stop scale-in below two instances."
+        }
+      ],
+      "explanation": "An Auto Scaling group has three capacity settings. The minimum is a floor that Amazon EC2 Auto Scaling never goes below, and the maximum is a ceiling it never exceeds. The desired capacity is the number of instances the group should have right now. Scaling policies raise and lower the desired capacity, but only between the minimum and maximum. To guarantee a baseline for availability, such as one instance in each of two Availability Zones, set the minimum capacity. To cap spending, set the maximum capacity.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html",
+          "title": "What is Amazon EC2 Auto Scaling? - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0023",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 3,
+      "stem": "A development team builds container images in its CI pipeline and deploys them to Amazon ECS and Amazon EKS clusters. The team needs a fully managed, private place to store, manage and version these images. Which AWS service should the team use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon ECR",
+          "correct": true,
+          "rationale": "Correct. Amazon Elastic Container Registry is a fully managed container registry that works with Amazon ECS, Amazon EKS and other container services."
+        },
+        {
+          "id": "b",
+          "text": "Amazon EFS",
+          "correct": false,
+          "rationale": "Amazon EFS is a shared file system for instances and containers. It is not an image registry that the orchestrators pull from."
+        },
+        {
+          "id": "c",
+          "text": "Amazon EBS",
+          "correct": false,
+          "rationale": "Amazon EBS provides block volumes attached to instances. It does not store or version container images for deployment."
+        },
+        {
+          "id": "d",
+          "text": "AWS Fargate",
+          "correct": false,
+          "rationale": "Fargate is serverless compute that runs containers. It pulls images from a registry but does not store them."
+        }
+      ],
+      "explanation": "Containers are deployed from images, and an image registry is where those images are stored and versioned. Amazon Elastic Container Registry (Amazon ECR) is the fully managed AWS registry. It works with Amazon ECS, Amazon EKS and other container services and is designed to provide secure, scalable image storage. Lifecycle policies can move images that are no longer used to a lower-cost archive storage class. A registry sits across the other container layers: the orchestrator (ECS or EKS) schedules containers, and the compute layer (Fargate, managed instances or EC2) runs them.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html",
+          "title": "Choosing an AWS container service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0024",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A company runs a nightly cleanup script on a dedicated Amazon EC2 instance by using cron. The script finishes in a few minutes, and the instance sits idle for the rest of the day. The company wants a serverless replacement that runs the cleanup on the same schedule and retries failed runs. Which combination of services should a solutions architect use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Amazon SQS delay queue for the cleanup job",
+          "correct": false,
+          "rationale": "A delay queue postpones delivery of individual messages. It does not create a recurring schedule."
+        },
+        {
+          "id": "b",
+          "text": "An EventBridge Scheduler schedule with cron",
+          "correct": true,
+          "rationale": "Correct. EventBridge Scheduler is a serverless scheduler that supports cron and rate expressions and lets you set retry limits."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon SNS topic with an email subscription",
+          "correct": false,
+          "rationale": "An SNS topic delivers messages when something publishes to it. It cannot start the job on a schedule or run code."
+        },
+        {
+          "id": "d",
+          "text": "An AWS Lambda function that runs the cleanup",
+          "correct": true,
+          "rationale": "Correct. Lambda runs the cleanup code on demand without servers, so nothing sits idle between runs."
+        },
+        {
+          "id": "e",
+          "text": "An Auto Scaling group with a minimum size of 1",
+          "correct": false,
+          "rationale": "An Auto Scaling group still keeps an instance running all day. It replaces failed instances but is not serverless."
+        }
+      ],
+      "explanation": "Scheduled jobs on an always-on server are a common source of waste. Amazon EventBridge Scheduler is a serverless scheduler that creates one-time or recurring schedules with cron and rate expressions. It can set flexible delivery windows, retry limits and how long to keep failed invocations. Pointing a schedule at an AWS Lambda function means code runs only when the schedule fires: Lambda manages capacity, scaling and patching, and billing follows actual use. Together they replace the cron server with a fully managed, event-driven design.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html",
+          "title": "What Is Amazon EventBridge? - Amazon EventBridge"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+          "title": "What is AWS Lambda? - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0025",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A pharmacy chain uses text-to-speech to read prescription reminders to customers over the phone. The speech engine mispronounces several drug brand names and reads some acronyms letter by letter instead of in their expanded form. The company wants correct pronunciations applied automatically every time it generates speech, with the LEAST operational overhead. What should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a custom vocabulary to Amazon Transcribe",
+          "correct": false,
+          "rationale": "Amazon Transcribe converts speech into text. A custom vocabulary improves recognition, not how synthesized speech sounds."
+        },
+        {
+          "id": "b",
+          "text": "Add custom terminology to Amazon Translate",
+          "correct": false,
+          "rationale": "Custom terminology controls how terms are translated between languages. It does not change pronunciation."
+        },
+        {
+          "id": "c",
+          "text": "Apply a pronunciation lexicon in Amazon Polly",
+          "correct": true,
+          "rationale": "Correct. A Polly lexicon defines aliases or phonetic pronunciations and is applied to the input text when speech is synthesized."
+        },
+        {
+          "id": "d",
+          "text": "Train a custom entity model in Amazon Comprehend",
+          "correct": false,
+          "rationale": "Amazon Comprehend extracts entities and insights from text. It does not produce or tune spoken audio."
+        }
+      ],
+      "explanation": "Amazon Polly is the purpose-built AWS text-to-speech service. Pronunciation lexicons customize how Polly says specific words. A lexicon follows the W3C Pronunciation Lexicon Specification (PLS) and can map a word to an alias, such as expanding an acronym into its full form, or to a phonetic pronunciation for words uncommon in the chosen language. Lexicons are stored in a Region and named in the SynthesizeSpeech request, so Polly applies them to the input text before synthesis begins. This fixes pronunciation centrally without editing every reminder message.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/polly/latest/dg/managing-lexicons.html",
+          "title": "Managing lexicons - Amazon Polly"
+        }
+      ]
     }
   ]
 }
