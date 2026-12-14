@@ -1,0 +1,1096 @@
+{
+  "schemaVersion": 1,
+  "subdomain": "2.1",
+  "items": [
+    {
+      "id": "saa-c03-2.1-0026",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "A manufacturer ingests telemetry from industrial sensors. For each reading, a short workflow validates, transforms and stores the data, and every run finishes within seconds. The workflow must start tens of thousands of times per second. Every step is idempotent, so a step running more than once is acceptable. Which solution is MOST suitable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An AWS Step Functions Express workflow",
+          "correct": true,
+          "rationale": "Correct. Express workflows suit high-event-rate workloads such as IoT ingestion, run for up to five minutes and use at-least-once execution."
+        },
+        {
+          "id": "b",
+          "text": "An AWS Step Functions Standard workflow",
+          "correct": false,
+          "rationale": "Standard workflows suit long-running, auditable processes with exactly-once execution, but they support a much lower execution rate."
+        },
+        {
+          "id": "c",
+          "text": "A Standard workflow with a callback task token",
+          "correct": false,
+          "rationale": "Wait-for-callback pauses a workflow for an external signal, such as a human approval. It adds nothing for short, high-rate runs."
+        },
+        {
+          "id": "d",
+          "text": "A coordinator app on an EC2 Auto Scaling group",
+          "correct": false,
+          "rationale": "Custom coordination code on instances adds operational overhead that a managed workflow service already removes."
+        }
+      ],
+      "explanation": "AWS Step Functions offers two workflow types. Standard workflows run for up to one year with exactly-once execution, keep a full execution history and support patterns such as wait-for-callback, which suits long-running, auditable business processes. Express workflows are built for high-event-rate workloads such as streaming data processing and IoT ingestion. They run for up to five minutes with at-least-once execution, support far higher execution rates and are priced by the number and duration of executions. When each run is short, very frequent and idempotent, Express is the better fit.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
+          "title": "What is Step Functions? - AWS Step Functions"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0027",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 0,
+      "stem": "A company is building a browser-based customer support chat. Clients and the backend must keep a persistent connection so the server can push new messages to customers instantly, and incoming messages must be routed to different backend functions based on their content. The company wants a managed, serverless front door. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An API Gateway REST API polled by clients",
+          "correct": false,
+          "rationale": "REST APIs are stateless request-response APIs. Clients would have to poll, and the server could not push messages over a persistent connection."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon SQS queue that each browser polls",
+          "correct": false,
+          "rationale": "SQS is a queue for decoupling backend components. Browsers polling a shared queue would not give each customer a two-way connection."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon SNS topic with HTTPS subscribers",
+          "correct": false,
+          "rationale": "SNS pushes to registered HTTPS endpoints, not to browsers over an open connection, and it does not route replies back."
+        },
+        {
+          "id": "d",
+          "text": "An Amazon API Gateway WebSocket API",
+          "correct": true,
+          "rationale": "Correct. WebSocket APIs keep stateful, full-duplex connections and route incoming messages based on message content."
+        }
+      ],
+      "explanation": "Amazon API Gateway supports stateless REST and HTTP APIs and stateful WebSocket APIs. A WebSocket API follows the WebSocket protocol, which keeps a persistent, full-duplex connection between client and server, so the backend can send messages to a client at any time without the client polling. API Gateway routes each incoming message to an integration, such as an AWS Lambda function, based on the message content. This makes WebSocket APIs a fit for chat, live dashboards and notifications. Request-response APIs suit traditional CRUD operations.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html",
+          "title": "What is Amazon API Gateway? - Amazon API Gateway"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0028",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 1,
+      "objective": 0,
+      "stem": "A company is breaking a monolithic application into microservices and is training its teams on the new architecture. Which two statements describe a microservices architecture?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All services share one database schema",
+          "correct": false,
+          "rationale": "A shared schema couples the services together. Each microservice should own its data so it can change independently."
+        },
+        {
+          "id": "b",
+          "text": "Services communicate through well-defined APIs",
+          "correct": true,
+          "rationale": "Correct. Microservices are small, loosely coupled services that interact only through well-defined APIs."
+        },
+        {
+          "id": "c",
+          "text": "Every service is released in one shared deployment",
+          "correct": false,
+          "rationale": "Deploying everything together recreates the monolith. Each microservice is built and deployed independently."
+        },
+        {
+          "id": "d",
+          "text": "Small teams own their services end to end",
+          "correct": true,
+          "rationale": "Correct. Small autonomous teams take full responsibility for their services, from creation through deployment and maintenance."
+        },
+        {
+          "id": "e",
+          "text": "Services must call each other synchronously",
+          "correct": false,
+          "rationale": "Microservices often communicate asynchronously through events, queues or streams. Synchronous calls are not required."
+        }
+      ],
+      "explanation": "In AWS guidance, microservices are small, loosely coupled services that communicate through well-defined APIs and are managed by autonomous teams. Teams are often small \"two-pizza\" teams that own a service from creation to deployment and maintenance, which encourages fast, agile release cycles. Because services are independent, each can be scaled, deployed and changed without coordinating a release of the whole application. Microservices commonly follow API-driven, event-driven or data streaming patterns. Shared databases and big-bang releases bring back the tight coupling that the architecture is meant to remove.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/microservices-on-aws.html",
+          "title": "Implementing Microservices on AWS - Implementing Microservices on AWS"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0029",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 3,
+      "objective": 0,
+      "stem": "An order service stores orders in an Amazon DynamoDB table with a stream of item changes enabled. Each change must be filtered and enriched with customer details, then delivered to inventory, analytics and email microservices according to routing rules that each team maintains. The company wants a serverless solution with no custom polling code. Which combination of steps meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scan the table on a schedule from an EC2 instance",
+          "correct": false,
+          "rationale": "Scheduled scans need a server and custom code, and they miss the change-by-change flow that the stream already provides."
+        },
+        {
+          "id": "b",
+          "text": "Create a pipe with the table stream as its source",
+          "correct": true,
+          "rationale": "Correct. An EventBridge pipe reads from a single source such as a DynamoDB stream and can filter and enrich events before delivery."
+        },
+        {
+          "id": "c",
+          "text": "Replace the table stream with an Amazon MQ broker",
+          "correct": false,
+          "rationale": "Amazon MQ is a broker for applications that use standard messaging protocols. It does not capture DynamoDB changes."
+        },
+        {
+          "id": "d",
+          "text": "Send the events to one Amazon SQS FIFO queue",
+          "correct": false,
+          "rationale": "One FIFO queue gives one ordered consumer path. It does not apply per-team rules to deliver each event to several services."
+        },
+        {
+          "id": "e",
+          "text": "Target an event bus whose rules route each event",
+          "correct": true,
+          "rationale": "Correct. An event bus delivers events from many sources to many targets by rules, so each team can maintain its own rule."
+        }
+      ],
+      "explanation": "Amazon EventBridge offers two ways to process events. Pipes are point-to-point integrations: each pipe reads from one source, such as a DynamoDB stream, and can filter, transform and enrich events before sending them to one target. Event buses are routers: rules match events and deliver them to zero or more targets, which suits many-to-many routing. AWS documents using the two together, with a pipe whose target is an event bus. The pipe handles filtering and enrichment once, and the bus rules fan each event out to the consumers that need it, without polling code.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html",
+          "title": "What Is Amazon EventBridge? - Amazon EventBridge"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0030",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 1,
+      "stem": "An Auto Scaling group has two target tracking policies: one for average CPU utilization and one for ALBRequestCountPerTarget. During a reporting job, average CPU rises above its target while request count per target stays below its target. How will Amazon EC2 Auto Scaling respond?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It scales in, because request count is below target",
+          "correct": false,
+          "rationale": "Scale-in happens only when every policy with scale-in enabled is ready to scale in. The CPU policy is not."
+        },
+        {
+          "id": "b",
+          "text": "It scales out, because one policy calls for capacity",
+          "correct": true,
+          "rationale": "Correct. Auto Scaling prioritizes availability and scales out if any target tracking policy is ready to scale out."
+        },
+        {
+          "id": "c",
+          "text": "It holds capacity, because the two policies disagree",
+          "correct": false,
+          "rationale": "The policies do not cancel each other. Any one policy that needs more capacity triggers a scale-out."
+        },
+        {
+          "id": "d",
+          "text": "It waits until both policies call for scaling out",
+          "correct": false,
+          "rationale": "Requiring agreement applies to scale-in, not scale-out. Waiting would leave the group short of CPU capacity."
+        }
+      ],
+      "explanation": "You can attach several target tracking policies to one Auto Scaling group, provided each uses a different metric. Utilization and throughput metrics give different views of load, so combining them helps Amazon EC2 Auto Scaling decide how much capacity is needed. The rule favors availability: the group scales out if any policy is ready to scale out, and it scales in only if all policies that have scale-in enabled are ready to scale in. A CPU-heavy job with few requests therefore still adds instances.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0031",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "An Auto Scaling group uses a target tracking policy on average CPU utilization. New instances take several minutes to boot and load application data. During scale-out, the new instances report misleading metrics while they start, and the group adds more instances than it needs. Which change addresses this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lower the target value for CPU utilization",
+          "correct": false,
+          "rationale": "A lower target makes the group scale out sooner and keep more instances. It does not stop starting instances from skewing the metrics."
+        },
+        {
+          "id": "b",
+          "text": "Switch the policy to the RequestCount metric",
+          "correct": false,
+          "rationale": "The load balancer RequestCount metric does not change in proportion to group size, so it does not work for target tracking."
+        },
+        {
+          "id": "c",
+          "text": "Set a default instance warmup for the group",
+          "correct": true,
+          "rationale": "Correct. Until warmup ends, a new instance is not counted in the aggregated metrics, which prevents excessive scale-out."
+        },
+        {
+          "id": "d",
+          "text": "Enable detailed monitoring for the instances",
+          "correct": false,
+          "rationale": "Detailed monitoring publishes metrics more often. It does not exclude starting instances from the group metrics."
+        }
+      ],
+      "explanation": "Target tracking acts on aggregated metrics from the Auto Scaling group, so instances that are still starting can distort the picture. An instance warmup period tells Amazon EC2 Auto Scaling how long a new instance needs to be ready. Until the warmup expires, the instance is not counted in the aggregated metrics, and further scale-out happens only if the instances that are not warming up exceed the target. Instances that are still warming up count toward desired capacity, so the group keeps scaling without overshooting. AWS recommends setting the default instance warmup on the group.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+          "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0032",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 1,
+      "stem": "Instances in an Auto Scaling group write application logs to local disk. When the group scales in, the company loses the logs from the terminated instances. Each instance must copy its logs to Amazon S3 before it is terminated, while scale-in continues to work. What should a solutions architect configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A lifecycle hook for instance termination",
+          "correct": true,
+          "rationale": "Correct. Lifecycle hooks run custom actions before instances are terminated, such as copying logs to Amazon S3."
+        },
+        {
+          "id": "b",
+          "text": "Scale-in protection on every instance",
+          "correct": false,
+          "rationale": "Scale-in protection stops instances from being terminated during scale-in, which would block the group from shrinking."
+        },
+        {
+          "id": "c",
+          "text": "An instance refresh with a new launch template",
+          "correct": false,
+          "rationale": "An instance refresh replaces instances in a rolling fashion to roll out a new AMI. It does not run a task at termination."
+        },
+        {
+          "id": "d",
+          "text": "A custom health check that reports logs",
+          "correct": false,
+          "rationale": "Custom health checks decide whether an instance is healthy and should be replaced. They do not delay termination for cleanup."
+        }
+      ],
+      "explanation": "Amazon EC2 Auto Scaling launches and terminates instances as demand changes, so stateful clean-up must be automated. Lifecycle hooks invoke custom actions as new instances launch or before instances terminate. A termination hook holds the instance while a script or event-driven process copies logs or finishes work, and then the termination completes. Scale-in protection and custom termination policies serve a different goal: keeping specific long-running instances from being terminated early. Instance refresh is for rolling out new AMIs or launch templates.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html",
+          "title": "What is Amazon EC2 Auto Scaling? - Amazon EC2 Auto Scaling"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0033",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A payments platform sends account events to a single message queue. Events for the same account must be processed in the order they were sent, and duplicates must not be introduced. Events for different accounts are independent, and the platform serves thousands of accounts. Which combination of actions meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use an Amazon SQS FIFO queue for the events",
+          "correct": true,
+          "rationale": "Correct. FIFO queues strictly preserve message order and do not introduce duplicates into the queue."
+        },
+        {
+          "id": "b",
+          "text": "Create a standard queue for each account",
+          "correct": false,
+          "rationale": "Standard queues deliver at least once with best-effort ordering, and thousands of queues add heavy overhead."
+        },
+        {
+          "id": "c",
+          "text": "Set the message group ID to the account ID",
+          "correct": true,
+          "rationale": "Correct. Message groups let one FIFO queue hold many ordered streams, one per account, with no quota on the number of groups."
+        },
+        {
+          "id": "d",
+          "text": "Publish the events to an Amazon SNS standard topic",
+          "correct": false,
+          "rationale": "A standard SNS topic pushes messages to subscribers. It does not give per-account ordering or exactly-once processing."
+        },
+        {
+          "id": "e",
+          "text": "Add a delivery delay to a standard SQS queue",
+          "correct": false,
+          "rationale": "A delay postpones when messages become visible. It does not guarantee order or prevent duplicates."
+        }
+      ],
+      "explanation": "Amazon SQS FIFO queues preserve the exact order in which messages are sent and received, and they provide exactly-once processing so duplicates are not introduced. Ordering is tracked per message group. By setting the message group ID to a key such as the account ID, one FIFO queue holds many independent ordered streams. Each account keeps strict order, while different accounts do not block each other. There is no quota on the number of message groups, so this scales to thousands of accounts without creating a queue for each one.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html",
+          "title": "Amazon SQS FIFO queues - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0034",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "An Amazon SQS queue has a dead-letter queue that collected several thousand messages after a consumer bug. The team has fixed the bug and wants to move the messages back to the source queue for processing with the LEAST effort. What should the team do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Write a script that receives and resends each message",
+          "correct": false,
+          "rationale": "A custom script works but requires code and testing. A built-in feature already moves the messages."
+        },
+        {
+          "id": "b",
+          "text": "Raise maxReceiveCount in the source redrive policy",
+          "correct": false,
+          "rationale": "maxReceiveCount controls when future failures move to the dead-letter queue. It does not return messages already there."
+        },
+        {
+          "id": "c",
+          "text": "Purge the dead-letter queue and replay from logs",
+          "correct": false,
+          "rationale": "Purging deletes the failed messages, and rebuilding them from logs takes much more effort than moving them."
+        },
+        {
+          "id": "d",
+          "text": "Start a dead-letter queue redrive to the source",
+          "correct": true,
+          "rationale": "Correct. Dead-letter queue redrive moves messages out of the dead-letter queue, back to the source queue, with no custom code."
+        }
+      ],
+      "explanation": "A dead-letter queue isolates messages that could not be processed so that the team can investigate without blocking the source queue. The redrive policy on the source queue sets maxReceiveCount, the number of receives before Amazon SQS moves a message to the dead-letter queue. After the team finds and fixes the root cause, dead-letter queue redrive moves those messages out of the dead-letter queue and back to the source queue for processing. This is a managed operation, so no consumer code needs to copy messages between queues.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+          "title": "Using dead-letter queues in Amazon SQS - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0035",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 2,
+      "stem": "A standard Amazon SQS queue sends failed messages to a dead-letter queue. Both queues use the same message retention period. Engineers notice that messages which waited a long time in the source queue before failing are deleted from the dead-letter queue much sooner than expected, before anyone can investigate them. What should a solutions architect change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increase maxReceiveCount on the source queue",
+          "correct": false,
+          "rationale": "More receives keep a message in the source queue longer, so even less retention time is left once it moves."
+        },
+        {
+          "id": "b",
+          "text": "Make the dead-letter retention longer than the source",
+          "correct": true,
+          "rationale": "Correct. For standard queues, expiry uses the original enqueue time, so the dead-letter queue needs a longer retention period."
+        },
+        {
+          "id": "c",
+          "text": "Restrict the dead-letter queue with a redrive allow policy",
+          "correct": false,
+          "rationale": "A redrive allow policy controls which source queues may use the dead-letter queue. It does not change how long messages are kept."
+        },
+        {
+          "id": "d",
+          "text": "Convert the dead-letter queue to a FIFO queue",
+          "correct": false,
+          "rationale": "A standard source queue needs a standard dead-letter queue, and converting does not solve the retention mismatch."
+        }
+      ],
+      "explanation": "For standard queues, Amazon SQS keeps a message's original enqueue timestamp when it moves the message to a dead-letter queue. Expiry is therefore counted from when the message was first sent, not from when it failed. If a message spent most of its retention period in the source queue, it is deleted from a dead-letter queue with the same retention soon after it arrives. AWS recommends always setting the dead-letter queue retention period longer than the source queue retention period. FIFO queues behave differently, because their enqueue timestamp resets when a message moves.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+          "title": "Using dead-letter queues in Amazon SQS - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0036",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 2,
+      "stem": "A company is moving an on-premises order application to AWS. Its components exchange messages through an Apache ActiveMQ broker by using JMS and AMQP, and the company wants to keep this messaging code unchanged. Which AWS service should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon SQS with standard queues",
+          "correct": false,
+          "rationale": "Amazon SQS uses its own web service API. The JMS and AMQP messaging code would have to be rewritten."
+        },
+        {
+          "id": "b",
+          "text": "Amazon EventBridge with an event bus",
+          "correct": false,
+          "rationale": "EventBridge routes events by rules through its own API. It is not a drop-in replacement for an ActiveMQ broker."
+        },
+        {
+          "id": "c",
+          "text": "Amazon MQ with an ActiveMQ broker",
+          "correct": true,
+          "rationale": "Correct. Amazon MQ is a managed broker for ActiveMQ and RabbitMQ that supports standard protocols such as AMQP and JMS APIs."
+        },
+        {
+          "id": "d",
+          "text": "Amazon SNS with topic subscriptions",
+          "correct": false,
+          "rationale": "Amazon SNS is a publish-subscribe service with its own API. It does not provide a JMS-compatible message broker."
+        }
+      ],
+      "explanation": "AWS offers several managed messaging services. Amazon SQS and Amazon SNS are recommended for new applications because they offer nearly unlimited scale and simple APIs. Amazon MQ fits a different need: migrating applications that already depend on a traditional message broker. It runs Apache ActiveMQ and RabbitMQ brokers and supports standard APIs and protocols such as JMS, AMQP, MQTT, OpenWire and STOMP. Because the broker speaks the same protocols, the application keeps its messaging code while AWS manages the broker infrastructure.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+          "title": "What is Amazon Simple Queue Service? - Amazon Simple Queue Service"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0037",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 3,
+      "stem": "A company runs all of its containerized services on Amazon ECS. Because of data residency rules, some services must run on servers in the company's data center, but the operations team wants to manage them from the same ECS control plane in AWS as its cloud workloads. Which option should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon EKS Anywhere on the local servers",
+          "correct": false,
+          "rationale": "EKS Anywhere runs Kubernetes with a control plane on your own infrastructure, not the ECS control plane in AWS."
+        },
+        {
+          "id": "b",
+          "text": "Amazon ECS Anywhere external instances",
+          "correct": true,
+          "rationale": "Correct. ECS Anywhere registers on-premises servers or VMs as external instances of an ECS cluster whose control plane runs in AWS."
+        },
+        {
+          "id": "c",
+          "text": "Amazon ECS tasks on AWS Fargate",
+          "correct": false,
+          "rationale": "Fargate runs tasks on AWS-managed infrastructure in an AWS Region, so the data would leave the data center."
+        },
+        {
+          "id": "d",
+          "text": "Amazon EKS Hybrid Nodes in the data center",
+          "correct": false,
+          "rationale": "Hybrid Nodes attach on-premises nodes to an Amazon EKS cluster. The company has standardized on Amazon ECS."
+        }
+      ],
+      "explanation": "AWS container options start with an orchestrator, then a compute model, then a location. When containers must run on premises, the choice follows the orchestrator. With Amazon ECS, ECS Anywhere registers on-premises servers or virtual machines as external instances of a cluster whose control plane runs in AWS, so cloud and local services are managed the same way. With Amazon EKS, Hybrid Nodes attach local nodes to an EKS control plane in AWS, while EKS Anywhere runs both the control plane and the nodes on your own infrastructure.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html",
+          "title": "Choosing an AWS container service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0038",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 3,
+      "stem": "A machine learning team runs its workloads on Kubernetes and wants to keep using the Kubernetes API on AWS. The team wants AWS to provision nodes on demand, including GPU instances, and to manage node operating system patching, upgrades, cluster storage and networking. Which option meets these requirements with the LEAST operational overhead?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon EKS with managed node groups",
+          "correct": false,
+          "rationale": "Managed node groups help provision nodes, but the team still manages node group configuration and triggers updates."
+        },
+        {
+          "id": "b",
+          "text": "Amazon EKS Auto Mode",
+          "correct": true,
+          "rationale": "Correct. EKS Auto Mode manages cluster compute, storage and networking, patches node operating systems and provisions GPU nodes on demand."
+        },
+        {
+          "id": "c",
+          "text": "Amazon ECS Managed Instances",
+          "correct": false,
+          "rationale": "ECS Managed Instances offers GPU instances without instance upkeep, but it uses Amazon ECS instead of the Kubernetes API."
+        },
+        {
+          "id": "d",
+          "text": "Amazon EKS with self-managed nodes",
+          "correct": false,
+          "rationale": "Self-managed nodes give full control of the data plane, so the team must provision, patch and scale the nodes itself."
+        }
+      ],
+      "explanation": "With Amazon EKS, the compute options range from self-managed nodes to fully managed nodes. Self-managed nodes leave provisioning, patching and scaling to you. Managed node groups have AWS provision EC2 nodes, but you manage node group configuration, choose instance types and trigger updates. Amazon EKS Auto Mode goes further: AWS provisions nodes on demand with Karpenter, manages the operating system including patching and upgrades, and also manages cluster storage and networking. It can provision GPU instances for machine learning. Amazon ECS Managed Instances is the equivalent path for ECS, not Kubernetes.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html",
+          "title": "Choosing an AWS container service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0039",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 4,
+      "stem": "A team moves its image-thumbnail code from Amazon EC2 instances to AWS Lambda functions. Which task remains the team's responsibility after the move?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Patching the operating system of the servers",
+          "correct": false,
+          "rationale": "Lambda manages server maintenance and patching, so the team no longer patches any operating system."
+        },
+        {
+          "id": "b",
+          "text": "Provisioning capacity ahead of traffic peaks",
+          "correct": false,
+          "rationale": "Lambda handles capacity provisioning and creates execution environments as requests arrive."
+        },
+        {
+          "id": "c",
+          "text": "Adding servers when the request rate grows",
+          "correct": false,
+          "rationale": "Lambda scales automatically by adding execution environments, so the team does not add servers."
+        },
+        {
+          "id": "d",
+          "text": "Writing and maintaining the function code",
+          "correct": true,
+          "rationale": "Correct. Lambda manages the infrastructure so the team can focus on its application logic, which it still owns."
+        }
+      ],
+      "explanation": "AWS Lambda is a serverless compute service: you run code without provisioning or managing servers. Lambda manages the underlying infrastructure, including server maintenance, capacity provisioning, scaling and patching. Functions run in response to triggers such as Amazon API Gateway, Amazon S3, Amazon SQS and Amazon EventBridge, and billing is based on use. What remains with the customer is the application itself: the function code, its configuration and the logic that processes each event. This shift of undifferentiated work to AWS is the main reason serverless lowers operational overhead.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+          "title": "What is AWS Lambda? - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0040",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "objective": 4,
+      "stem": "A media startup is building a serverless pipeline that creates several renditions of each uploaded image in parallel. Failed steps must be retried automatically, each run needs a visual execution history, and the team does not want to manage servers or write coordination code. Which two services should a solutions architect combine?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon EC2 Auto Scaling",
+          "correct": false,
+          "rationale": "Auto Scaling groups manage EC2 instances, which the team would have to patch and operate. That is not serverless."
+        },
+        {
+          "id": "b",
+          "text": "AWS Step Functions",
+          "correct": true,
+          "rationale": "Correct. Step Functions runs steps in parallel with a Parallel state, retries failures and shows each execution visually."
+        },
+        {
+          "id": "c",
+          "text": "Amazon MQ",
+          "correct": false,
+          "rationale": "Amazon MQ is a managed message broker for existing broker-based applications. It does not orchestrate parallel steps."
+        },
+        {
+          "id": "d",
+          "text": "AWS Lambda",
+          "correct": true,
+          "rationale": "Correct. Lambda functions perform each resize step on demand without servers, and Step Functions can call them directly."
+        },
+        {
+          "id": "e",
+          "text": "Amazon EBS",
+          "correct": false,
+          "rationale": "Amazon EBS is block storage for instances. It provides no compute or workflow coordination."
+        }
+      ],
+      "explanation": "Serverless architectures combine managed building blocks so the team writes only business logic. AWS Step Functions models a process as a state machine: a Parallel state runs branches at the same time, Retry and Catch handle errors, and the console shows a visual execution history. Each Task state can call AWS Lambda, which runs the code for one step without servers and scales with demand. Together they remove the custom coordination code and the servers that a home-grown pipeline would need, which lowers operational overhead.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
+          "title": "What is Step Functions? - AWS Step Functions"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+          "title": "What is AWS Lambda? - AWS Lambda"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0041",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "objective": 4,
+      "stem": "A serverless shopping-cart service looks up each cart by its key and never needs joins. Traffic is unpredictable. The company wants a database with no instances or clusters to create, size or patch, and it does not want to plan capacity in advance. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Amazon Aurora Serverless v2 cluster",
+          "correct": false,
+          "rationale": "Aurora Serverless v2 scales capacity automatically, but you still create and operate a cluster, which the company wants to avoid."
+        },
+        {
+          "id": "b",
+          "text": "A DynamoDB table in provisioned capacity mode",
+          "correct": false,
+          "rationale": "Provisioned mode requires you to specify throughput for predictable workloads, which is capacity planning."
+        },
+        {
+          "id": "c",
+          "text": "A DynamoDB table in on-demand capacity mode",
+          "correct": true,
+          "rationale": "Correct. DynamoDB has no instances to manage, and on-demand capacity mode needs no capacity planning for key-value access."
+        },
+        {
+          "id": "d",
+          "text": "A provisioned RDS for MySQL DB instance",
+          "correct": false,
+          "rationale": "RDS requires you to choose and size DB instances. It is a managed but provisioned relational database."
+        }
+      ],
+      "explanation": "AWS uses \"serverless\" in two ways for databases. Serverless operations means there are no database instances to provision, size or patch: you get an endpoint and start working. Amazon DynamoDB, Amazon Keyspaces and Amazon Aurora DSQL work this way. Serverless capacity means you still create and operate a cluster, but its capacity scales automatically, as with Aurora Serverless v2. DynamoDB also offers two capacity modes: on-demand, which needs no capacity planning, and provisioned, which suits predictable workloads. A key-value cart with spiky traffic fits DynamoDB in on-demand mode.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0042",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "A company runs a self-managed database engine on a single Amazon EC2 instance. The database needs low-latency, high-performance storage that attaches to the instance and keeps data durably even if the instance is stopped. Which storage service should a solutions architect choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon EBS volumes",
+          "correct": true,
+          "rationale": "Correct. Amazon EBS provides durable, low-latency block volumes that attach to an instance and suit databases."
+        },
+        {
+          "id": "b",
+          "text": "Amazon S3 buckets",
+          "correct": false,
+          "rationale": "Amazon S3 is object storage accessed through an HTTP API. A database engine cannot use it as an attached disk."
+        },
+        {
+          "id": "c",
+          "text": "Amazon EFS file systems",
+          "correct": false,
+          "rationale": "Amazon EFS is a shared file system for many instances. It is not designed for low-latency database block I/O."
+        },
+        {
+          "id": "d",
+          "text": "EC2 instance store disks",
+          "correct": false,
+          "rationale": "Instance store is ephemeral, local storage. Its data does not persist when the instance is stopped."
+        }
+      ],
+      "explanation": "AWS storage falls into three categories. Block storage attaches to a compute instance as a disk and gives low-latency, consistent I/O, which suits databases and boot volumes. File storage is shared by many instances through protocols such as NFS and SMB. Object storage stores unstructured data accessed through an HTTP API. Amazon EBS is durable block storage that attaches to a single instance and persists independently of it. EC2 instance store is also block storage, but it is ephemeral, so it fits only temporary data such as caches and scratch files.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0043",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A company is moving several Windows-based .NET applications to Amazon EC2. The applications must share files through a file share with full Server Message Block (SMB) support, backed by a native Windows file system. The company wants a fully managed service. Which storage option should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon EFS file system mounted over NFS",
+          "correct": false,
+          "rationale": "Amazon EFS is a shared file system that is mounted over NFS. It does not provide a native Windows file system with full SMB support."
+        },
+        {
+          "id": "b",
+          "text": "Amazon FSx for Lustre",
+          "correct": false,
+          "rationale": "FSx for Lustre is built for Linux high-performance computing and machine learning, not Windows SMB shares."
+        },
+        {
+          "id": "c",
+          "text": "Amazon EBS Multi-Attach",
+          "correct": false,
+          "rationale": "Amazon EBS is block storage attached to instances. It does not provide a managed SMB file share."
+        },
+        {
+          "id": "d",
+          "text": "Amazon FSx for Windows File Server",
+          "correct": true,
+          "rationale": "Correct. FSx for Windows File Server provides fully managed Windows file servers with full SMB support."
+        }
+      ],
+      "explanation": "Choosing file storage starts with the clients and protocols that will access the data. Amazon FSx for Windows File Server provides fully managed Microsoft Windows file servers backed by a native Windows file system, with full SMB support for Windows applications. Amazon EFS is a shared NFS file system that Linux instances mount. Amazon FSx for Lustre is a high-performance file system for Linux HPC and ML workloads. FSx for NetApp ONTAP supports both NFS and SMB for mixed environments. Matching the service to the client operating system avoids compatibility problems.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0044",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A research company runs financial risk simulations on a Linux cluster of hundreds of Amazon EC2 instances. All nodes need shared access to a file system designed for workloads where speed matters. Input datasets are kept in an Amazon S3 bucket between runs and should be presented to the cluster as files. Which storage option meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon FSx for Lustre linked to the bucket",
+          "correct": true,
+          "rationale": "Correct. FSx for Lustre is optimized for HPC and can link to an S3 bucket to present its objects as files."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon FSx for Windows File Server share",
+          "correct": false,
+          "rationale": "FSx for Windows File Server serves Windows clients over SMB. It is not built for a Linux HPC cluster."
+        },
+        {
+          "id": "c",
+          "text": "An Amazon EBS volume for each instance",
+          "correct": false,
+          "rationale": "Each EBS volume attaches to one instance, so the nodes would not share one file system."
+        },
+        {
+          "id": "d",
+          "text": "An Amazon S3 File Gateway appliance",
+          "correct": false,
+          "rationale": "S3 File Gateway gives on-premises applications access to cloud storage. It is not a high-speed file system for an EC2 cluster."
+        }
+      ],
+      "explanation": "Amazon FSx for Lustre is designed for Unix and Linux workloads where speed matters, such as high-performance computing, machine learning, video processing and financial modeling. Many compute nodes can access it in parallel. An FSx for Lustre file system can be linked to an Amazon S3 bucket, so the objects in the bucket appear as files, and file-based applications can process data that is kept durably in Amazon S3. Block storage such as Amazon EBS attaches to one instance, and Storage Gateway serves hybrid, on-premises access.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0045",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 5,
+      "stem": "A company is migrating file data from on-premises NetApp appliances. Linux servers access the data over NFS and Windows servers access the same data over SMB at the same time. The company wants a fully managed AWS service and to keep using SnapMirror replication during the migration. Which service should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon EFS with lifecycle management",
+          "correct": false,
+          "rationale": "Amazon EFS is mounted over NFS. Windows servers that need SMB access to the same data are not supported."
+        },
+        {
+          "id": "b",
+          "text": "Amazon FSx for Windows File Server",
+          "correct": false,
+          "rationale": "FSx for Windows File Server serves SMB clients. It does not give Linux servers concurrent NFS access to the data."
+        },
+        {
+          "id": "c",
+          "text": "Amazon FSx for NetApp ONTAP",
+          "correct": true,
+          "rationale": "Correct. FSx for NetApp ONTAP supports concurrent NFS and SMB access and SnapMirror replication from NetApp appliances."
+        },
+        {
+          "id": "d",
+          "text": "Amazon FSx for OpenZFS",
+          "correct": false,
+          "rationale": "FSx for OpenZFS suits moving data from ZFS or other Linux-based file servers, not mixed SMB and NFS NetApp workloads."
+        }
+      ],
+      "explanation": "The Amazon FSx family offers managed file systems that match common on-premises systems. Amazon FSx for NetApp ONTAP is built on the NetApp ONTAP file system and supports both NFS and SMB, including concurrent multi-protocol access to the same data. This suits mixed environments in which Linux and Windows clients share files. Because it is ONTAP, existing NetApp appliances can replicate to it with SnapMirror, which gives a direct migration path. FSx for Windows File Server targets Windows SMB clients, and Amazon EFS targets NFS clients.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0046",
+      "version": 1,
+      "type": "multiple",
+      "selectCount": 3,
+      "difficulty": 1,
+      "objective": 5,
+      "stem": "A solutions architect is explaining AWS storage categories to a development team that is deciding where to keep each type of application data. Which three statements are accurate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Object storage is accessed through an HTTP-based API",
+          "correct": true,
+          "rationale": "Correct. Object storage such as Amazon S3 stores unstructured objects that applications access through an API over HTTP."
+        },
+        {
+          "id": "b",
+          "text": "Block storage is shared by many instances over the SMB protocol",
+          "correct": false,
+          "rationale": "SMB is a file protocol. Block storage attaches to a compute instance as a disk instead of serving a shared file share."
+        },
+        {
+          "id": "c",
+          "text": "File storage is mounted through protocols such as NFS",
+          "correct": true,
+          "rationale": "Correct. File storage uses protocols such as NFS and SMB, and many instances can share the same data."
+        },
+        {
+          "id": "d",
+          "text": "Object storage attaches to one instance as a disk",
+          "correct": false,
+          "rationale": "Attaching to an instance as a disk describes block storage. Object storage is reached through an API."
+        },
+        {
+          "id": "e",
+          "text": "Block storage attaches to a compute instance as a disk",
+          "correct": true,
+          "rationale": "Correct. Block storage such as Amazon EBS attaches to an instance and gives low-latency, consistent I/O."
+        },
+        {
+          "id": "f",
+          "text": "File storage can be reached only through an HTTP API",
+          "correct": false,
+          "rationale": "File storage is mounted through file protocols. Access through an HTTP API describes object storage."
+        }
+      ],
+      "explanation": "AWS storage services fall into three categories, and each matches a way applications access data. Object storage, such as Amazon S3, stores unstructured data with metadata and is accessed through an HTTP API, which suits read-heavy content, data lakes and backups. File storage, such as Amazon EFS and Amazon FSx, is mounted with protocols such as NFS or SMB and shared across many instances. Block storage, such as Amazon EBS, attaches to a compute instance as a disk and suits databases that need fast, consistent I/O. Choosing by access pattern drives performance and cost.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html",
+          "title": "Choosing an AWS storage service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0047",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 6,
+      "stem": "A retailer wants to analyze several years of sales history by running complex analytical SQL queries across very large datasets. The workload is online analytical processing (OLAP), separate from its transactional order database. Which AWS service is purpose-built for this workload?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon DynamoDB",
+          "correct": false,
+          "rationale": "DynamoDB is a key-value database for high-scale transactional lookups, not large analytical SQL queries."
+        },
+        {
+          "id": "b",
+          "text": "Amazon ElastiCache",
+          "correct": false,
+          "rationale": "ElastiCache is an in-memory store for caching and real-time workloads. It is not a data warehouse."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Neptune",
+          "correct": false,
+          "rationale": "Neptune is a graph database for traversing relationships, not for analytical SQL across sales history."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Redshift",
+          "correct": true,
+          "rationale": "Correct. Amazon Redshift is a fully managed cloud data warehouse designed for large-scale analytics workloads."
+        }
+      ],
+      "explanation": "Databases are often split into online transaction processing (OLTP) and online analytical processing (OLAP). OLTP databases such as Amazon Aurora, Amazon RDS and Amazon DynamoDB serve the application, handling many small reads and writes. When a company needs to store and analyze massive amounts of data quickly and efficiently, AWS offers Amazon Redshift, a fully managed, cloud-based data warehousing service built for large-scale analytics. Keeping analytics in a purpose-built warehouse also keeps heavy reporting queries away from the transactional database.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0048",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "objective": 6,
+      "stem": "A gaming company runs an on-premises Apache Cassandra cluster for player event data that needs heavy reads and writes with low latency. The company wants to move to a fully managed AWS database that uses the same wide-column data model. Which service should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Timestream",
+          "correct": false,
+          "rationale": "Timestream is a time series database. It does not provide the Cassandra wide-column model the company uses."
+        },
+        {
+          "id": "b",
+          "text": "Amazon Keyspaces (for Apache Cassandra)",
+          "correct": true,
+          "rationale": "Correct. Amazon Keyspaces is a wide-column database for migrating Cassandra workloads, with low latency at high throughput."
+        },
+        {
+          "id": "c",
+          "text": "Amazon DocumentDB (with MongoDB compatibility)",
+          "correct": false,
+          "rationale": "DocumentDB stores JSON-like documents and is MongoDB compatible. It is not a Cassandra-compatible service."
+        },
+        {
+          "id": "d",
+          "text": "Amazon Neptune",
+          "correct": false,
+          "rationale": "Neptune is a graph database for highly connected data such as social networks, not wide-column workloads."
+        }
+      ],
+      "explanation": "Purpose-built databases match the data model an application already uses. Amazon Keyspaces (for Apache Cassandra) is a wide-column database. AWS recommends it for migrating on-premises Cassandra workloads and for applications that need single-digit millisecond latency. It is optimized for heavy read and write workloads with high throughput, low latency and linear scalability. Keyspaces is serverless in operation, with no instances to manage, and it offers on-demand and provisioned capacity modes. Moving to the same data model minimizes application changes during migration.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0049",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A multiplayer game stores live player state in a primary database that must give microsecond reads, keep every write durable and accept writes in two AWS Regions at the same time. The developers already use Valkey client libraries. Which database should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon MemoryDB",
+          "correct": true,
+          "rationale": "Correct. MemoryDB is a durable in-memory database that accepts active-active writes in more than one Region."
+        },
+        {
+          "id": "b",
+          "text": "Amazon ElastiCache for Memcached",
+          "correct": false,
+          "rationale": "Memcached is a caching engine without durability. It cannot serve as a durable primary database."
+        },
+        {
+          "id": "c",
+          "text": "A durable ElastiCache for Valkey cluster",
+          "correct": false,
+          "rationale": "A node-based Valkey cluster with durability serves single-Region workloads. It does not accept active-active writes across Regions."
+        },
+        {
+          "id": "d",
+          "text": "Amazon DynamoDB",
+          "correct": false,
+          "rationale": "DynamoDB gives single-digit millisecond performance through its own API, not microsecond reads through Valkey clients."
+        }
+      ],
+      "explanation": "AWS offers two in-memory database services. Amazon ElastiCache supports Valkey, Memcached and Redis OSS. It is commonly a caching layer, and a node-based Valkey cluster with durability enabled can also act as a durable primary store in a single Region. Amazon MemoryDB is a durable in-memory database with microsecond reads, single-digit millisecond writes and active-active multi-Region writes. AWS recommends it when you need an in-memory primary database that accepts writes in more than one Region. Both keep the familiar Valkey interface.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.1-0050",
+      "version": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "objective": 6,
+      "stem": "A company is building a new transactional application that needs a relational, PostgreSQL-compatible database. The database must accept writes in multiple AWS Regions with strong consistency, require no instances to provision or manage, and scale to zero when idle. Which database should a solutions architect recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon RDS for PostgreSQL Multi-AZ",
+          "correct": false,
+          "rationale": "RDS runs provisioned DB instances in one Region. Multi-AZ improves availability but not active-active multi-Region writes."
+        },
+        {
+          "id": "b",
+          "text": "Aurora PostgreSQL Limitless Database",
+          "correct": false,
+          "rationale": "Limitless Database shards writes beyond one Aurora instance, but it is not a serverless active-active multi-Region service."
+        },
+        {
+          "id": "c",
+          "text": "Amazon Aurora DSQL",
+          "correct": true,
+          "rationale": "Correct. Aurora DSQL is a serverless, PostgreSQL-compatible distributed SQL database with active-active multi-Region strong consistency."
+        },
+        {
+          "id": "d",
+          "text": "Amazon DynamoDB",
+          "correct": false,
+          "rationale": "DynamoDB is a key-value database. It does not provide a PostgreSQL-compatible relational model."
+        }
+      ],
+      "explanation": "Amazon Aurora DSQL is a serverless distributed SQL database. It is PostgreSQL-compatible, offers active-active multi-Region replication with strong consistency and has no infrastructure to provision or manage. It scales compute, I/O and storage automatically and can scale to zero when idle, which suits new OLTP workloads in microservice, serverless and event-driven designs. Aurora PostgreSQL fits better when a workload needs PostgreSQL extensions such as pgvector or PostGIS, procedural languages or triggers. Aurora PostgreSQL Limitless Database adds sharding when write throughput outgrows a single Aurora instance.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html",
+          "title": "Choosing an AWS database service - AWS Decision Guides"
+        }
+      ]
+    }
+  ]
+}

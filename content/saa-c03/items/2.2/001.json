@@ -903,6 +903,234 @@
           "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
         }
       ]
+    },
+    {
+      "id": "saa-c03-2.2-0021",
+      "version": 1,
+      "objective": 0,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 2,
+      "stem": "A company deploys its production stack in its primary Region from one AWS CloudFormation template. For a pilot light recovery Region, the same template must create fewer and smaller EC2 instances, and the team does not want to maintain a second template by hand. What should a solutions architect do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deploy the template unchanged and stop the instances in the recovery Region",
+          "correct": false,
+          "rationale": "Stopped instances still have the full production count and size, so this does not create the smaller footprint the team asked for."
+        },
+        {
+          "id": "b",
+          "text": "Copy the template for the recovery Region and edit its sizes after each change",
+          "correct": false,
+          "rationale": "A second hand-edited template is exactly what the team wants to avoid, and copies drift apart over time."
+        },
+        {
+          "id": "c",
+          "text": "Create the recovery instances by hand in the console after each release",
+          "correct": false,
+          "rationale": "Manual creation is error-prone and slow, and it is the opposite of keeping infrastructure as code."
+        },
+        {
+          "id": "d",
+          "text": "Add template conditions that check the AWS::Region pseudo parameter",
+          "correct": true,
+          "rationale": "Pseudo parameters tell the template which Region it runs in, so conditions can deploy the scaled-down resources only in the recovery Region."
+        }
+      ],
+      "explanation": "CloudFormation supplies predefined pseudo parameters, such as the account ID and Region where a stack is being deployed. Template conditions can test these values and switch resource properties or whole resources on and off. That lets one template create the full production footprint in the primary Region and a scaled-down pilot light footprint in the recovery Region. Keeping a single template means every infrastructure change reaches both Regions together, which protects infrastructure integrity and shortens recovery, because the recovery environment is never out of date with production.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+          "title": "What is CloudFormation? - AWS CloudFormation"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0022",
+      "version": 1,
+      "objective": 0,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "A development team wants to define its AWS infrastructure in TypeScript, using loops and classes, instead of writing YAML or JSON templates. The resources must still be deployed through AWS CloudFormation stacks. Which tool should the team use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AWS Cloud Development Kit (AWS CDK)",
+          "correct": true,
+          "rationale": "The AWS CDK lets developers define infrastructure in familiar programming languages and converts that code to CloudFormation for deployment."
+        },
+        {
+          "id": "b",
+          "text": "AWS CloudFormation StackSets feature",
+          "correct": false,
+          "rationale": "StackSets deploy existing stacks to many accounts and Regions. They do not let you write infrastructure in a programming language."
+        },
+        {
+          "id": "c",
+          "text": "AWS Elastic Disaster Recovery agent",
+          "correct": false,
+          "rationale": "Elastic Disaster Recovery replicates servers for recovery. It is not a way to author infrastructure as code."
+        },
+        {
+          "id": "d",
+          "text": "AWS Backup with tag-based backup plans",
+          "correct": false,
+          "rationale": "AWS Backup protects data on a schedule. It does not define or deploy infrastructure resources."
+        }
+      ],
+      "explanation": "Infrastructure as code (IaC) makes environments reproducible, which is essential for rebuilding a workload after a failure or in a recovery Region. CloudFormation templates are written in YAML or JSON. The AWS Cloud Development Kit (AWS CDK) lets teams describe the same infrastructure in familiar programming languages, such as TypeScript or Python, and converts that code to CloudFormation, which then deploys the resources. Teams get language features such as loops and reuse while keeping the consistency of CloudFormation stacks.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+          "title": "What is CloudFormation? - AWS CloudFormation"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0023",
+      "version": 1,
+      "objective": 1,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 3,
+      "stem": "A company runs the same TCP application behind load balancers in two Regions. Partners must add the service to firewall allowlists by IP address, and some partner clients cache DNS answers far longer than their TTL. Traffic must move automatically to the healthy Region if one Region fails. Which solution meets these requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Amazon Route 53 failover records with health checks",
+          "correct": false,
+          "rationale": "DNS failover depends on clients resolving the name again, so clients that cache answers keep using the failed Region, and there are no fixed IPs to allowlist."
+        },
+        {
+          "id": "b",
+          "text": "An Amazon CloudFront distribution with origin failover",
+          "correct": false,
+          "rationale": "CloudFront does not give partners a small fixed set of IP addresses to allowlist, and it is built for HTTP content delivery."
+        },
+        {
+          "id": "c",
+          "text": "AWS Global Accelerator with an endpoint in each Region",
+          "correct": true,
+          "rationale": "Global Accelerator gives static anycast IP addresses and routes to healthy Regional endpoints, so failover does not depend on DNS caching."
+        },
+        {
+          "id": "d",
+          "text": "A Network Load Balancer with Elastic IPs in each Region",
+          "correct": false,
+          "rationale": "Each Network Load Balancer is Regional. Moving clients between the two sets of addresses would still need DNS or client changes."
+        }
+      ],
+      "explanation": "AWS Global Accelerator associates endpoints in one or more Regions with the same static public anycast IP addresses. Its health checks monitor the endpoints and send user traffic to a healthy endpoint automatically. Because the IP addresses never change, partners can allowlist them, and failover avoids the caching issues that DNS-based approaches such as Route 53 can have. Traffic also enters the AWS network at a nearby edge location, which lowers latency. Route 53 failover is a good fit when clients honor DNS TTLs.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+          "title": "Disaster recovery options in the cloud - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0024",
+      "version": 1,
+      "objective": 2,
+      "type": "single",
+      "selectCount": 1,
+      "difficulty": 1,
+      "stem": "During a business impact analysis, the finance team states that after any disruption the order system may lose at most the last 15 minutes of transactions. Which recovery metric does this statement define?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Recovery time objective",
+          "correct": false,
+          "rationale": "The recovery time objective limits how long the service may be unavailable, not how much data may be lost."
+        },
+        {
+          "id": "b",
+          "text": "Recovery point objective",
+          "correct": true,
+          "rationale": "The recovery point objective is the maximum acceptable time since the last data recovery point, which sets how much data loss is tolerable."
+        },
+        {
+          "id": "c",
+          "text": "Service quota utilization",
+          "correct": false,
+          "rationale": "Service quota utilization is the share of a quota in use. It does not express data loss tolerance."
+        },
+        {
+          "id": "d",
+          "text": "Composite alarm threshold",
+          "correct": false,
+          "rationale": "A composite alarm combines alarm states to reduce noise. It is a monitoring tool, not a business recovery target."
+        }
+      ],
+      "explanation": "A business impact analysis turns business needs into two recovery objectives. The recovery point objective (RPO) is the maximum acceptable amount of time since the last data recovery point, so it defines how much data the business can afford to lose. The recovery time objective (RTO) is the maximum acceptable delay between the interruption and the restoration of service. A 15-minute RPO means backups or replication must capture changes at least that often, which drives the choice of backup frequency or continuous replication.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/business-continuity-plan-bcp.html",
+          "title": "Business Continuity Plan (BCP) - Disaster Recovery of Workloads on AWS: Recovery in the Cloud"
+        }
+      ]
+    },
+    {
+      "id": "saa-c03-2.2-0025",
+      "version": 1,
+      "objective": 3,
+      "type": "multiple",
+      "selectCount": 2,
+      "difficulty": 2,
+      "stem": "An internet-facing Application Load Balancer sends requests to web servers in two Availability Zones. The web servers call a single application server by its private IP address. The application tier must keep working if one Availability Zone fails and must not be reachable from the internet. Which actions should a solutions architect take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Register the app tier with an internal load balancer that spans the AZs",
+          "correct": true,
+          "rationale": "An internal load balancer has only private IP addresses and routes only to healthy targets, so the web tier no longer depends on one server."
+        },
+        {
+          "id": "b",
+          "text": "Assign an Elastic IP address to the current application server instance",
+          "correct": false,
+          "rationale": "An Elastic IP address keeps the address stable but leaves one instance in one AZ, so the single point of failure remains."
+        },
+        {
+          "id": "c",
+          "text": "Run the application servers in an Auto Scaling group that spans the AZs",
+          "correct": true,
+          "rationale": "An Auto Scaling group across Availability Zones keeps healthy application servers running in more than one AZ."
+        },
+        {
+          "id": "d",
+          "text": "Add a CloudWatch alarm that recovers the instance on a system check failure",
+          "correct": false,
+          "rationale": "Instance recovery keeps the instance in the same Availability Zone, so it does not help when that whole AZ fails."
+        },
+        {
+          "id": "e",
+          "text": "Move the application server to a larger instance type in the same AZ",
+          "correct": false,
+          "rationale": "A larger instance adds capacity but is still one server in one Availability Zone."
+        }
+      ],
+      "explanation": "A multi-tier application is only as available as its weakest tier. Here the web tier is spread across AZs, but every request still depends on one application server. The fix is to treat the application tier like the web tier: run several instances in an Auto Scaling group across Availability Zones, and register them with an internal load balancer. Internal load balancer nodes have only private IP addresses, so only clients with access to the VPC, such as the web servers, can reach them. The load balancer stops sending traffic to unhealthy targets.",
+      "references": [
+        {
+          "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html",
+          "title": "How Elastic Load Balancing works - Elastic Load Balancing"
+        },
+        {
+          "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html",
+          "title": "Automatic instance recovery - Amazon Elastic Compute Cloud"
+        }
+      ]
     }
   ]
 }
